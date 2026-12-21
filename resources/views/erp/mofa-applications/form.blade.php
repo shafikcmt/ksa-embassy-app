@@ -31,7 +31,7 @@
     <div class="ma-top">
         <div>
             <h1>{{ $app->exists ? 'Edit MOFA Application' : 'New MOFA Application' }}</h1>
-            <div class="ma-sub">Type a passport / visa / sponsor ID and press <b>Check</b> to pre-fill from your records. Every field stays editable.</div>
+            <div class="ma-sub">Enter a Passport, Visa or Sponsor ID and press Check.</div>
         </div>
         <a class="ma-btn" href="{{ route('erp.mofa-applications.index') }}"><i class="bi bi-arrow-left"></i> Back</a>
     </div>
@@ -46,6 +46,7 @@
         <input type="hidden" name="hr_profile_id" id="hr_profile_id" value="{{ old('hr_profile_id', $app->hr_profile_id) }}">
         <input type="hidden" name="mofa_entry_id" id="mofa_entry_id" value="{{ old('mofa_entry_id', $app->mofa_entry_id) }}">
         <input type="hidden" name="photo_data" id="photo_data" value="">
+        <input type="hidden" name="application_id" value="{{ $app->id }}">
         
         <div class="ma-card">
             <div class="lookup">
@@ -53,26 +54,10 @@
                 <div><label class="l" for="visa_no">Visa No</label><input class="in" id="visa_no" name="visa_no" type="text" value="{{ $v('visa_no') }}" autocomplete="off"></div>
                 <div><label class="l" for="sponsor_id">Sponsor ID</label><input class="in" id="sponsor_id" name="sponsor_id" type="text" value="{{ $v('sponsor_id') }}" autocomplete="off"></div>
                 <div style="display:flex;gap:8px;flex-wrap:wrap">
-                    <button type="button" class="ma-btn primary" id="btnFetch"><i class="bi bi-cloud-download"></i> Fetch details &amp; photo</button>
+                    <button type="button" class="ma-btn" id="btnFetch">Check</button>
                 </div>
             </div>
-            <div class="hint" id="lkMsg" role="status">Enter any one of Passport / Visa / Sponsor ID and press Fetch. Details and the photo are filled automatically — review, edit if needed, then Save.</div>
-            <div id="fetchSummary" class="hint" style="display:none;margin-top:8px"></div>
-        </div>
-
-        <div class="ma-card">
-            <div class="photo">
-                <div>
-                    <div class="photo-box" id="photoBox" style="cursor:default">
-                        @if($app->photo_path)<img id="photoImg" src="{{ route('erp.mofa-applications.photo', $app) }}" alt="Photo">@else<span id="photoEmpty">Photo comes<br>from Enjaz</span>@endif
-                    </div>
-                    @error('photo_data')<div class="err" style="max-width:260px">{{ $message }}</div>@enderror
-                </div>
-                <div style="flex:1;min-width:220px">
-                    <strong>Visa photo</strong>
-                    <div class="hint" id="photoHint">The photo is always taken from Enjaz so it matches the visa; it cannot be added by hand. You can Save now without it — whenever you are logged in to Enjaz in this browser, the extension fills the photo (and any empty details) automatically.</div>
-                </div>
-            </div>
+            <div class="hint" id="lkMsg" role="status">@error('photo_data'){{ $message }}@enderror @error('photo'){{ $message }}@enderror</div>
         </div>
 
         <div class="ma-card">
@@ -100,11 +85,16 @@
                 @endforeach
             </div>
             <div style="margin-top:16px;display:flex;gap:10px;flex-wrap:wrap">
-                <button type="submit" class="ma-btn primary"><i class="bi bi-check2"></i> Save</button>
+                <button type="submit" class="ma-btn primary">Save</button>
+                <button type="button" class="ma-btn" id="btnPreview">Preview</button>
                 <a class="ma-btn" href="{{ route('erp.mofa-applications.index') }}">Cancel</a>
             </div>
         </div>
     </form>
+
+    <div class="ma-card" id="pvCard" style="padding:0;overflow:hidden">
+        <iframe id="pvFrame" title="Application preview" style="width:100%;border:0;display:block;height:1200px;background:#fff"></iframe>
+    </div>
 </div>
 @include('erp.mofa-applications._bridge')
 <script>
@@ -132,15 +122,8 @@
         if (res.mofa_entry_id) document.getElementById('mofa_entry_id').value = res.mofa_entry_id;
     }
 
-    var photoGot = false, fetchBtn = document.getElementById('btnFetch'), summary = document.getElementById('fetchSummary');
-    var shown = ['name','arabic_name','passport_no','passport_expiry','date_of_birth','place_of_birth','nationality','gender','occupation','visa_no','sponsor_id','sponsor_name'];
-    function ids() { return { passport_no: lkPassport.value.trim(), visa_no: document.getElementById('visa_no').value.trim(), sponsor_id: document.getElementById('sponsor_id').value.trim() }; }
-    function showSummary(photo) {
-        var ok = [], miss = [];
-        shown.forEach(function (k) { var el = document.getElementById('f_' + k) || document.getElementById(k); if (!el) return; var lbl = (form.querySelector('label[for="' + el.id + '"]') || {}).childNodes; var name = lbl && lbl[0] ? lbl[0].textContent.trim() : k; (el.value ? ok : miss).push(name); });
-        summary.style.display = '';
-        summary.innerHTML = '<span style="color:#15803d">✔ Fetched: ' + ok.join(', ') + '</span>' + (miss.length ? '<br><span style="color:#b45309">✖ Missing (please fill): ' + miss.join(', ') + '</span>' : '') + '<br>' + (photo ? '<span style="color:#15803d">✔ Photo fetched</span>' : '<span style="color:#b91c1c">✖ Photo not found yet — you can Save; it will be filled automatically once you are logged in to Enjaz in this browser.</span>');
-    }
+    var photoGot = false, fetchBtn = document.getElementById('btnFetch');
+        function ids() { return { passport_no: lkPassport.value.trim(), visa_no: document.getElementById('visa_no').value.trim(), sponsor_id: document.getElementById('sponsor_id').value.trim() }; }
     function fromRecords() {
         var q = new URLSearchParams(ids());
         return fetch(form.dataset.check + '?' + q, { headers: { 'Accept': 'application/json' }, credentials: 'same-origin' })
@@ -154,7 +137,7 @@
     fetchBtn.addEventListener('click', function () {
         var p = ids();
         if (!p.passport_no && !p.visa_no && !p.sponsor_id) { msg.textContent = 'Enter a passport, visa or sponsor ID first.'; return; }
-        fetchBtn.disabled = true; msg.textContent = 'Fetching… (your records, then Enjaz)'; summary.style.display = 'none';
+        fetchBtn.disabled = true; msg.textContent = 'Checking…';
         var notes = [];
         fromRecords().then(function (found) { if (found) notes.push('your records'); }).catch(function () {})
             .then(fromEnjaz)
@@ -166,31 +149,33 @@
                 notes.unshift('Enjaz');
             })
             .then(function () {
-                msg.textContent = notes.length ? 'Done — ' + notes.join(' · ') + '. Review below, edit if needed, then Save.' : 'Nothing found.';
-                showSummary(photoGot);
+                msg.textContent = notes.length ? 'Filled from ' + notes.join(' · ') + '.' : 'Nothing found.';
             })
             .finally(function () { fetchBtn.disabled = false; });
     });
 
-    // ── Photo: only ever set by the Enjaz fetch (no manual upload) ──────────
-    var box = document.getElementById('photoBox'), data = document.getElementById('photo_data');
-    if (document.getElementById('photoImg')) photoGot = true;
-    // Saved earlier without a photo: when logged in to Enjaz, the extension fills it in by itself.
-    @if($app->exists && ! $app->photo_path)
-    function autoFill() {
-        if (!(window.VDP && window.VDP.state.connected) || autoFill.ran) return;
-        autoFill.ran = true; msg.textContent = 'Photo missing — looking it up in your Enjaz tab…';
-        window.VDP.sync().then(function (r) {
-            if (r.photos) { msg.textContent = 'Photo fetched from Enjaz. Reloading…'; setTimeout(function () { location.reload(); }, 600); }
-            else msg.textContent = r.needLogin ? 'Log in to Enjaz in this browser — the photo will be filled automatically.' : (r.message || 'Not found in Enjaz yet. It will be retried automatically while you are logged in.');
-        });
+    // ── Photo: only ever set by the Enjaz fetch (hidden field; shown inside the preview) ──
+    var data = document.getElementById('photo_data');
+    @if($app->photo_path) photoGot = true; @endif
+    function setPhotoData(dataUrl) { data.value = dataUrl; photoGot = true; refreshPreview(); }
+
+    // ── Live preview: the same 3-page layout as the PDF ──
+    var frame = document.getElementById('pvFrame'), pvTimer = null;
+    function refreshPreview() {
+        clearTimeout(pvTimer);
+        pvTimer = setTimeout(function () {
+            var fd = new FormData(form); fd.delete('_method');
+            fetch('{{ route('erp.mofa-applications.preview') }}', { method: 'POST', body: fd, credentials: 'same-origin', headers: { 'Accept': 'text/html' } })
+                .then(function (r) { return r.ok ? r.text() : ''; })
+                .then(function (html) { if (html) frame.srcdoc = html; });
+        }, 250);
     }
-    window.addEventListener('vdp-state', autoFill); autoFill();
-    @endif
-    function setPhotoData(dataUrl) {
-        data.value = dataUrl; photoGot = true;
-        box.innerHTML = '<img id="photoImg" alt="Photo" src="' + dataUrl + '">';
-    }
+    frame.addEventListener('load', function () {
+        try { var h = frame.contentDocument.documentElement.scrollHeight; if (h > 300) frame.style.height = (h + 4) + 'px'; } catch (e) {}
+    });
+    form.addEventListener('input', refreshPreview); form.addEventListener('change', refreshPreview);
+    document.getElementById('btnPreview').addEventListener('click', refreshPreview);
+    refreshPreview();
 })();
 </script>
 @endsection

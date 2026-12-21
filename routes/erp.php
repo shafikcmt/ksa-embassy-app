@@ -188,6 +188,7 @@ Route::middleware(['auth', 'agency-access', 'page-access:erp'])
         Route::prefix('mofa-application')->name('mofa-applications.')->group(function () {
             Route::get('/', [MofaApplicationController::class, 'index'])->name('index');
             Route::get('/check', [MofaApplicationController::class, 'check'])->name('check');
+            Route::post('/preview', [MofaApplicationController::class, 'preview'])->name('preview');
             Route::get('/extension/download', [MofaApplicationController::class, 'downloadExtension'])->name('extension.download');
             Route::post('/extension/token', [MofaApplicationController::class, 'issueExtensionToken'])->name('extension.token');
             Route::delete('/extension/token', [MofaApplicationController::class, 'revokeExtensionTokens'])->name('extension.revoke');

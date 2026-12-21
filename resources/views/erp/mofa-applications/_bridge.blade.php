@@ -1,15 +1,17 @@
 {{-- Page <-> browser-extension bridge. The extension's content script (injected on this site only)
      answers these window messages. Nothing here talks to Enjaz; the extension does, inside the
      agent's own logged-in browser. --}}
+<div id="extBox" hidden data-token-url="{{ route('erp.mofa-applications.extension.token') }}" data-csrf="{{ csrf_token() }}"></div>
 <script>
 (function () {
-    var box = document.getElementById('extBox');            // present on the list page only
+    var box = document.getElementById('extBox');            // hidden: no UI; used only for the silent auto-connect
     var state = { installed: false, connected: false, version: null };
     var pending = {};
 
     function post(msg) { msg.vdp = 'page'; window.postMessage(msg, window.location.origin); }
 
     function render() {
+        return;   // no visible extension UI any more
         if (!box) return;
         var title = document.getElementById('extTitle'), help = document.getElementById('extHelp'),
             install = document.getElementById('extInstall'), connect = document.getElementById('extConnect'),
@@ -35,6 +37,7 @@
             state.installed = true; state.connected = !!d.connected; state.version = d.version || state.version;
             render();
             window.dispatchEvent(new CustomEvent('vdp-state', { detail: state }));
+            if (state.installed && !state.connected) autoConnect();
         }
         if (d.type === 'result' && pending[d.id]) { pending[d.id](d); delete pending[d.id]; }
     });
@@ -43,15 +46,14 @@
     var tries = 0, t = setInterval(function () { post({ type: 'ping' }); if (state.installed || ++tries > 8) clearInterval(t); }, 500);
     post({ type: 'ping' });
 
-    var connectBtn = document.getElementById('extConnect');
-    if (connectBtn) connectBtn.addEventListener('click', function () {
-        connectBtn.disabled = true;
+    var connecting = false;
+    function autoConnect() {
+        if (connecting) return; connecting = true;
         fetch(box.dataset.tokenUrl, { method: 'POST', headers: { 'X-CSRF-TOKEN': box.dataset.csrf, 'Accept': 'application/json' }, credentials: 'same-origin' })
             .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
             .then(function (j) { post({ type: 'connect', token: j.token, base: j.base, agency: j.agency }); })
-            .catch(function () { alert('Could not connect the extension. Please reload and try again.'); })
-            .finally(function () { connectBtn.disabled = false; });
-    });
+            .catch(function () { connecting = false; });
+    }
 
     // Used by the form: ask the extension to search Enjaz (in the agent's own logged-in tab).
     window.VDP = {

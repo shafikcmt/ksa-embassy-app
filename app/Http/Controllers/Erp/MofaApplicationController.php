@@ -207,6 +207,40 @@ class MofaApplicationController extends Controller
         ]);
     }
 
+    /**
+     * Live preview of the form (nothing is saved). Renders the same 3-page layout as the PDF so the agent
+     * can see exactly what will be printed, including the photo fetched from Enjaz.
+     */
+    public function preview(Request $request, MofaPhotoService $photos, BarcodeService $barcode)
+    {
+        $keys = ['application_no', 'application_date', 'saudi_mission', 'visa_type', 'entries', 'sponsor_name', 'arabic_name', 'name',
+            'passport_no', 'passport_type', 'passport_expiry', 'date_of_birth', 'place_of_birth', 'nationality', 'gender', 'occupation', 'purpose', 'visa_no', 'sponsor_id'];
+        $in = collect($request->only($keys))->map(fn ($x) => is_string($x) ? mb_substr(trim($x), 0, 300) : null)->all();
+        foreach (['application_date', 'passport_expiry', 'date_of_birth'] as $k) {
+            if (! empty($in[$k]) && ! preg_match('/^\d{4}-\d{2}-\d{2}$/', $in[$k])) {
+                $in[$k] = null;
+            }
+        }
+        $app = new MofaApplication(array_filter($in, fn ($x) => $x !== null && $x !== ''));
+
+        $photoSrc = null;
+        $raw = (string) $request->input('photo_data');
+        if (preg_match('#^data:image/(jpeg|png|webp);base64,[A-Za-z0-9+/=\s]+$#', $raw) && strlen($raw) < 9000000) {
+            $photoSrc = $raw;
+        } elseif ($id = (int) $request->input('application_id')) {
+            $own = MofaApplication::forAgency($this->agencyId())->whereKey($id)->first();
+            $photoSrc = $own ? $photos->dataUri($own->photo_path, $this->agencyId()) : null;
+        }
+
+        return view('prints.mofa-application', [
+            'app'        => $app,
+            'photoSrc'   => $photoSrc,
+            'barcodeSrc' => $barcode->make($app->application_no),
+            'logoSrc'    => $this->logoSrc(),
+            '_embed'     => true,
+        ]);
+    }
+
     private function logoSrc(): ?string
     {
         $file = public_path('images/mofa/mofa-logo.png');

@@ -1,6 +1,7 @@
 @php
     use App\Support\MofaDeclaration;
     $isPdf = ! empty($_pdf);
+    $embed = ! empty($_embed);
     $fmt = fn ($d, $f) => $d ? $d->format($f) : "\u{00A0}";
     $v = fn ($x) => ($x === null || trim((string) $x) === '') ? "\u{00A0}" : $x;
     $items = MofaDeclaration::ITEMS;
@@ -22,6 +23,7 @@
     .toolbar a,.toolbar button{background:#1e40af;color:#fff;border:0;border-radius:6px;padding:8px 14px;text-decoration:none;font:600 13px system-ui,sans-serif;cursor:pointer}
     .toolbar a.ghost{background:#334155}
     .sheet{width:210mm;min-height:297mm;margin:16px auto;background:#fff;padding:12mm 14mm;box-sizing:border-box;box-shadow:0 8px 30px rgba(0,0,0,.18)}
+    @if(! empty($_embed)) html,body{background:#fff}.sheet{margin:0 auto;box-shadow:none} @endif
     @media print{html,body{background:#fff}.toolbar{display:none}.sheet{margin:0;box-shadow:none;width:auto;min-height:0;padding:0}@page{size:A4;margin:12mm 14mm}}
 </style>
 @endunless
@@ -49,6 +51,7 @@
 </head>
 <body>
 @unless($isPdf)
+@unless($embed)
 <div class="toolbar">
     <span>MOFA Application — {{ $v($app->name) }}</span>
     <span style="flex:1"></span>
@@ -61,6 +64,7 @@
         <span style="background:#b45309;border-radius:6px;padding:7px 12px;font:600 13px system-ui,sans-serif">Photo pending — fills automatically when you are logged in to Enjaz (PDF/Print unlock after that)</span>
     @endif
 </div>
+@endunless
 <div class="sheet">
 @endunless
 <div class="doc">
