@@ -89,9 +89,7 @@ class MofaApplicationController extends Controller
             'visa_no'          => 'nullable|string|max:40',
             'sponsor_id'       => 'nullable|string|max:40',
             'status'           => ['nullable', Rule::in(['draft', 'ready'])],
-            'photo'            => 'nullable|image|mimes:jpg,jpeg,png,webp|max:6144',
             'photo_data'       => 'nullable|string|max:9000000',
-            'remove_photo'     => 'nullable|boolean',
             'hr_profile_id'    => 'nullable|integer',
             'mofa_entry_id'    => 'nullable|integer',
         ];
@@ -108,7 +106,7 @@ class MofaApplicationController extends Controller
         $entryId = ! empty($data['mofa_entry_id'])
             ? \App\Models\MofaEntry::forAgency($agencyId)->whereKey($data['mofa_entry_id'])->value('id') : null;
 
-        $fill = collect($data)->except(['photo', 'photo_data', 'remove_photo', 'hr_profile_id', 'mofa_entry_id'])->all();
+        $fill = collect($data)->except(['photo_data', 'hr_profile_id', 'mofa_entry_id'])->all();
         $fill['status'] = $data['status'] ?? $app->status ?? 'draft';
         $fill['hr_profile_id'] = $hrId;
         $fill['mofa_entry_id'] = $entryId;
@@ -119,15 +117,16 @@ class MofaApplicationController extends Controller
             $fill['source'] = 'manual';
         }
 
+        // Office use: the photo must be the visa photo, so it only ever comes from Enjaz
+        // (through the extension). There is no manual upload.
         $path = $app->photo_path;
-        if ($request->boolean('remove_photo')) {
-            $photos->delete($path, $agencyId);
-            $path = null;
-        }
-        if ($request->hasFile('photo')) {
-            $path = $photos->store($agencyId, $request->file('photo'), $path) ?? $path;
-        } elseif (! empty($data['photo_data'])) {
+        if (! empty($data['photo_data'])) {
             $path = $photos->store($agencyId, $data['photo_data'], $path) ?? $path;
+        }
+        if (! $path) {
+            throw \Illuminate\Validation\ValidationException::withMessages([
+                'photo_data' => 'Photo is missing. Log in to Enjaz in this browser, then press “Fetch details & photo” again.',
+            ]);
         }
         $fill['photo_path'] = $path;
 
@@ -186,6 +185,11 @@ class MofaApplicationController extends Controller
     public function show(Request $request, MofaApplication $mofaApplication, MofaPhotoService $photos, BarcodeService $barcode, PdfGeneratorService $pdf)
     {
         $this->authorizeApp($mofaApplication);
+
+        if (! $mofaApplication->photo_path) {
+            return redirect()->route('erp.mofa-applications.edit', $mofaApplication)
+                ->withErrors(['photo_data' => 'This application has no photo yet. Log in to Enjaz in this browser, then press “Fetch details & photo”.']);
+        }
 
         $data = [
             'app'        => $mofaApplication,

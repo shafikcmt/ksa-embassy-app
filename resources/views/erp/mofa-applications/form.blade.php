@@ -38,7 +38,7 @@
 
     @if($errors->any())<div class="ma-card" style="border-color:#fecaca;background:#fef2f2;color:#991b1b">Please fix the highlighted fields.</div>@endif
 
-    <form method="POST" enctype="multipart/form-data" id="maForm"
+    <form method="POST" id="maForm"
           action="{{ $app->exists ? route('erp.mofa-applications.update', $app) : route('erp.mofa-applications.store') }}"
           data-check="{{ route('erp.mofa-applications.check') }}">
         @csrf
@@ -46,8 +46,7 @@
         <input type="hidden" name="hr_profile_id" id="hr_profile_id" value="{{ old('hr_profile_id', $app->hr_profile_id) }}">
         <input type="hidden" name="mofa_entry_id" id="mofa_entry_id" value="{{ old('mofa_entry_id', $app->mofa_entry_id) }}">
         <input type="hidden" name="photo_data" id="photo_data" value="">
-        <input type="hidden" name="remove_photo" id="remove_photo" value="0">
-
+        
         <div class="ma-card">
             <div class="lookup">
                 <div><label class="l" for="lk_passport">Passport No</label><input class="in" id="lk_passport" type="text" value="{{ $v('passport_no') }}" autocomplete="off" placeholder="e.g. A01745822"></div>
@@ -65,15 +64,13 @@
             <div class="photo">
                 <div>
                     <div class="photo-box" id="photoBox" style="cursor:default">
-                        @if($app->photo_path)<img id="photoImg" src="{{ route('erp.mofa-applications.photo', $app) }}" alt="Photo">@else<span id="photoEmpty">Photo comes<br>automatically</span>@endif
+                        @if($app->photo_path)<img id="photoImg" src="{{ route('erp.mofa-applications.photo', $app) }}" alt="Photo">@else<span id="photoEmpty">Photo comes<br>from Enjaz</span>@endif
                     </div>
-                    <input type="file" name="photo" id="photoFile" accept="image/jpeg,image/png,image/webp" style="display:none">
-                    @error('photo')<div class="err">{{ $message }}</div>@enderror
+                    @error('photo_data')<div class="err" style="max-width:260px">{{ $message }}</div>@enderror
                 </div>
                 <div style="flex:1;min-width:220px">
-                    <strong>Candidate photo</strong>
-                    <div class="hint" id="photoHint">The photo is fetched automatically from Enjaz together with the details (needs the VisaDeskPro extension). It is cropped to 4:5 automatically.</div>
-                    <div class="hint" style="margin-top:8px">Photo did not come? <a href="#" id="photoPick">Add it manually</a> <span id="photoClearWrap" style="display:none">· <a href="#" id="photoClear" style="color:#b91c1c">Remove</a></span></div>
+                    <strong>Visa photo</strong>
+                    <div class="hint" id="photoHint">The photo is always taken from Enjaz so it matches the visa. It cannot be added by hand. If it does not appear, log in to Enjaz in this browser and press “Fetch details &amp; photo” again.</div>
                 </div>
             </div>
         </div>
@@ -142,7 +139,7 @@
         var ok = [], miss = [];
         shown.forEach(function (k) { var el = document.getElementById('f_' + k) || document.getElementById(k); if (!el) return; var lbl = (form.querySelector('label[for="' + el.id + '"]') || {}).childNodes; var name = lbl && lbl[0] ? lbl[0].textContent.trim() : k; (el.value ? ok : miss).push(name); });
         summary.style.display = '';
-        summary.innerHTML = '<span style="color:#15803d">✔ Fetched: ' + ok.join(', ') + '</span>' + (miss.length ? '<br><span style="color:#b45309">✖ Missing (please fill): ' + miss.join(', ') + '</span>' : '') + '<br>' + (photo ? '<span style="color:#15803d">✔ Photo fetched</span>' : '<span style="color:#b45309">✖ Photo not found — add it manually below</span>');
+        summary.innerHTML = '<span style="color:#15803d">✔ Fetched: ' + ok.join(', ') + '</span>' + (miss.length ? '<br><span style="color:#b45309">✖ Missing (please fill): ' + miss.join(', ') + '</span>' : '') + '<br>' + (photo ? '<span style="color:#15803d">✔ Photo fetched</span>' : '<span style="color:#b91c1c">✖ Photo not found — log in to Enjaz in this browser, then press Fetch again. (Save needs the photo.)</span>');
     }
     function fromRecords() {
         var q = new URLSearchParams(ids());
@@ -162,7 +159,7 @@
         fromRecords().then(function (found) { if (found) notes.push('your records'); }).catch(function () {})
             .then(fromEnjaz)
             .then(function (res) {
-                if (res.skipped) { notes.push('(Enjaz skipped: extension not connected — see the list page)'); return; }
+                if (res.skipped) { notes.push('(Photo needs Enjaz: install/connect the extension from the list page and log in to Enjaz)'); return; }
                 if (!res.ok) { notes.push('(Enjaz: ' + (res.message || 'no data') + ')'); return; }
                 applyFields({ fields: res.fields, sources: Object.keys(res.fields || {}).reduce(function (a, k) { a[k] = 'Enjaz'; return a; }, {}) });
                 if (res.photo) setPhotoData(res.photo);
@@ -175,23 +172,13 @@
             .finally(function () { fetchBtn.disabled = false; });
     });
 
-    // ── Photo: automatic; manual add is only a fallback ─────────────────────
-    var box = document.getElementById('photoBox'), file = document.getElementById('photoFile'), data = document.getElementById('photo_data'), clearWrap = document.getElementById('photoClearWrap');
-    if (document.getElementById('photoImg')) { photoGot = true; clearWrap.style.display = ''; }
-    function showPreview(src) { box.innerHTML = '<img id="photoImg" alt="Photo" src="' + src + '">'; document.getElementById('remove_photo').value = '0'; photoGot = true; clearWrap.style.display = ''; }
-    function setPhotoData(dataUrl) { data.value = dataUrl; file.value = ''; showPreview(dataUrl); }
-    function takeFile(f) {
-        if (!f || !/^image\/(jpeg|png|webp)$/.test(f.type)) { msg.textContent = 'Please choose a JPG, PNG or WEBP image.'; return; }
-        var dt = new DataTransfer(); dt.items.add(f); file.files = dt.files; data.value = '';
-        var r = new FileReader(); r.onload = function () { showPreview(r.result); }; r.readAsDataURL(f);
+    // ── Photo: only ever set by the Enjaz fetch (no manual upload) ──────────
+    var box = document.getElementById('photoBox'), data = document.getElementById('photo_data');
+    if (document.getElementById('photoImg')) photoGot = true;
+    function setPhotoData(dataUrl) {
+        data.value = dataUrl; photoGot = true;
+        box.innerHTML = '<img id="photoImg" alt="Photo" src="' + dataUrl + '">';
     }
-    document.getElementById('photoPick').addEventListener('click', function (e) { e.preventDefault(); file.click(); });
-    file.addEventListener('change', function () { takeFile(file.files[0]); });
-    document.getElementById('photoClear').addEventListener('click', function (e) {
-        e.preventDefault(); file.value = ''; data.value = ''; photoGot = false; clearWrap.style.display = 'none';
-        document.getElementById('remove_photo').value = '1';
-        box.innerHTML = '<span id="photoEmpty">Photo comes<br>automatically</span>';
-    });
 })();
 </script>
 @endsection
