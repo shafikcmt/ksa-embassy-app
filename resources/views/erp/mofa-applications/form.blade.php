@@ -54,29 +54,26 @@
                 <div><label class="l" for="visa_no">Visa No</label><input class="in" id="visa_no" name="visa_no" type="text" value="{{ $v('visa_no') }}" autocomplete="off"></div>
                 <div><label class="l" for="sponsor_id">Sponsor ID</label><input class="in" id="sponsor_id" name="sponsor_id" type="text" value="{{ $v('sponsor_id') }}" autocomplete="off"></div>
                 <div style="display:flex;gap:8px;flex-wrap:wrap">
-                    <button type="button" class="ma-btn primary" id="btnCheck"><i class="bi bi-search"></i> Check</button>
-                    <button type="button" class="ma-btn blue" id="btnEnjaz" style="display:none" title="Uses the extension and your own logged-in Enjaz tab"><i class="bi bi-cloud-download"></i> Fetch from Enjaz</button>
+                    <button type="button" class="ma-btn primary" id="btnFetch"><i class="bi bi-cloud-download"></i> Fetch details &amp; photo</button>
                 </div>
             </div>
-            <div class="hint" id="lkMsg" role="status"></div>
+            <div class="hint" id="lkMsg" role="status">Enter any one of Passport / Visa / Sponsor ID and press Fetch. Details and the photo are filled automatically — review, edit if needed, then Save.</div>
+            <div id="fetchSummary" class="hint" style="display:none;margin-top:8px"></div>
         </div>
 
         <div class="ma-card">
             <div class="photo">
                 <div>
-                    <div class="photo-box" id="photoBox" tabindex="0" title="Click, drop an image, or press Ctrl+V to paste">
-                        @if($app->photo_path)<img id="photoImg" src="{{ route('erp.mofa-applications.photo', $app) }}" alt="Photo">@else<span id="photoEmpty">Click, drop<br>or paste photo</span>@endif
+                    <div class="photo-box" id="photoBox" style="cursor:default">
+                        @if($app->photo_path)<img id="photoImg" src="{{ route('erp.mofa-applications.photo', $app) }}" alt="Photo">@else<span id="photoEmpty">Photo comes<br>automatically</span>@endif
                     </div>
-                    <input type="file" name="photo" id="photoFile" accept="image/jpeg,image/png,image/webp" capture="user" style="display:none">
+                    <input type="file" name="photo" id="photoFile" accept="image/jpeg,image/png,image/webp" style="display:none">
                     @error('photo')<div class="err">{{ $message }}</div>@enderror
                 </div>
                 <div style="flex:1;min-width:220px">
                     <strong>Candidate photo</strong>
-                    <div class="hint">Passport-style photo. It is cropped to 4:5 and resized automatically. JPG / PNG / WEBP, up to 6 MB.</div>
-                    <div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap">
-                        <button type="button" class="ma-btn" id="photoPick"><i class="bi bi-upload"></i> Upload / camera</button>
-                        <button type="button" class="ma-btn danger" id="photoClear"><i class="bi bi-x-lg"></i> Remove</button>
-                    </div>
+                    <div class="hint" id="photoHint">The photo is fetched automatically from Enjaz together with the details (needs the VisaDeskPro extension). It is cropped to 4:5 automatically.</div>
+                    <div class="hint" style="margin-top:8px">Photo did not come? <a href="#" id="photoPick">Add it manually</a> <span id="photoClearWrap" style="display:none">· <a href="#" id="photoClear" style="color:#b91c1c">Remove</a></span></div>
                 </div>
             </div>
         </div>
@@ -138,58 +135,62 @@
         if (res.mofa_entry_id) document.getElementById('mofa_entry_id').value = res.mofa_entry_id;
     }
 
-    document.getElementById('btnCheck').addEventListener('click', function () {
-        var btn = this, q = new URLSearchParams({ passport_no: lkPassport.value, visa_no: document.getElementById('visa_no').value, sponsor_id: document.getElementById('sponsor_id').value });
-        if (!lkPassport.value && !document.getElementById('visa_no').value && !document.getElementById('sponsor_id').value) { msg.textContent = 'Enter a passport, visa or sponsor ID first.'; return; }
-        btn.disabled = true; msg.textContent = 'Checking your records…';
-        fetch(form.dataset.check + '?' + q, { headers: { 'Accept': 'application/json' }, credentials: 'same-origin' })
+    var photoGot = false, fetchBtn = document.getElementById('btnFetch'), summary = document.getElementById('fetchSummary');
+    var shown = ['name','arabic_name','passport_no','passport_expiry','date_of_birth','place_of_birth','nationality','gender','occupation','visa_no','sponsor_id','sponsor_name'];
+    function ids() { return { passport_no: lkPassport.value.trim(), visa_no: document.getElementById('visa_no').value.trim(), sponsor_id: document.getElementById('sponsor_id').value.trim() }; }
+    function showSummary(photo) {
+        var ok = [], miss = [];
+        shown.forEach(function (k) { var el = document.getElementById('f_' + k) || document.getElementById(k); if (!el) return; var lbl = (form.querySelector('label[for="' + el.id + '"]') || {}).childNodes; var name = lbl && lbl[0] ? lbl[0].textContent.trim() : k; (el.value ? ok : miss).push(name); });
+        summary.style.display = '';
+        summary.innerHTML = '<span style="color:#15803d">✔ Fetched: ' + ok.join(', ') + '</span>' + (miss.length ? '<br><span style="color:#b45309">✖ Missing (please fill): ' + miss.join(', ') + '</span>' : '') + '<br>' + (photo ? '<span style="color:#15803d">✔ Photo fetched</span>' : '<span style="color:#b45309">✖ Photo not found — add it manually below</span>');
+    }
+    function fromRecords() {
+        var q = new URLSearchParams(ids());
+        return fetch(form.dataset.check + '?' + q, { headers: { 'Accept': 'application/json' }, credentials: 'same-origin' })
             .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+            .then(function (res) { applyFields(res); return res.found; });
+    }
+    function fromEnjaz() {
+        if (!(window.VDP && window.VDP.state.connected)) return Promise.resolve({ skipped: true });
+        return window.VDP.fetchFromEnjaz(ids());
+    }
+    fetchBtn.addEventListener('click', function () {
+        var p = ids();
+        if (!p.passport_no && !p.visa_no && !p.sponsor_id) { msg.textContent = 'Enter a passport, visa or sponsor ID first.'; return; }
+        fetchBtn.disabled = true; msg.textContent = 'Fetching… (your records, then Enjaz)'; summary.style.display = 'none';
+        var notes = [];
+        fromRecords().then(function (found) { if (found) notes.push('your records'); }).catch(function () {})
+            .then(fromEnjaz)
             .then(function (res) {
-                applyFields(res);
-                msg.textContent = res.found ? 'Filled from: ' + Object.values(res.sources).filter(function (x, i, a) { return a.indexOf(x) === i; }).join(' + ') + '. Please review.' : 'Nothing found in your records — fill the fields manually or use “Fetch from Enjaz”.';
+                if (res.skipped) { notes.push('(Enjaz skipped: extension not connected — see the list page)'); return; }
+                if (!res.ok) { notes.push('(Enjaz: ' + (res.message || 'no data') + ')'); return; }
+                applyFields({ fields: res.fields, sources: Object.keys(res.fields || {}).reduce(function (a, k) { a[k] = 'Enjaz'; return a; }, {}) });
+                if (res.photo) setPhotoData(res.photo);
+                notes.unshift('Enjaz');
             })
-            .catch(function () { msg.textContent = 'Lookup failed. Please try again.'; })
-            .finally(function () { btn.disabled = false; });
+            .then(function () {
+                msg.textContent = notes.length ? 'Done — ' + notes.join(' · ') + '. Review below, edit if needed, then Save.' : 'Nothing found.';
+                showSummary(photoGot);
+            })
+            .finally(function () { fetchBtn.disabled = false; });
     });
 
-    // Fetch from Enjaz via the extension (only when installed + connected)
-    var enjazBtn = document.getElementById('btnEnjaz');
-    function syncEnjaz() { enjazBtn.style.display = (window.VDP && window.VDP.state.connected) ? '' : 'none'; }
-    window.addEventListener('vdp-state', syncEnjaz); syncEnjaz();
-    enjazBtn.addEventListener('click', function () {
-        var params = { passport_no: lkPassport.value.trim(), visa_no: document.getElementById('visa_no').value.trim(), sponsor_id: document.getElementById('sponsor_id').value.trim() };
-        if (!params.passport_no && !params.visa_no && !params.sponsor_id) { msg.textContent = 'Enter a passport, visa or sponsor ID first.'; return; }
-        enjazBtn.disabled = true; msg.textContent = 'Asking your logged-in Enjaz tab…';
-        window.VDP.fetchFromEnjaz(params).then(function (res) {
-            if (!res.ok) { msg.textContent = res.message || 'Could not read the result from Enjaz.'; return; }
-            applyFields({ fields: res.fields, sources: Object.keys(res.fields || {}).reduce(function (a, k) { a[k] = 'Enjaz'; return a; }, {}) });
-            if (res.photo) setPhotoData(res.photo);
-            msg.textContent = 'Filled from Enjaz. Please review before saving.';
-        }).finally(function () { enjazBtn.disabled = false; });
-    });
-
-    // ── Photo: click / drop / paste / camera ───────────────────────────────
-    var box = document.getElementById('photoBox'), file = document.getElementById('photoFile'), data = document.getElementById('photo_data');
-    function showPreview(src) { box.innerHTML = '<img id="photoImg" alt="Photo" src="' + src + '">'; document.getElementById('remove_photo').value = '0'; }
+    // ── Photo: automatic; manual add is only a fallback ─────────────────────
+    var box = document.getElementById('photoBox'), file = document.getElementById('photoFile'), data = document.getElementById('photo_data'), clearWrap = document.getElementById('photoClearWrap');
+    if (document.getElementById('photoImg')) { photoGot = true; clearWrap.style.display = ''; }
+    function showPreview(src) { box.innerHTML = '<img id="photoImg" alt="Photo" src="' + src + '">'; document.getElementById('remove_photo').value = '0'; photoGot = true; clearWrap.style.display = ''; }
     function setPhotoData(dataUrl) { data.value = dataUrl; file.value = ''; showPreview(dataUrl); }
     function takeFile(f) {
         if (!f || !/^image\/(jpeg|png|webp)$/.test(f.type)) { msg.textContent = 'Please choose a JPG, PNG or WEBP image.'; return; }
         var dt = new DataTransfer(); dt.items.add(f); file.files = dt.files; data.value = '';
         var r = new FileReader(); r.onload = function () { showPreview(r.result); }; r.readAsDataURL(f);
     }
-    box.addEventListener('click', function () { file.click(); });
-    document.getElementById('photoPick').addEventListener('click', function () { file.click(); });
+    document.getElementById('photoPick').addEventListener('click', function (e) { e.preventDefault(); file.click(); });
     file.addEventListener('change', function () { takeFile(file.files[0]); });
-    ['dragenter', 'dragover'].forEach(function (ev) { box.addEventListener(ev, function (e) { e.preventDefault(); box.classList.add('drag'); }); });
-    ['dragleave', 'drop'].forEach(function (ev) { box.addEventListener(ev, function (e) { e.preventDefault(); box.classList.remove('drag'); }); });
-    box.addEventListener('drop', function (e) { takeFile(e.dataTransfer.files[0]); });
-    document.addEventListener('paste', function (e) {
-        var items = (e.clipboardData || {}).items || [];
-        for (var i = 0; i < items.length; i++) if (items[i].type.indexOf('image/') === 0) { takeFile(items[i].getAsFile()); e.preventDefault(); return; }
-    });
-    document.getElementById('photoClear').addEventListener('click', function () {
-        file.value = ''; data.value = ''; document.getElementById('remove_photo').value = '1';
-        box.innerHTML = '<span id="photoEmpty">Click, drop<br>or paste photo</span>';
+    document.getElementById('photoClear').addEventListener('click', function (e) {
+        e.preventDefault(); file.value = ''; data.value = ''; photoGot = false; clearWrap.style.display = 'none';
+        document.getElementById('remove_photo').value = '1';
+        box.innerHTML = '<span id="photoEmpty">Photo comes<br>automatically</span>';
     });
 })();
 </script>
