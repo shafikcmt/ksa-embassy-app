@@ -54,8 +54,12 @@
     <span style="flex:1"></span>
     <a class="ghost" href="{{ $_backUrl }}">Back</a>
     <a class="ghost" href="{{ $_editUrl }}">Edit</a>
-    <a href="{{ $_downloadUrl }}">Download PDF</a>
-    <button type="button" onclick="window.print()">Print</button>
+    @if($photoSrc)
+        <a href="{{ $_downloadUrl }}">Download PDF</a>
+        <button type="button" onclick="window.print()">Print</button>
+    @else
+        <span style="background:#b45309;border-radius:6px;padding:7px 12px;font:600 13px system-ui,sans-serif">Photo pending — fills automatically when you are logged in to Enjaz (PDF/Print unlock after that)</span>
+    @endif
 </div>
 <div class="sheet">
 @endunless

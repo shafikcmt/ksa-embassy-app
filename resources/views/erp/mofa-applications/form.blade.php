@@ -70,7 +70,7 @@
                 </div>
                 <div style="flex:1;min-width:220px">
                     <strong>Visa photo</strong>
-                    <div class="hint" id="photoHint">The photo is always taken from Enjaz so it matches the visa. It cannot be added by hand. If it does not appear, log in to Enjaz in this browser and press “Fetch details &amp; photo” again.</div>
+                    <div class="hint" id="photoHint">The photo is always taken from Enjaz so it matches the visa; it cannot be added by hand. You can Save now without it — whenever you are logged in to Enjaz in this browser, the extension fills the photo (and any empty details) automatically.</div>
                 </div>
             </div>
         </div>
@@ -139,7 +139,7 @@
         var ok = [], miss = [];
         shown.forEach(function (k) { var el = document.getElementById('f_' + k) || document.getElementById(k); if (!el) return; var lbl = (form.querySelector('label[for="' + el.id + '"]') || {}).childNodes; var name = lbl && lbl[0] ? lbl[0].textContent.trim() : k; (el.value ? ok : miss).push(name); });
         summary.style.display = '';
-        summary.innerHTML = '<span style="color:#15803d">✔ Fetched: ' + ok.join(', ') + '</span>' + (miss.length ? '<br><span style="color:#b45309">✖ Missing (please fill): ' + miss.join(', ') + '</span>' : '') + '<br>' + (photo ? '<span style="color:#15803d">✔ Photo fetched</span>' : '<span style="color:#b91c1c">✖ Photo not found — log in to Enjaz in this browser, then press Fetch again. (Save needs the photo.)</span>');
+        summary.innerHTML = '<span style="color:#15803d">✔ Fetched: ' + ok.join(', ') + '</span>' + (miss.length ? '<br><span style="color:#b45309">✖ Missing (please fill): ' + miss.join(', ') + '</span>' : '') + '<br>' + (photo ? '<span style="color:#15803d">✔ Photo fetched</span>' : '<span style="color:#b91c1c">✖ Photo not found yet — you can Save; it will be filled automatically once you are logged in to Enjaz in this browser.</span>');
     }
     function fromRecords() {
         var q = new URLSearchParams(ids());
@@ -175,6 +175,18 @@
     // ── Photo: only ever set by the Enjaz fetch (no manual upload) ──────────
     var box = document.getElementById('photoBox'), data = document.getElementById('photo_data');
     if (document.getElementById('photoImg')) photoGot = true;
+    // Saved earlier without a photo: when logged in to Enjaz, the extension fills it in by itself.
+    @if($app->exists && ! $app->photo_path)
+    function autoFill() {
+        if (!(window.VDP && window.VDP.state.connected) || autoFill.ran) return;
+        autoFill.ran = true; msg.textContent = 'Photo missing — looking it up in your Enjaz tab…';
+        window.VDP.sync().then(function (r) {
+            if (r.photos) { msg.textContent = 'Photo fetched from Enjaz. Reloading…'; setTimeout(function () { location.reload(); }, 600); }
+            else msg.textContent = r.needLogin ? 'Log in to Enjaz in this browser — the photo will be filled automatically.' : (r.message || 'Not found in Enjaz yet. It will be retried automatically while you are logged in.');
+        });
+    }
+    window.addEventListener('vdp-state', autoFill); autoFill();
+    @endif
     function setPhotoData(dataUrl) {
         data.value = dataUrl; photoGot = true;
         box.innerHTML = '<img id="photoImg" alt="Photo" src="' + dataUrl + '">';

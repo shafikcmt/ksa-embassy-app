@@ -56,6 +56,15 @@
     // Used by the form: ask the extension to search Enjaz (in the agent's own logged-in tab).
     window.VDP = {
         state: state,
+        // Fill saved applications that still miss their Enjaz photo (extension looks them up in the logged-in Enjaz tab).
+        sync: function () {
+            return new Promise(function (resolve) {
+                var id = 's' + Date.now() + Math.random().toString(36).slice(2, 6);
+                pending[id] = resolve;
+                post({ type: 'sync', id: id });
+                setTimeout(function () { if (pending[id]) { delete pending[id]; resolve({ ok: false, message: 'The extension did not answer.' }); } }, 120000);
+            });
+        },
         fetchFromEnjaz: function (params) {
             return new Promise(function (resolve) {
                 var id = 'r' + Date.now() + Math.random().toString(36).slice(2, 6);

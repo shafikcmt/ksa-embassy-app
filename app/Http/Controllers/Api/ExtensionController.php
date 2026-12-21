@@ -112,6 +112,70 @@ class ExtensionController extends Controller
         ]);
     }
 
+    /** Saved applications that still miss their Enjaz photo (the extension fills them in when logged in). */
+    public function pending(Request $request): JsonResponse
+    {
+        $rows = MofaApplication::forAgency((int) $request->user()->agency_id)
+            ->whereNull('photo_path')
+            ->where(function ($q) {
+                $q->whereNotNull('passport_no')->orWhereNotNull('visa_no')->orWhereNotNull('sponsor_id');
+            })
+            ->orderBy('id')->limit(30)
+            ->get(['id', 'passport_no', 'visa_no', 'sponsor_id']);
+
+        return response()->json(['ok' => true, 'items' => $rows]);
+    }
+
+    /**
+     * Fill-only update of a saved application: copies Enjaz data into EMPTY fields and sets the photo
+     * if there is none. Never overwrites anything the agent typed or saved.
+     */
+    public function fillApplication(Request $request, int $id, MofaPhotoService $photos): JsonResponse
+    {
+        $user = $request->user();
+        $sub = $user->agency?->activeSubscription;
+        if (! $sub || ! $sub->isActive()) {
+            return response()->json(['ok' => false, 'message' => 'Subscription expired.'], 403);
+        }
+        $app = MofaApplication::forAgency((int) $user->agency_id)->whereKey($id)->firstOrFail();
+
+        $data = $request->validate([
+            'fields'  => 'nullable|array',
+            'fields.*' => 'nullable|string|max:300',
+            'photo'   => 'nullable|string|max:9000000',
+        ]);
+        $in = $data['fields'] ?? [];
+
+        $fill = [];
+        foreach (['application_no', 'sponsor_name', 'arabic_name', 'name', 'passport_type', 'place_of_birth', 'nationality',
+            'occupation', 'visa_no', 'sponsor_id'] as $k) {
+            if (isset($in[$k]) && trim($in[$k]) !== '' && ! filled($app->{$k})) {
+                $fill[$k] = trim($in[$k]);
+            }
+        }
+        if (! filled($app->gender) && in_array($g = ucfirst(strtolower(trim($in['gender'] ?? ''))), ['Male', 'Female'], true)) {
+            $fill['gender'] = $g;
+        }
+        foreach (['application_date', 'passport_expiry', 'date_of_birth'] as $k) {
+            if (! $app->{$k} && ($date = $this->parseDate($in[$k] ?? null))) {
+                $fill[$k] = $date;
+            }
+        }
+        $gotPhoto = false;
+        if (! $app->photo_path && ! empty($data['photo'])) {
+            if ($path = $photos->store((int) $user->agency_id, $data['photo'], null)) {
+                $fill['photo_path'] = $path;
+                $gotPhoto = true;
+            }
+        }
+        if ($fill) {
+            $fill['updated_by'] = $user->id;
+            $app->fill($fill)->save();
+        }
+
+        return response()->json(['ok' => true, 'photo' => $gotPhoto, 'filled' => count($fill)]);
+    }
+
     /** Accepts yyyy-mm-dd, yyyy/mm/dd and dd/mm/yyyy, dd-mm-yyyy (day first, as on the portal). */
     private function parseDate(?string $value): ?string
     {

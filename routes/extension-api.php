@@ -10,4 +10,6 @@ use Illuminate\Support\Facades\Route;
 Route::prefix('ext-api')->middleware(['throttle:60,1', 'ext-token'])->group(function () {
     Route::get('/ping', [ExtensionController::class, 'ping']);
     Route::post('/mofa-applications', [ExtensionController::class, 'importApplication']);
+    Route::get('/mofa-applications/pending', [ExtensionController::class, 'pending']);
+    Route::post('/mofa-applications/{id}/fill', [ExtensionController::class, 'fillApplication'])->whereNumber('id');
 });

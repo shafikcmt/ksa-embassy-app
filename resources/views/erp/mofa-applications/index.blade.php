@@ -48,7 +48,7 @@
             <tbody>
             @forelse($apps as $a)
                 <tr>
-                    <td style="width:54px">@if($a->photo_path)<img src="{{ route('erp.mofa-applications.photo', $a) }}" alt="" style="width:38px;height:48px;object-fit:cover;border-radius:4px">@endif</td>
+                    <td style="width:54px">@if($a->photo_path)<img src="{{ route('erp.mofa-applications.photo', $a) }}" alt="" style="width:38px;height:48px;object-fit:cover;border-radius:4px">@else<span class="bd" style="background:#fef3c7;color:#92400e" title="Fills automatically when you are logged in to Enjaz">Photo pending</span>@endif</td>
                     <td><strong>{{ $a->name }}</strong>@if($a->source === 'extension')<span class="bd src-ext" style="margin-left:6px">from Enjaz</span>@endif</td>
                     <td>{{ $a->passport_no }}</td>
                     <td>{{ $a->application_no ?: '—' }}</td>

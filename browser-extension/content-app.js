@@ -16,12 +16,15 @@
       else if (d.type === 'connect') {
         const s = await chrome.runtime.sendMessage({ type: 'connect', token: d.token, base: d.base, agency: d.agency });
         reply({ type: 'connected', version: s.version, connected: s.connected });
+      } else if (d.type === 'sync') {
+        const r = await chrome.runtime.sendMessage({ type: 'sync' });
+        reply({ type: 'result', id: d.id, ok: !!r.ok, photos: r.photos, checked: r.checked, needLogin: !!r.needLogin, message: r.message });
       } else if (d.type === 'fetch') {
         const r = await chrome.runtime.sendMessage({ type: 'search', params: d.params });
         reply({ type: 'result', id: d.id, ok: !!r.ok, fields: r.fields, photo: r.photo, message: r.message });
       }
     } catch (err) {
-      if (d.type === 'fetch') reply({ type: 'result', id: d.id, ok: false, message: 'Extension error. Reload this page and try again.' });
+      if (d.type === 'fetch' || d.type === 'sync') reply({ type: 'result', id: d.id, ok: false, message: 'Extension error. Reload this page and try again.' });
     }
   });
 

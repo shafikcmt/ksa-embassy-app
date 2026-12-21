@@ -187,6 +187,9 @@
     return capture();
   }
 
+  // Tell the extension an Enjaz page is open (it may then fill saved applications that miss their photo).
+  try { chrome.runtime.sendMessage({ type: 'enjaz-ready' }); } catch (e) { /* extension reloaded */ }
+
   chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
     if (msg && msg.type === 'search') { search(msg.params || {}).then(sendResponse).catch(() => sendResponse({ ok: false, message: 'Could not read this page.' })); return true; }
   });

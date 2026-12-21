@@ -117,16 +117,11 @@ class MofaApplicationController extends Controller
             $fill['source'] = 'manual';
         }
 
-        // Office use: the photo must be the visa photo, so it only ever comes from Enjaz
-        // (through the extension). There is no manual upload.
+        // The photo must be the visa photo, so it only ever comes from Enjaz (through the extension).
+        // There is no manual upload; a record saved without it is filled in automatically later.
         $path = $app->photo_path;
         if (! empty($data['photo_data'])) {
             $path = $photos->store($agencyId, $data['photo_data'], $path) ?? $path;
-        }
-        if (! $path) {
-            throw \Illuminate\Validation\ValidationException::withMessages([
-                'photo_data' => 'Photo is missing. Log in to Enjaz in this browser, then press “Fetch details & photo” again.',
-            ]);
         }
         $fill['photo_path'] = $path;
 
@@ -186,9 +181,10 @@ class MofaApplicationController extends Controller
     {
         $this->authorizeApp($mofaApplication);
 
-        if (! $mofaApplication->photo_path) {
-            return redirect()->route('erp.mofa-applications.edit', $mofaApplication)
-                ->withErrors(['photo_data' => 'This application has no photo yet. Log in to Enjaz in this browser, then press “Fetch details & photo”.']);
+        // Preview is always allowed; the PDF download needs the Enjaz photo (it must match the visa).
+        if (! $mofaApplication->photo_path && $request->boolean('download')) {
+            return redirect()->route('erp.mofa-applications.show', $mofaApplication)
+                ->withErrors(['photo' => 'The PDF needs the visa photo. It will be fetched automatically when you are logged in to Enjaz.']);
         }
 
         $data = [

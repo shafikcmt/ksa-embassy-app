@@ -26,6 +26,51 @@ async function api(path, options = {}) {
   }
 }
 
+// ── Automatic photo/data fill for applications saved earlier ───────────────────
+// While the agent is logged in to Enjaz in this browser, saved applications that still miss their
+// photo are looked up (one at a time, in the agent's own Enjaz tab) and filled. Fill-only: nothing
+// the agent typed or saved is ever overwritten. Stops at the first CAPTCHA / logged-out page.
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+let syncing = false, lastAuto = 0;
+
+async function sync() {
+  if (syncing) return { ok: false, message: 'A sync is already running.' };
+  if (!(await getConn())) return { ok: false, message: 'Not connected.' };
+  const tabs = await chrome.tabs.query({ url: ENJAZ_URLS });
+  if (!tabs.length) return { ok: false, needLogin: true, message: 'Log in to Enjaz in this browser, then try again.' };
+  syncing = true;
+  try {
+    const pending = await api('/mofa-applications/pending');
+    if (!pending.ok) return pending;
+    const { tried = {} } = await chrome.storage.local.get('tried');
+    const now = Date.now();
+    let checked = 0, photos = 0, stop = null;
+    for (const it of pending.items || []) {
+      if (checked >= 8) break;
+      if (tried[it.id] && now - tried[it.id] < 30 * 60 * 1000) continue;   // do not hammer ones Enjaz could not find
+      const tab = (await chrome.tabs.query({ url: ENJAZ_URLS }))[0];
+      if (!tab) { stop = 'Enjaz tab was closed.'; break; }
+      checked++; tried[it.id] = Date.now();
+      let r;
+      try { r = await chrome.tabs.sendMessage(tab.id, { type: 'search', params: { passport_no: it.passport_no || '', visa_no: it.visa_no || '', sponsor_id: it.sponsor_id || '' } }); }
+      catch (e) { stop = 'Reload the Enjaz tab once, then try again.'; delete tried[it.id]; break; }
+      if (!r || !r.ok) {
+        if (r && /captcha|open the enjaz|log in|press enjaz/i.test(r.message || '')) { stop = r.message; delete tried[it.id]; break; }
+        continue;
+      }
+      const f = await api('/mofa-applications/' + it.id + '/fill', { method: 'POST', body: JSON.stringify({ fields: r.fields, photo: r.photo }) });
+      if (f.ok && f.photo) { photos++; delete tried[it.id]; }
+      await sleep(4000);
+    }
+    await chrome.storage.local.set({ tried, lastSync: { at: Date.now(), checked, photos, stop } });
+    return { ok: true, checked, photos, message: stop };
+  } finally { syncing = false; }
+}
+
+chrome.runtime.onInstalled.addListener(() => chrome.alarms.create('vdp-sync', { periodInMinutes: 3 }));
+chrome.runtime.onStartup.addListener(() => chrome.alarms.create('vdp-sync', { periodInMinutes: 3 }));
+chrome.alarms.onAlarm.addListener((a) => { if (a.name === 'vdp-sync') sync(); });
+
 chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
   (async () => {
     switch (msg && msg.type) {
@@ -51,6 +96,13 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
         break;
       case 'import':          // from the Enjaz content script
         sendResponse(await api('/mofa-applications', { method: 'POST', body: JSON.stringify(msg.payload || {}) }));
+        break;
+      case 'sync':
+        sendResponse(await sync());
+        break;
+      case 'enjaz-ready':     // an Enjaz page finished loading → try soon (at most once a minute)
+        if (Date.now() - lastAuto > 60000) { lastAuto = Date.now(); sync(); }
+        sendResponse({ ok: true });
         break;
       case 'search': {        // from the VisaDeskPro page → run in the agent's logged-in Enjaz tab
         const tabs = await chrome.tabs.query({ url: ENJAZ_URLS });
