@@ -15,11 +15,14 @@ return Application::configure(basePath: dirname(__DIR__))
         // X-Forwarded-Proto/Host, otherwise url()/route() build http:// links and the browser blocks
         // fetch() calls from the https page ("ERP search unavailable").
         $middleware->trustProxies(at: '*');
+        // Browser-extension API authenticates with a bearer token, not a session cookie.
+        $middleware->validateCsrfTokens(except: ['ext-api/*']);
         $middleware->alias([
             'super-admin'         => \App\Http\Middleware\EnsureSuperAdmin::class,
             'agency-access'       => \App\Http\Middleware\EnsureAgencyAccess::class,
             'active-subscription' => \App\Http\Middleware\EnsureActiveSubscription::class,
             'page-access'         => \App\Http\Middleware\EnsurePageAccess::class,
+            'ext-token'           => \App\Http\Middleware\AuthenticateExtensionToken::class,
             'pl-unlocked'         => \App\Http\Middleware\EnsurePlUnlocked::class,
             'role'                => \Spatie\Permission\Middleware\RoleMiddleware::class,
             'permission'          => \Spatie\Permission\Middleware\PermissionMiddleware::class,

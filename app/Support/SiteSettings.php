@@ -20,6 +20,7 @@ class SiteSettings
         'site_facebook_url'     => ['', 300],
         'site_youtube_url'      => ['', 300],
         'site_meta_pixel_id'    => ['', 30],
+        'site_extension_url'    => ['', 300],
         'site_dev_label'        => ['Developed by', 40],
         'site_dev_name'         => ['এমডি শফিকুল ইসলাম', 100],
         'site_dev_url'          => ['http://shafiqul.dev/', 300],
@@ -99,7 +100,7 @@ class SiteSettings
 
     private static function allowsBlank(string $key): bool
     {
-        return in_array($key, ['site_whatsapp_number', 'site_phone', 'site_facebook_url', 'site_youtube_url', 'site_meta_pixel_id', 'site_show_trust', 'site_dev_name', 'site_dev_url'], true);
+        return in_array($key, ['site_whatsapp_number', 'site_phone', 'site_facebook_url', 'site_youtube_url', 'site_meta_pixel_id', 'site_show_trust', 'site_dev_name', 'site_dev_url', 'site_extension_url'], true);
     }
 
     public static function save(array $input): void

@@ -13,6 +13,7 @@ use App\Http\Controllers\Erp\ManpowerController;
 use App\Http\Controllers\Erp\BmetController;
 use App\Http\Controllers\Erp\MedicalController;
 use App\Http\Controllers\Erp\MofaEntryController;
+use App\Http\Controllers\Erp\MofaApplicationController;
 use App\Http\Controllers\Erp\MofaController;
 use App\Http\Controllers\Erp\PassportLookupController;
 use App\Http\Controllers\Erp\PaymentVoucherController;
@@ -181,6 +182,24 @@ Route::middleware(['auth', 'agency-access', 'page-access:erp'])
             Route::put('/{visaStamping}', [VisaStampingController::class, 'update'])->whereNumber('visaStamping')->name('update');
             Route::delete('/{visaStamping}', [VisaStampingController::class, 'destroy'])->whereNumber('visaStamping')->name('destroy');
             Route::patch('/{id}/restore', [VisaStampingController::class, 'restore'])->whereNumber('id')->name('restore');
+        });
+
+        // ── MOFA Application (embassy-format printout; separate from MOFA Entry) ──
+        Route::prefix('mofa-application')->name('mofa-applications.')->group(function () {
+            Route::get('/', [MofaApplicationController::class, 'index'])->name('index');
+            Route::get('/check', [MofaApplicationController::class, 'check'])->name('check');
+            Route::get('/extension/download', [MofaApplicationController::class, 'downloadExtension'])->name('extension.download');
+            Route::post('/extension/token', [MofaApplicationController::class, 'issueExtensionToken'])->name('extension.token');
+            Route::delete('/extension/token', [MofaApplicationController::class, 'revokeExtensionTokens'])->name('extension.revoke');
+            Route::get('/{mofaApplication}/photo', [MofaApplicationController::class, 'photo'])->whereNumber('mofaApplication')->name('photo');
+            Route::get('/{mofaApplication}', [MofaApplicationController::class, 'show'])->whereNumber('mofaApplication')->name('show');
+            Route::middleware(['active-subscription'])->group(function () {
+                Route::get('/add', [MofaApplicationController::class, 'create'])->name('create');
+                Route::post('/', [MofaApplicationController::class, 'store'])->name('store');
+                Route::get('/{mofaApplication}/edit', [MofaApplicationController::class, 'edit'])->whereNumber('mofaApplication')->name('edit');
+                Route::put('/{mofaApplication}', [MofaApplicationController::class, 'update'])->whereNumber('mofaApplication')->name('update');
+                Route::delete('/{mofaApplication}', [MofaApplicationController::class, 'destroy'])->whereNumber('mofaApplication')->name('destroy');
+            });
         });
 
         Route::get('/mofa/add', [MofaController::class, 'create'])->name('mofa.create');

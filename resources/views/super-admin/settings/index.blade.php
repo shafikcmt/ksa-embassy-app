@@ -146,6 +146,16 @@
                         </div>
                     </div>
 
+                    <div class="text-uppercase text-muted fw-semibold mb-2 mt-2" style="font-size:.68rem;letter-spacing:.04em;">Browser Extension (MOFA Application auto-fetch)</div>
+                    <div class="row">
+                        <div class="col-md-12 mb-3">
+                            <label class="form-label small fw-semibold">Extension Install / Download URL</label>
+                            <input type="text" name="site_extension_url" class="form-control form-control-sm @error('site_extension_url') is-invalid @enderror" value="{{ old('site_extension_url', $site['site_extension_url']) }}" placeholder="Leave blank to use the built-in ZIP download">
+                            <div class="form-text">Optional. Paste the Chrome Web Store / Edge Add-ons link when published. Blank = agencies download the ZIP from the app.</div>
+                            @error('site_extension_url')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                        </div>
+                    </div>
+
                     <div class="text-uppercase text-muted fw-semibold mb-2 mt-2" style="font-size:.68rem;letter-spacing:.04em;">Facebook Ads Tracking</div>
                     <div class="row">
                         <div class="col-md-6 mb-3">

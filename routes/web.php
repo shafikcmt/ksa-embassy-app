@@ -18,3 +18,4 @@ require __DIR__.'/auth.php';
 require __DIR__.'/super-admin.php';
 require __DIR__.'/agency.php';
 require __DIR__.'/erp.php';
+require __DIR__.'/extension-api.php';

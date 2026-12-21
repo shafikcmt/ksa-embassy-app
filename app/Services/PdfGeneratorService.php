@@ -46,6 +46,11 @@ class PdfGeneratorService
                     'R' => 'Roboto-Black.ttf',
                     'B' => 'Roboto-Black.ttf',
                 ],
+                // Tajawal — the font used by the official MOFA application printout.
+                'tajawal' => [
+                    'R' => 'Tajawal-Medium.ttf',
+                    'B' => 'Tajawal-Bold.ttf',
+                ],
             ],
         ];
 
