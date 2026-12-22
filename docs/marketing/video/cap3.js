@@ -1,0 +1,4 @@
+const {chromium}=require('playwright');const c=require('./common');const fs=require('fs');
+(async()=>{const b=await chromium.launch();const ctx=await b.newContext({viewport:{width:1440,height:810},deviceScaleFactor:1.5});await c.routes(ctx);const p=await ctx.newPage();const B='http://127.0.0.1:8765';
+await p.goto(B+'/login');await p.fill('input[name=email]','admin@demo.test');await p.fill('input[name=password]','Admin@1234');await Promise.all([p.waitForNavigation(),p.click('form button[type=submit]')]);
+await p.goto(B+'/attendance');await p.waitForTimeout(1200);await p.screenshot({path:'shots/at_0.png'});await p.click('button:has-text("Check In")');await p.waitForTimeout(2000);await p.screenshot({path:'shots/at_1.png'});await p.goto(B+'/attendance?tab=reports');await p.waitForTimeout(1200);await p.screenshot({path:'shots/attrep.png'});await b.close()})();

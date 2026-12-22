@@ -3,7 +3,7 @@
 Video rules from the owner: motion graphics of the full flow (login, HR auto-fill, Embassy List,
 MOFA Application, dashboard, voucher, ERP, attendance), dummy data only, closing offer of a monthly
 package or a custom ERP. The owner asked (2026-12-22) to show the Enjaz photo fetch and PDF, although it is
-not yet verified on the real portal (PROJECT_HISTORY open item 1). Status: script written, waiting for the owner's ElevenLabs audio.
+not yet verified on the real portal (PROJECT_HISTORY open item 1). Status: script written, video rendered; the voucher sentence below was corrected after recording.
 
 ---
 
@@ -23,7 +23,7 @@ not yet verified on the real portal (PROJECT_HISTORY open item 1). Status: scrip
 
 এবার আসি ই আর পি-তে। মেডিকেল, মোফা, ভিসা স্ট্যাম্পিং, বিএমইটি ক্লিয়ারেন্স আর ডেলিভারি, পুরো প্রসেস এক সিস্টেমে। একবার মোফা এন্ট্রি দিলেই একই যাত্রীর তথ্য পরের ধাপগুলোতে চলে যায়। বারবার লেখার দরকার নেই।
 
-হিসাবের কাজও এখানেই। যাত্রীদের যোগ করে ইনভয়েস তৈরি করুন। টাকা পেলে পেমেন্ট ভাউচার বানান, ইনভয়েস বাছাই করলেই তথ্য বসে যায়। তারপর প্রিন্ট করে হাতে দিন।
+হিসাবের কাজও এখানেই। যাত্রীদের যোগ করে ইনভয়েস তৈরি করুন। খরচের টাকা দিলে পেমেন্ট ভাউচার বানান, সব খরচ হিসাবে গোছানো থাকে। তারপর প্রিন্ট করে হাতে দিন।
 
 কোন এজেন্টের কাছে কত পাওনা, দেখুন এজেন্ট খাতায়। অফিসের খরচ, ডলার কেনার হিসাব, বকেয়ার তালিকা, লাভ আর ক্ষতি, সব আলাদা আলাদা করে সাজানো।
 
