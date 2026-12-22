@@ -51,7 +51,7 @@ The system helps manpower/recruitment agencies manage:
 - `database/seeders/*`
 
 ## Reference Files
-- `docs/references/ksa-complete-file-reference-0001.pdf`
+- `docs/references/ksa-complete-file-reference.pdf`
 - `docs/references/embassy-list-reference.pdf`
 - `docs/images/ksa-application-reference-0001.jpg`
 - `docs/images/ksa-application-reference-0002.jpg`

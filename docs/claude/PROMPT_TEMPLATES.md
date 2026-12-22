@@ -17,7 +17,7 @@ Requirements:
 Update the HR Application PDF to match the reference exactly.
 
 References:
-- `docs/references/ksa-complete-file-reference-0001.pdf`
+- `docs/references/ksa-complete-file-reference.pdf`
 - `docs/images/ksa-application-reference-0001.jpg`
 - `docs/images/ksa-application-reference-0002.jpg`
 - `docs/images/ksa-application-reference-0003.jpg`

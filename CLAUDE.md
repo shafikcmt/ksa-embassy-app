@@ -1,5 +1,15 @@
 # VisaDeskPro — Claude Project Instructions
 
+## Start here (every new session, before any work)
+1. Read `docs/PROJECT_HISTORY.md`: what exists, the owner's earlier decisions, open items.
+2. Run `git fetch origin && git log --oneline -20 origin/master` to see work newer than that file.
+3. Before creating a feature, field, route, service, table or view, search the code for it.
+   If it exists, extend it. Never build a second copy.
+4. If a request conflicts with a recorded decision, say so and ask before changing it.
+5. Pushing `master` deploys to the live server. Ask before pushing there.
+6. At the end of a task, update `docs/PROJECT_HISTORY.md` (change log, open items, decisions)
+   in the same commit as the work. No passwords, keys or real candidate data.
+
 ## Project Summary
 VisaDeskPro is a Laravel 12 SaaS application for Saudi Arabia recruitment/visa processing agencies. It manages agencies, subscriptions/plans, HR/candidate records, agents, embassy lists, settings, barcode/PDF generation, and super-admin/agency dashboards.
 
@@ -24,7 +34,7 @@ Keep improving the system with safe, incremental changes while preserving existi
 
 ## Critical Reference Files
 Use these files before changing print/PDF formats:
-- `docs/references/ksa-complete-file-reference-0001.pdf`
+- `docs/references/ksa-complete-file-reference.pdf`
 - `docs/references/embassy-list-reference.pdf`
 - `docs/images/ksa-application-reference-0001.jpg`
 - `docs/images/ksa-application-reference-0002.jpg`

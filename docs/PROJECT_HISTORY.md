@@ -1,0 +1,125 @@
+# VisaDeskPro — Project History & Handover
+
+Last updated: **2026-12-22** · State described: `master` at **`f483799`**
+
+Purpose: a new session (or a new Claude account) reads this first, then continues without
+rebuilding anything that already exists.
+
+**How this was built:** full git history (304 commits) plus the latest turn reports of five
+earlier Claude Code cloud sessions. The full chats were *not* read line by line, and work done
+locally (VS Code / CLI) is known only through its commits. When this file and the code
+disagree, the code wins — then fix this file.
+
+---
+
+## 1. What already exists (do not rebuild)
+
+| Area | Where to look |
+|---|---|
+| Landing page, SEO, hero slider, sitemap | `resources/views/landing*`, `routes/web.php` |
+| Login / register / logout | `routes/auth.php`, `app/Http/Controllers/Auth` |
+| Super Admin: agencies, plans, subscriptions, multi-currency billing, website & marketing settings | `routes/super-admin.php`, `app/Http/Controllers/SuperAdmin` |
+| Agency: dashboard, settings, staff, license page, agents, subscription | `routes/agency.php`, `app/Http/Controllers/Agency` |
+| HR / Candidates: form, list, profile, quick view | `resources/views/agency/hr/`, `HrProfileController` |
+| HR prints: application, forwarding letter, agreement, checklist, full file, contract | `resources/views/prints/hr/` |
+| Embassy List: create, smart search, reorder, soft delete, print | `EmbassyListController`, `prints/embassy-list.blade.php` |
+| Attendance: employees, shifts, holidays, leave, records, reports | `AttendanceController`, `app/Services/Attendance*` |
+| Smart Notes | `SmartNoteController` |
+| ERP: Medical, MOFA entry, Visa Stamping ("Visa Details"), BMET, Delivery, Double MOFA, **MOFA Application** | `routes/erp.php`, `app/Http/Controllers/Erp` |
+| ERP accounts: Invoices, Payment Vouchers, Expenses + expense heads, Agent Khata, Due List, Profit/Loss, Reports, Dashboard | same |
+| CSV import/export, list print, month / agent filters, live AJAX filters | ERP controllers, `Erp/Concerns` |
+| Passport auto-fill across modules | `ErpPassportDataService`, `PassportRecordFinder`, `HrErpLookupService`, `MofaSyncService` |
+| Wafid medical lookup, Enjaz visa paste | `app/Services/ExternalLookup` |
+| Browser extension (Enjaz → MOFA Application), v0.2.0 | `browser-extension/`, `routes/extension-api.php` |
+
+Before adding any field, page, route, service or table, search for it
+(`routes/`, `app/Models`, `database/migrations`, views). Older names still in code:
+`manpower` = BMET, `stamping` / `visa-stamping` = Visa Details.
+
+## 2. Timeline
+
+| Period (2026) | Work |
+|---|---|
+| May 27 – Jun 30 | Initial SaaS (Phase 1–7), landing page, VisaDeskPro rebrand, cPanel deploy, HR form rebuild, license numbers, BDT pricing |
+| Jul – Aug 16 | HR application PDF pages 1–4 and Visa List / Embassy List matched to references; Arabic transliteration |
+| Aug 30 – Sep 05 | Attendance, staff, Smart Notes, License; ERP phases E0–E7; new navigation |
+| Sep 11 – 27 | ERP print previews, Medical module, Agent Khata, Invoices, Payment Vouchers, GitHub Actions deploy |
+| Sep 29 – 30 | ERP entry workflows, shared passport auto-fill, HR ERP lookup, contract page, consistent ERP UI |
+| Oct 04 – 15 | MOFA pipeline sync, soft-delete invoices, AJAX filters, expense heads, home page, BMET rework, blank-field auto-fill |
+| Oct 21 – 26 | 2-per-A4 voucher/invoice print, month filters, Expense USD, HR auto-lookup, HR/Embassy print fixes |
+| Nov 10 – 20 | HR form redesign, DD-MM-YYYY display, profession translation, super-admin settings and billing, logout fix, landing copy |
+| Dec 21 | MOFA Application tab, 3-page PDF, browser extension |
+
+Detail for any item: `git log --oneline -- <path>` and `git show <commit>`.
+
+## 3. Decisions the owner already made (do not undo without asking)
+
+- **HR ERP auto-fill:** three boxes on top (Passport No, Visa No / Serial, MOFA No), no
+  search/apply buttons, no result list or status text under them. Fill empty fields only,
+  never overwrite typed values. A picker appears only when several people match.
+- **Sponsor ID** auto-fill from ERP comes only from BMET's ID Number, never from the MOFA ID Number.
+- **Passport number is the first field** in every HR / ERP form.
+- **HR defaults:** Sex = Male, Marital Status = Married, Religion = Muslim.
+- **Profession EN⇄AR:** auto-translate is ON. Saved agency pairs first, then the built-in list;
+  an unknown word leaves the other box blank (no phonetic transliteration).
+- **Dates** are shown as DD-MM-YYYY without changing stored data. An app-wide flatpickr partial
+  broke ERP date fields and was reverted (`0e31d75`) — do not reintroduce it that way.
+- **Arabic font on screens:** Sakkal Majalla / Traditional Arabic with Amiri fallback. Print
+  templates keep the reference fonts.
+- **Prints:** no logos on HR / Embassy prints; Print buttons open the browser print dialog;
+  Arabic print pages are marked no-translate (Chrome auto-translate corrupted the Embassy List).
+- **MOFA Application:** no manual photo upload (photo comes from Enjaz only); saving without a
+  photo is allowed, PDF download/print stays blocked until the photo arrives. The extension
+  never logs in and never bypasses OTP or CAPTCHA.
+- **UI:** readable type, no tiny text, one standard for form controls.
+
+## 4. Open items (as of 2026-12-22)
+
+| # | Item | Status |
+|---|---|---|
+| 1 | Real Enjaz portal selectors (search form, photo) | **Never verified.** Needs a sample Enjaz page (HTML + screenshot, names/numbers blurred) from the owner |
+| 2 | Live preview under the MOFA Application form | Not checked in a browser; check after deploy |
+| 3 | Extension v0.2.0 | Agents must reinstall from the app's ZIP download. `f483799` removed the ZIP button from the list page while `browser-extension/README.md` still mentions it — confirm how agents get the ZIP |
+| 4 | Extension auto-run | Offered: run only when the Enjaz tab is inactive, or only on button press. No decision recorded |
+| 5 | Visa-No lookup can fill another worker's personal data | Happens when Passport is empty and the ERP has one person on that visa. Offered to disable person fields for visa lookups; no decision recorded |
+| 6 | `ProfileTest` | 5 failures reported by earlier sessions as pre-existing |
+
+No confirmation is recorded that the post-deploy checks of earlier sessions were done.
+
+## 5. Deployment
+
+- Push to `master` triggers `.github/workflows/` → self-hosted runner `ksa-deploy` →
+  `/var/www/ksa-embassy-app/deploy-docker.sh`. **That script and the Docker setup live only on
+  the server, not in this repo.** So: pushing `master` = live deploy. Ask the owner first.
+- `.cpanel.yml` + `deploy.sh` are the cPanel path. **Danger:** `deploy.sh` runs
+  `migrate:fresh` (drops all data) when `storage/app/live-installed.lock` is missing.
+- Maintenance page for 502/503 exists (`acfa802`).
+
+## 6. Branches
+
+`master` is the source of truth. These have nothing unmerged: `claude/brave-planck-qfsveh`,
+`claude/keen-lamport-8m0p1u`, `claude/modest-gates-99y1ms`, `claude/wonderful-volta-gyjm15`,
+`claude/sweet-darwin-qhxpjk`, `erp-modules-update`.
+`hr-erp-lookup-wip` (1 commit, `6da6463`) and `ajax-filter-wip` (1 WIP commit) look superseded
+by later work on `master` — do not merge them without comparing first.
+
+## 7. Outdated docs in this repo
+
+- `README.md` says DomPDF; the project uses **mPDF** (`composer.json`).
+- `README.md` says Feature tests need MySQL because one migration is MySQL-only; `b7d118b`
+  later made that migration run on SQLite.
+
+## 8. Moving to another Claude account
+
+Old chats, Claude memory and connectors do not move; this repository is what carries over.
+
+1. Sign in to the new account and connect the GitHub account that can access this repository.
+2. Create a cloud environment (re-add any network hosts, variables or setup script you use).
+3. Start a session on this repository. `CLAUDE.md` points Claude to this file.
+
+The repository was **public** on 2026-12-22: never commit passwords, API keys, database dumps
+or real candidate data.
+
+## 9. Change log (add one entry per work session, newest first)
+
+- 2026-12-22 — Handover written: this file and the "Start here" section in `CLAUDE.md`.
