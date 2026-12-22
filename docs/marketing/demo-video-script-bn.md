@@ -2,7 +2,8 @@
 
 Video rules from the owner: motion graphics of the full flow (login, HR auto-fill, Embassy List,
 MOFA Application, dashboard, voucher, ERP, attendance), dummy data only, closing offer of a monthly
-package or a custom ERP. Status: script written, waiting for the owner's ElevenLabs audio.
+package or a custom ERP. The owner asked (2026-12-22) to show the Enjaz photo fetch and PDF, although it is
+not yet verified on the real portal (PROJECT_HISTORY open item 1). Status: script written, waiting for the owner's ElevenLabs audio.
 
 ---
 
@@ -18,7 +19,7 @@ package or a custom ERP. Status: script written, waiting for the owner's ElevenL
 
 এম্বাসি লিস্ট বানাতে আলাদা করে কিছু টাইপ করতে হয় না। যাত্রী খুঁজে বের করুন, লিস্টে যোগ করুন, সিরিয়াল সাজিয়ে নিন। তারপর সরাসরি প্রিন্ট অথবা পিডিএফ।
 
-মোফা অ্যাপ্লিকেশনও এখন অনেক সহজ। পাসপোর্ট নম্বর, ভিসা নম্বর অথবা স্পন্সর আইডি দিন। আপনার রেকর্ডে থাকা তথ্য দিয়ে ফর্ম নিজেই পূরণ হয়ে যায়। নিচেই দেখে নিন ফর্মটা প্রিন্টে কেমন আসবে।
+মোফা অ্যাপ্লিকেশনও এখন অনেক সহজ। পাসপোর্ট নম্বর, ভিসা নম্বর অথবা স্পন্সর আইডি দিয়ে চেক বাটনে ক্লিক করুন। আপনার রেকর্ডে থাকা তথ্য দিয়ে ফর্ম নিজেই পূরণ হয়ে যায়। সেভ করুন। এনজাজে লগ ইন করা থাকলে যাত্রীর ভিসার ছবিটাও নিজে থেকেই চলে আসে, আলাদা করে ডাউনলোড বা আপলোড করতে হয় না। ছবি আসার সাথে সাথেই তৈরি হয়ে যায় সম্পূর্ণ অ্যাপ্লিকেশন পিডিএফ। শুধু ডাউনলোড করুন আর প্রিন্ট দিন।
 
 এবার আসি ই আর পি-তে। মেডিকেল, মোফা, ভিসা স্ট্যাম্পিং, বিএমইটি ক্লিয়ারেন্স আর ডেলিভারি, পুরো প্রসেস এক সিস্টেমে। একবার মোফা এন্ট্রি দিলেই একই যাত্রীর তথ্য পরের ধাপগুলোতে চলে যায়। বারবার লেখার দরকার নেই।
 
