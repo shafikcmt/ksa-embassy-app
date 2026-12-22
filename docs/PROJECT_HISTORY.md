@@ -122,5 +122,5 @@ or real candidate data.
 
 ## 9. Change log (add one entry per work session, newest first)
 
-- 2026-12-22 — Demo video rendered (source in `docs/marketing/video/`). Open: owner to re-record the voucher sentence; Enjaz photo fetch is shown but still unverified (item 1).
+- 2026-12-22 — Demo video rendered (source in `docs/marketing/video/`). Voucher sentence re-recorded and spliced in. Open: Enjaz photo fetch is shown but still unverified (item 1).
 - 2026-12-22 — Handover written: this file and the "Start here" section in `CLAUDE.md`.

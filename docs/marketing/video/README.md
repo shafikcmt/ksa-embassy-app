@@ -6,5 +6,6 @@ align.py (pause-aligns the script to the voiceover, writes timing.json) -> data.
 (meta.json + timing.json) -> render.js. Paths in these scripts are from the original session
 and need adjusting. The MP3, screenshots and MP4 are not committed.
 
-Sentence 33 of the voiceover (128.95-133.75 s) is muted: payment vouchers are money OUT and
-the form has no invoice auto-fill, so that sentence was wrong.
+Sentence 33 of the first voiceover was wrong (payment vouchers are money OUT, no invoice
+auto-fill). The owner recorded a replacement; seconds 3.12-8.06 of that second file were
+spliced in at 128.85 s, with the first file muted 128.65-133.85 s.
