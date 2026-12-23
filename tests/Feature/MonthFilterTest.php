@@ -15,7 +15,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
 use Tests\TestCase;
 
-/** "Month" filter on the MOFA, Visa Stamping and BMET lists, by each record's own date — list, CSV export and print share it. */
+/** "Month" filter on the MOFA, Visa Stamping and BMET lists, by entry date — list, CSV export and print share it. */
 class MonthFilterTest extends TestCase
 {
     use RefreshDatabase;
@@ -48,19 +48,20 @@ class MonthFilterTest extends TestCase
     public function test_mofa_month_filter_covers_list_export_and_print(): void
     {
         $base = ['agency_id' => $this->agency->id, 'father_name' => 'F', 'mother_name' => 'M', 'date_of_birth' => '1990-01-01', 'issue_date' => '2020-01-01', 'expiry_date' => '2030-01-01'];
-        MofaEntry::create($base + ['full_name' => 'SEPT PAX', 'passport_number' => 'AA1111111', 'mofa_date' => '2026-09-30']);
-        MofaEntry::create($base + ['full_name' => 'OCT PAX', 'passport_number' => 'BB2222222', 'mofa_date' => '2026-10-01']);
-        MofaEntry::create($base + ['full_name' => 'OCT LATE PAX', 'passport_number' => 'CC3333333', 'mofa_date' => '2026-10-31']);
-        MofaEntry::create($base + ['full_name' => 'NOV PAX', 'passport_number' => 'DD4444444', 'mofa_date' => '2026-11-01']);
+        foreach ([['SEPT PAX', 'AA1111111', '2026-09-30'], ['OCT PAX', 'BB2222222', '2026-10-01'], ['OCT LATE PAX', 'CC3333333', '2026-10-31'], ['NOV PAX', 'DD4444444', '2026-11-01']] as [$name, $pp, $date]) {
+            $this->travelTo($date.' 06:00:00');
+            MofaEntry::create($base + ['full_name' => $name, 'passport_number' => $pp, 'mofa_date' => $date]);
+        }
+        $this->travelBack();
 
-        $this->actingAs($this->admin)->get(route('erp.mofa', ['date_field' => 'record', 'month' => '2026-10']))
+        $this->actingAs($this->admin)->get(route('erp.mofa', ['month' => '2026-10']))
             ->assertOk()->assertSee('OCT PAX')->assertSee('OCT LATE PAX')->assertDontSee('SEPT PAX')->assertDontSee('NOV PAX')
             ->assertSee('month=2026-10', false); // print / export links keep the month
-        $csv = $this->get(route('erp.mofa.export', ['date_field' => 'record', 'month' => '2026-10']))->assertOk()->streamedContent();
+        $csv = $this->get(route('erp.mofa.export', ['month' => '2026-10']))->assertOk()->streamedContent();
         $this->assertStringContainsString('OCT PAX', $csv);
         $this->assertStringNotContainsString('NOV PAX', $csv);
         $this->assertStringNotContainsString('SEPT PAX', $csv);
-        $this->get(route('erp.mofa.print', ['date_field' => 'record', 'month' => '2026-10']))->assertOk();
+        $this->get(route('erp.mofa.print', ['month' => '2026-10']))->assertOk();
     }
 
     public function test_stamping_month_filter(): void
@@ -79,12 +80,14 @@ class MonthFilterTest extends TestCase
     public function test_bmet_month_filter(): void
     {
         foreach ([['SEPT BMET', 'AA1111111', '2026-09-20'], ['OCT BMET', 'BB2222222', '2026-10-20']] as [$name, $pp, $date]) {
+            $this->travelTo($date.' 06:00:00');
             BmetEntry::create(['agency_id' => $this->agency->id, 'full_name' => $name, 'passport_number' => $pp, 'ec_date' => $date, 'status' => 'pending']);
         }
+        $this->travelBack();
 
-        $this->actingAs($this->admin)->get(route('erp.bmet.index', ['date_field' => 'record', 'month' => '2026-10']))
+        $this->actingAs($this->admin)->get(route('erp.bmet.index', ['month' => '2026-10']))
             ->assertOk()->assertSee('OCT BMET')->assertDontSee('SEPT BMET');
-        $csv = $this->get(route('erp.bmet.export', ['date_field' => 'record', 'month' => '2026-10']))->assertOk()->streamedContent();
+        $csv = $this->get(route('erp.bmet.export', ['month' => '2026-10']))->assertOk()->streamedContent();
         $this->assertStringContainsString('OCT BMET', $csv);
         $this->assertStringNotContainsString('SEPT BMET', $csv);
     }

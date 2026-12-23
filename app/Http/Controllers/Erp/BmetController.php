@@ -52,7 +52,7 @@ class BmetController extends Controller
         if ($filters['agent_id'] ?? null) {
             $query->where('agent_id', $filters['agent_id']);
         }
-        \App\Support\EntryDate::apply($query, $filters['from'] ?? null, $filters['to'] ?? null, 'completed_date');
+        \App\Support\EntryDate::apply($query, $filters['from'] ?? null, $filters['to'] ?? null);
         [$sort, $direction] = explode('_', $filters['sort'] ?? 'date_desc');
         if ($sort === 'status') {
             $query->orderByRaw("CASE WHEN status = 'cleared' AND ec_expiry_date < ? THEN 'expired' ELSE status END {$direction}", [today()->toDateString()]);

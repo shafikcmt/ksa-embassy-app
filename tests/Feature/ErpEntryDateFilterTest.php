@@ -36,7 +36,7 @@ class ErpEntryDateFilterTest extends TestCase
         $this->assertSame(4, EntryDate::apply(MofaEntry::forAgency($agency->id), '', 'not-a-date')->count());
     }
 
-    public function test_every_list_opens_with_both_ways_of_dating(): void
+    public function test_every_list_print_and_export_accepts_a_month(): void
     {
         $this->seed(RolesPermissionsSeeder::class);
         $plan = Plan::create(['name' => 'T', 'slug' => 't', 'price' => 0, 'duration_days' => 365, 'is_active' => true]);
@@ -47,12 +47,10 @@ class ErpEntryDateFilterTest extends TestCase
         $this->actingAs($admin);
 
         foreach (['erp.mofa', 'erp.bmet.index', 'erp.visa-stamping.index', 'erp.medical', 'erp.delivery', 'erp.double-mofa'] as $list) {
-            foreach ([['month' => '2026-11'], ['month' => '2026-11', 'date_field' => 'record']] as $query) {
-                $this->get(route($list, $query))->assertOk()->assertSee('Entry date');
-            }
+            $this->get(route($list, ['month' => '2026-11']))->assertOk()->assertDontSee('Date by');
         }
         foreach (['erp.delivery', 'erp.double-mofa', 'erp.mofa', 'erp.bmet', 'erp.medical'] as $module) {
-            $query = ['month' => '2026-11', 'date_field' => 'record'];
+            $query = ['month' => '2026-11'];
             $this->get(route($module.'.print', $query))->assertOk();
             $this->get(route($module.'.export', $query))->assertOk()->streamedContent();
         }

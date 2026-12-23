@@ -339,15 +339,10 @@ class MedicalController extends Controller
             return preg_match('/^\d{4}-\d{2}-\d{2}$/', $v) && strtotime($v) ? $v : '';
         };
 
-        // A chosen month wins over From/To.
-        $month  = (string) $request->query('month', '');
-        $bounds = \App\Support\MonthRange::bounds($month);
-
         return [
             'q'       => trim((string) $request->query('q', '')),
-            'month'   => $bounds ? $month : '',
-            'from'    => $bounds ? $bounds[0] : $date('from'),
-            'to'      => $bounds ? $bounds[1] : $date('to'),
+            'from'    => $date('from'),
+            'to'      => $date('to'),
             'status'  => array_key_exists($status, Medical::MEDICAL_STATUSES) ? $status : '',
             'agent'   => mb_substr(trim((string) $request->query('agent', '')), 0, 191),
             'sort'    => array_key_exists($sort, self::SORTS) ? $sort : 'issue_asc',
@@ -383,7 +378,7 @@ class MedicalController extends Controller
         }
 
         // Date range applies to the entry date.
-        \App\Support\EntryDate::apply($query, $filters['from'], $filters['to'], 'medical_issue_date');
+        \App\Support\EntryDate::apply($query, $filters['from'], $filters['to']);
 
         return match ($filters['sort']) {
             'issue_desc' => $query->orderByRaw('medical_issue_date IS NULL')->orderByDesc('medical_issue_date')->orderByDesc('id'),

@@ -157,7 +157,7 @@
     </div>
 
     {{-- Agent and entry-date filters (server-side: list, totals, print and CSV) + live search (client-side, loaded rows only) --}}
-    <div class="mb-4 flex flex-col gap-3">
+    <div class="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center">
     <form data-ajax-filter data-ajax-group="erp-delivery" method="GET" action="{{ route('erp.delivery') }}" class="flex flex-wrap items-center gap-2">
         <label for="agentFilter" class="sr-only">Agent</label>
         <div class="flex items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 transition focus-within:border-emerald-400 focus-within:bg-white focus-within:ring-2 focus-within:ring-emerald-100">
@@ -167,7 +167,7 @@
                 @foreach($agentOptions as $opt)<option value="{{ $opt['name'] }}" @selected($agentFilter === $opt['name'])>{{ $opt['name'] }}</option>@endforeach
             </select>
         </div>
-        @include('erp.partials._entry-date-filter', ['record' => 'Delivery date'])
+        @include('erp.partials._entry-date-filter')
         @if($agentFilter !== '' || array_filter(\App\Support\EntryDate::range()))
             <a data-ajax-link data-ajax-group="erp-delivery" href="{{ route('erp.delivery') }}" class="text-xs font-semibold text-slate-500 hover:text-slate-700" title="Clear filters"><i class="bi bi-x-circle"></i> Clear</a>
         @endif

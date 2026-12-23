@@ -45,7 +45,7 @@ class MofaController extends Controller
         if ($agent = trim($filters['agent'] ?? '')) {
             $query->where('reference_name', $agent);
         }
-        \App\Support\EntryDate::apply($query, $filters['from'] ?? null, $filters['to'] ?? null, 'mofa_date');
+        \App\Support\EntryDate::apply($query, $filters['from'] ?? null, $filters['to'] ?? null);
 
         return $query->orderByDesc('id');
     }
@@ -212,7 +212,7 @@ class MofaController extends Controller
         if (! $request->boolean('download')) {
             return view('prints.mofa-summary', $data + [
                 '_downloadUrl' => $request->fullUrlWithQuery(['download' => 1, 'preview' => null]),
-                '_backUrl'     => $mofa ? route('erp.mofa.show', $mofa) : route('erp.mofa', $request->only('q', 'status', 'agent', 'date_field', 'month', 'from', 'to')),
+                '_backUrl'     => $mofa ? route('erp.mofa.show', $mofa) : route('erp.mofa', $request->only('q', 'status', 'agent', 'month', 'from', 'to')),
             ]);
         }
 

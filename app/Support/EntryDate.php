@@ -13,17 +13,8 @@ class EntryDate
 {
     public const TIMEZONE = 'Asia/Dhaka';
 
-    /**
-     * $recordColumn is the list's own date (MOFA date, EC date, …); it is used instead of the
-     * entry date when the user picks it in "Date by" (?date_field=record).
-     */
-    public static function apply(Builder $query, ?string $from, ?string $to, ?string $recordColumn = null): Builder
+    public static function apply(Builder $query, ?string $from, ?string $to): Builder
     {
-        if ($recordColumn && self::byRecordDate()) {
-            return $query
-                ->when(self::start($from), fn ($q) => $q->whereDate($recordColumn, '>=', $from))
-                ->when(self::start($to), fn ($q) => $q->whereDate($recordColumn, '<=', $to));
-        }
         $column = $query->getModel()->qualifyColumn('created_at');
 
         return $query
@@ -31,22 +22,16 @@ class EntryDate
             ->when(self::start($to), fn ($q, $day) => $q->where($column, '<', $day->addDay()->utc()));
     }
 
-    public static function byRecordDate(): bool
-    {
-        return request()->query('date_field') === 'record';
-    }
-
-    /** The ?month / ?from / ?to / ?date_field of this request; a chosen month wins over the two dates. */
+    /** The ?month / ?from / ?to of this request; a chosen month wins over the two dates. */
     public static function range(): array
     {
-        $by    = ['date_field' => self::byRecordDate() ? 'record' : ''];
         $month = (string) request()->query('month', '');
         if ($bounds = MonthRange::bounds($month)) {
-            return ['month' => $month, 'from' => $bounds[0], 'to' => $bounds[1]] + $by;
+            return ['month' => $month, 'from' => $bounds[0], 'to' => $bounds[1]];
         }
         $date = fn (string $key) => self::start((string) request()->query($key, '')) ? (string) request()->query($key) : '';
 
-        return ['month' => '', 'from' => $date('from'), 'to' => $date('to')] + $by;
+        return ['month' => '', 'from' => $date('from'), 'to' => $date('to')];
     }
 
     /** Midnight in Bangladesh for a valid Y-m-d value, otherwise null. */

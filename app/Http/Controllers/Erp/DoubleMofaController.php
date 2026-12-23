@@ -119,7 +119,7 @@ class DoubleMofaController extends Controller
             // Agent filter (?agent=): Reference stores the agent's name. Shared by list, totals, print and CSV.
             ->when(self::agentFilter(), fn ($q, $agent) => $q->where('reference', $agent))
             // Month / From / To filter on the entry date, for the same four places.
-            ->tap(fn ($q) => \App\Support\EntryDate::apply($q, \App\Support\EntryDate::range()['from'], \App\Support\EntryDate::range()['to'], 'mofa_date'))
+            ->tap(fn ($q) => \App\Support\EntryDate::apply($q, \App\Support\EntryDate::range()['from'], \App\Support\EntryDate::range()['to']))
             ->orderBy('mofa_date')->orderBy('id')
             ->get();
     }
