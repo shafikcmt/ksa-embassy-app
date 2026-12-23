@@ -373,7 +373,7 @@ class MedicalEntryTest extends TestCase
         $this->makeEntry($this->agency, ['full_name' => 'August Person', 'passport_no' => 'AUG0001', 'medical_issue_date' => '2026-08-10', 'medical_expire_date' => '2026-11-10']);
         $this->makeEntry($this->agency, ['full_name' => 'September Person', 'passport_no' => 'SEP0001', 'medical_issue_date' => '2026-09-10', 'medical_expire_date' => '2026-12-10']);
 
-        $this->actingAs($this->staff)->get(route('erp.medical', ['from' => '2026-09-01', 'to' => '2026-09-30']))
+        $this->actingAs($this->staff)->get(route('erp.medical', ['date_field' => 'record', 'from' => '2026-09-01', 'to' => '2026-09-30']))
             ->assertSee('September Person')->assertDontSee('August Person');
     }
 

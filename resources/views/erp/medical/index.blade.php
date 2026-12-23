@@ -6,11 +6,11 @@
 @section('content')
 @php
     $isAdmin    = auth()->user()->isAgencyAdmin();
-    $hasFilters = $filters['q'] !== '' || $filters['status'] !== '' || $filters['agent'] !== '' || $filters['from'] !== '' || $filters['to'] !== '' || $filters['trashed'];
+    $hasFilters = $filters['q'] !== '' || $filters['status'] !== '' || $filters['agent'] !== '' || $filters['from'] !== '' || $filters['to'] !== '' || $filters['trashed'];  // a month sets from/to
     $highlight  = (int) session('medical_highlight');
     // Print / Export carry the current search, filters and sort.
     $listQuery  = array_filter([
-        'q' => $filters['q'], 'status' => $filters['status'], 'agent' => $filters['agent'], 'from' => $filters['from'], 'to' => $filters['to'],
+        'q' => $filters['q'], 'status' => $filters['status'], 'agent' => $filters['agent'], 'date_field' => \App\Support\EntryDate::byRecordDate() ? 'record' : null, 'month' => $filters['month'], 'from' => $filters['from'], 'to' => $filters['to'],
         'sort' => $filters['sort'], 'trashed' => $filters['trashed'] ? 1 : null,
     ]);
     $d = fn ($date) => $date?->format('d-M-Y') ?? '—';
@@ -86,12 +86,20 @@
             </select>
         </div>
         <div class="xl:col-span-2">
-            <label for="f_from" class="{{ $lbl }}">Issued from</label>
-            <input id="f_from" type="date" name="from" value="{{ $filters['from'] }}" class="{{ $ctl }} px-3">
+            <label for="date_by" class="{{ $lbl }}">Date by</label>
+            @include('erp.partials._date-by', ['record' => 'Issue date', 'class' => $ctl.' px-3'])
         </div>
         <div class="xl:col-span-2">
-            <label for="f_to" class="{{ $lbl }}">Issued to</label>
-            <input id="f_to" type="date" name="to" value="{{ $filters['to'] }}" class="{{ $ctl }} px-3">
+            <label for="f_month" class="{{ $lbl }}">Month</label>
+            <input id="f_month" type="month" name="month" value="{{ $filters['month'] }}" title="Show one whole month (overrides the dates)" class="{{ $ctl }} px-3">
+        </div>
+        <div class="xl:col-span-2">
+            <label for="f_from" class="{{ $lbl }}">From</label>
+            <input id="f_from" type="date" name="from" value="{{ $filters['month'] === '' ? $filters['from'] : '' }}" class="{{ $ctl }} px-3">
+        </div>
+        <div class="xl:col-span-2">
+            <label for="f_to" class="{{ $lbl }}">To</label>
+            <input id="f_to" type="date" name="to" value="{{ $filters['month'] === '' ? $filters['to'] : '' }}" class="{{ $ctl }} px-3">
         </div>
         <div class="xl:col-span-2">
             <label for="f_sort" class="{{ $lbl }}">Sort</label>

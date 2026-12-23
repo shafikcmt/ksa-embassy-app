@@ -143,6 +143,8 @@ class DeliveryController extends Controller
             ->with(['createdBy:id,name', 'receipts.receivedBy:id,name'])
             // Agent filter (?agent=): Reference stores the agent's name. Shared by list, totals, print and CSV.
             ->when(self::agentFilter(), fn ($q, $agent) => $q->where('reference', $agent))
+            // Month / From / To filter on the entry date, for the same four places.
+            ->tap(fn ($q) => \App\Support\EntryDate::apply($q, \App\Support\EntryDate::range()['from'], \App\Support\EntryDate::range()['to'], 'delivery_date'))
             ->orderBy('delivery_date')->orderBy('id')
             ->get();
     }

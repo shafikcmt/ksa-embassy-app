@@ -131,6 +131,11 @@ or real candidate data.
 
 ## 9. Change log (add one entry per work session, newest first)
 
+- 2026-12-23 — ERP list date filters (MOFA Entry, BMET, Visa Stamping, Medical, Delivery, Double
+  MOFA): Month / From / To now use the **entry date** (`created_at`, as a Bangladesh day,
+  `App\Support\EntryDate`) by default (owner decision; no new table column). "Date by" switches to
+  the record's own date (MOFA / EC / Stamping / Issue / Delivery date). Delivery and Double MOFA
+  had no date filter before. Money documents (invoice, voucher, expense, due list) unchanged.
 - 2026-12-23 — MOFA print rebuilt to match the owner's reference exactly: every word, box, rule
   and barcode at measured positions (`MofaPrintText` + `MofaPrintLayout`), drawn as SVG on screen
   and straight onto the PDF (`MofaPrintPdf`). `MofaDeclaration` was folded into `MofaPrintText`.

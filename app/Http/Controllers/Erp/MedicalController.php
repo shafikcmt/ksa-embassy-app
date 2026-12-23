@@ -339,10 +339,15 @@ class MedicalController extends Controller
             return preg_match('/^\d{4}-\d{2}-\d{2}$/', $v) && strtotime($v) ? $v : '';
         };
 
+        // A chosen month wins over From/To.
+        $month  = (string) $request->query('month', '');
+        $bounds = \App\Support\MonthRange::bounds($month);
+
         return [
             'q'       => trim((string) $request->query('q', '')),
-            'from'    => $date('from'),
-            'to'      => $date('to'),
+            'month'   => $bounds ? $month : '',
+            'from'    => $bounds ? $bounds[0] : $date('from'),
+            'to'      => $bounds ? $bounds[1] : $date('to'),
             'status'  => array_key_exists($status, Medical::MEDICAL_STATUSES) ? $status : '',
             'agent'   => mb_substr(trim((string) $request->query('agent', '')), 0, 191),
             'sort'    => array_key_exists($sort, self::SORTS) ? $sort : 'issue_asc',
@@ -377,13 +382,8 @@ class MedicalController extends Controller
             $query->where('reference', $filters['agent']);
         }
 
-        // Date range applies to the medical issue date.
-        if ($filters['from'] !== '') {
-            $query->whereDate('medical_issue_date', '>=', $filters['from']);
-        }
-        if ($filters['to'] !== '') {
-            $query->whereDate('medical_issue_date', '<=', $filters['to']);
-        }
+        // Date range applies to the entry date.
+        \App\Support\EntryDate::apply($query, $filters['from'], $filters['to'], 'medical_issue_date');
 
         return match ($filters['sort']) {
             'issue_desc' => $query->orderByRaw('medical_issue_date IS NULL')->orderByDesc('medical_issue_date')->orderByDesc('id'),
