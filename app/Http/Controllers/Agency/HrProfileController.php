@@ -269,7 +269,7 @@ class HrProfileController extends Controller
     public function contract(HrProfile $hr)
     {
         $this->authorize('view', $hr);
-        $hr->load(['passport', 'visa']);
+        $hr->load(['passport', 'visa', 'otherInfo']);
 
         $demonyms = [
             'BANGLADESH' => 'BANGLADESHI', 'INDIA' => 'INDIAN', 'PAKISTAN' => 'PAKISTANI',
@@ -288,7 +288,7 @@ class HrProfileController extends Controller
                 'secondParty'  => mb_strtoupper((string) $hr->full_name_en),
                 'nationality'  => $demonyms[$nationality] ?? $nationality,
                 'profession'   => $hr->visa?->profession_en ?: ($hr->occupation ?? ''),
-                'salary'       => '1000',
+                'salary'       => $hr->otherInfo?->salary ? (string) (int) $hr->otherInfo->salary : '1000',
                 'years'        => '2',
                 'city'         => 'Dhaka',
             ],

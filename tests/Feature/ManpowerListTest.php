@@ -17,7 +17,7 @@ class ManpowerListTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_list_and_agreement_are_agency_scoped_and_filled_from_hr(): void
+    public function test_list_is_agency_scoped_and_opens_the_hr_contract(): void
     {
         $this->seed(RolesPermissionsSeeder::class);
         $plan = Plan::create(['name' => 'T', 'slug' => 't', 'price' => 0, 'duration_days' => 365, 'is_active' => true]);
@@ -38,8 +38,8 @@ class ManpowerListTest extends TestCase
         $this->actingAs($mine)->get(route('erp.visa-merge'))->assertOk()->assertSee('Company alpha')->assertDontSee('Company beta');
         $this->get(route('erp.visa-merge', ['q' => 'B0000']))->assertOk()->assertDontSee('Company beta');
         $this->get(route('erp.visa-merge', ['passport' => 'A00000001']))->assertOk()->assertSee('E-Visa PDF');
-        $this->get(route('erp.visa-merge.agreement', $hr))->assertOk()
-            ->assertSee('Company alpha')->assertSee('WORKER ALPHA')->assertSee('A00000001')->assertSee('CHEF')->assertSee('1000 SR');
-        $this->get(route('erp.visa-merge.agreement', $other))->assertForbidden();
+        $this->get(route('erp.visa-merge'))->assertSee(route('hr.contract', $hr), false)
+            ->assertDontSee(route('hr.contract', $other), false);
+        $this->get(route('hr.index'))->assertOk()->assertDontSee(route('hr.contract', $hr), false);
     }
 }

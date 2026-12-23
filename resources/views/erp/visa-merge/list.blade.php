@@ -6,7 +6,7 @@
     <div class="ma-top">
         <div>
             <h1>Manpower</h1>
-            <div class="ma-sub">Passengers with a visa in HR. Print the agreement, or make the e-visa + Enjaz file.</div>
+            <div class="ma-sub">HR passengers. Print the employment contract, or make the e-visa + Enjaz file.</div>
         </div>
     </div>
 
@@ -26,19 +26,22 @@
             @forelse($rows as $hr)
                 <tr style="border-bottom:1px solid #f1f5f9">
                     <td style="padding:12px;color:#94a3b8">{{ $rows->firstItem() + $loop->index }}</td>
-                    <td style="padding:12px;white-space:nowrap">{{ $hr->passport->passport_number }}</td>
+                    <td style="padding:12px;white-space:nowrap">{{ $hr->passport?->passport_number ?: '—' }}</td>
                     <td style="padding:12px">{{ $hr->full_name_en }}</td>
-                    <td style="padding:12px">{{ $hr->visa->sponsor_name ?: '—' }}</td>
+                    <td style="padding:12px">{{ $hr->visa?->sponsor_name ?: '—' }}</td>
                     <td style="padding:12px;text-align:center">
-                        <a href="{{ route('erp.visa-merge', ['passport' => $hr->passport->passport_number]) }}" title="Visa Enjaz file" aria-label="Visa Enjaz file for {{ $hr->full_name_en }}"><i class="bi bi-file-earmark-pdf" style="font-size:18px;color:#2563eb"></i></a>
+                        @if($hr->passport?->passport_number)
+                            <a href="{{ route('erp.visa-merge', ['passport' => $hr->passport->passport_number]) }}" title="Visa Enjaz file" aria-label="Visa Enjaz file for {{ $hr->full_name_en }}"><i class="bi bi-file-earmark-pdf" style="font-size:18px;color:#2563eb"></i></a>
+                        @else —
+                        @endif
                     </td>
                     <td style="padding:12px;text-align:right;white-space:nowrap">
                         <a href="{{ route('hr.edit', $hr) }}" title="Edit" aria-label="Edit {{ $hr->full_name_en }}" style="margin-right:12px"><i class="bi bi-pencil" style="font-size:16px;color:#d97706"></i></a>
-                        <a href="{{ route('erp.visa-merge.agreement', $hr) }}" target="_blank" rel="noopener" title="Print agreement" aria-label="Print agreement for {{ $hr->full_name_en }}"><i class="bi bi-printer" style="font-size:16px;color:#0891b2"></i></a>
+                        <a href="{{ route('hr.contract', $hr) }}" target="_blank" rel="noopener" title="Employment contract" aria-label="Employment contract for {{ $hr->full_name_en }}"><i class="bi bi-printer" style="font-size:16px;color:#0891b2"></i></a>
                     </td>
                 </tr>
             @empty
-                <tr><td colspan="6" style="padding:28px;text-align:center;color:#64748b">{{ $q !== '' ? 'No passenger matches this search.' : 'No passengers with a passport and visa in HR yet.' }}</td></tr>
+                <tr><td colspan="6" style="padding:28px;text-align:center;color:#64748b">{{ $q !== '' ? 'No passenger matches this search.' : 'No passengers in HR yet.' }}</td></tr>
             @endforelse
             </tbody>
         </table>

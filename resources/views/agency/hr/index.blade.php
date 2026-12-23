@@ -207,7 +207,6 @@
                                     <a href="{{ route('hr.print.mofa-application', [$hr, 'page' => 1]) }}" target="_blank" class="{{ $pill }} bg-sky-50 text-sky-700 ring-sky-200 hover:bg-sky-100" title="MOFA Application, page 1" aria-label="MOFA page 1"><i class="bi bi-file-earmark"></i></a>
                                     <a href="{{ route('hr.print.full-file', $hr) }}" target="_blank" class="{{ $pill }} bg-blue-50 text-blue-700 ring-blue-200 hover:bg-blue-100" title="Print full file (4 pages)" aria-label="Print full file"><i class="bi bi-printer"></i></a>
                                     <a href="{{ route('hr.print.mofa-application', $hr) }}" target="_blank" class="{{ $pill }} bg-violet-50 text-violet-700 ring-violet-200 hover:bg-violet-100" title="MOFA Application (3 pages)" aria-label="MOFA Application"><i class="bi bi-file-earmark-richtext"></i></a>
-                                    <a href="{{ route('hr.contract', $hr) }}" class="{{ $pill }} bg-emerald-50 text-emerald-700 ring-emerald-200 hover:bg-emerald-100" title="Contract" aria-label="Contract"><i class="bi bi-file-earmark-text"></i></a>
                                     @can('update', $hr)
                                         <a href="{{ route('hr.edit', $hr) }}" class="{{ $pill }} bg-amber-50 text-amber-700 ring-amber-200 hover:bg-amber-100" title="Edit" aria-label="Edit"><i class="bi bi-pencil"></i></a>
                                     @endcan
@@ -285,7 +284,6 @@
                     <a href="{{ route('hr.print.mofa-application', [$hr, 'page' => 1]) }}" target="_blank" class="{{ $mBtn }} bg-sky-50 text-sky-700 ring-sky-200 hover:bg-sky-100" title="MOFA Application, page 1"><i class="bi bi-file-earmark"></i> P1</a>
                     <a href="{{ route('hr.print.full-file', $hr) }}" target="_blank" class="{{ $mBtn }} bg-blue-50 text-blue-700 ring-blue-200 hover:bg-blue-100" title="Full file (4 pages)"><i class="bi bi-printer"></i> Full</a>
                     <a href="{{ route('hr.print.mofa-application', $hr) }}" target="_blank" class="{{ $mBtn }} bg-violet-50 text-violet-700 ring-violet-200 hover:bg-violet-100" title="MOFA Application (3 pages)" aria-label="MOFA Application (3 pages)"><i class="bi bi-file-earmark-richtext"></i> 3P</a>
-                    <a href="{{ route('hr.contract', $hr) }}" class="{{ $mBtn }} bg-emerald-50 text-emerald-700 ring-emerald-200 hover:bg-emerald-100"><i class="bi bi-file-earmark-text"></i> Contract</a>
                     @can('update', $hr)
                         <a href="{{ route('hr.edit', $hr) }}" class="{{ $mBtn }} bg-amber-50 text-amber-700 ring-amber-200 hover:bg-amber-100"><i class="bi bi-pencil"></i> Edit</a>
                     @endcan

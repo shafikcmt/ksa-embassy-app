@@ -17,7 +17,7 @@
 
     {{-- Top bar --}}
     <div class="no-print mb-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-3">
-        <a href="{{ route('hr.index') }}" class="inline-flex items-center gap-1.5 text-sm text-slate-500 hover:text-brand-600"><i class="bi bi-arrow-left"></i> Back to All HR</a>
+        <a href="{{ route('erp.visa-merge') }}" class="inline-flex items-center gap-1.5 text-sm text-slate-500 hover:text-brand-600"><i class="bi bi-arrow-left"></i> Back to Manpower</a>
         <h1 class="text-sm font-bold text-slate-800">Employment Contract</h1>
         <button type="button" onclick="window.print()"
                 class="inline-flex items-center gap-2 rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-emerald-700">
