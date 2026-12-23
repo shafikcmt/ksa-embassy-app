@@ -137,6 +137,7 @@ or real candidate data.
   data in `public/images/landing/` (retake them when those screens change). Admin "Website &
   Marketing" text and trust numbers still apply; `public/images/hero/` photos are no longer used.
   Register "Find" now says at once when an RL number is already registered.
+  Deployed to `master` on the owner's instruction.
 - 2026-12-23 — Self-registration: RL number "Find" reads BAIRA's public directory
   (`BairaAgencyLookupService`); the account works at once with a 30-day full "Free Month" plan
   (hidden plan `free-month`). No approval at sign-up (owner decision). Renewal: agency admin sends
