@@ -24,3 +24,24 @@ Build our own code and design; do not copy theirs.
 CAPTCHA; nothing is submitted or saved on government sites automatically.
 
 Design (later, separate task): login/landing animations, welcome screen, search shimmer, dark mode.
+
+## Revision 2026-12-23 (screenshots, sample PDFs, second product) — proposal, not approved
+
+Unconfirmed: an admin notice on the first product (dated 2026-12-22) says the embassy now accepts
+only the original passport, the MOFA copy with the visa barcode, and police clearance (plus the
+driving licence for drivers). The owner must confirm this from an official source.
+
+Proposed order:
+1. MOFA copy print: add visa-number barcode and Visa Date (Hijri) to the header
+   (`prints/mofa-application.blade.php`; `visa_date` is not stored yet). Embassy print set =
+   MOFA copy + PCC (+ licence). Keep the existing letters.
+2. Passenger List board: status filters, days left on medical/slip, profession match.
+3. Existing extension: capture the Enjaz visa page, merge it with the officially downloaded e-visa,
+   highlight the passenger's rows ("Manpower PDF"); fetch the official Wafid PDF; PCC check.
+   Needs saved HTML of the real Enjaz pages.
+4. Takamul profession list.
+5. Admin notices; passport-scan auto-fill; bKash TrxID submit with admin approval.
+6. Manpower documents and RAIMS filling.
+
+Rule: government-issued documents (e-visa, medical report, PCC, visa copy) are only stored and
+merged as downloaded from the official site. Never draw or generate them from typed data.
