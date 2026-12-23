@@ -66,6 +66,16 @@
                                 <button type="button" id="rlFind" data-url="{{ route('register.lookup') }}" class="shrink-0 rounded-lg border border-brand-600 px-5 font-semibold text-brand-700 hover:bg-brand-50">Find</button>
                             </div>
                             <p id="rlMsg" class="mt-1.5 text-sm text-slate-500" role="status">Press Find to fill your agency details, then check them.</p>
+                            <div id="rlTaken" class="mt-2 hidden rounded-lg bg-amber-50 px-4 py-3 text-sm text-amber-900" role="alert">
+                                <strong>This RL number is already registered.</strong>
+                                @php($rlWa = \App\Support\SiteSettings::whatsappUrl())
+                                If it is your agency, <a href="{{ route('login') }}" class="font-semibold underline">sign in</a>
+                                @if($rlWa)
+                                    or <a href="{{ $rlWa }}" target="_blank" rel="noopener" class="font-semibold underline">tell us on WhatsApp</a>.
+                                @else
+                                    or contact us.
+                                @endif
+                            </div>
                             @error('rl_number')<p class="{{ $err }}">{{ $message }}</p>@enderror
                         </div>
                         <div class="sm:col-span-2">
@@ -131,14 +141,15 @@
 </div>
 <script>
 (function () {
-    var btn = document.getElementById('rlFind'), rl = document.getElementById('rl_number'), msg = document.getElementById('rlMsg');
+    var btn = document.getElementById('rlFind'), rl = document.getElementById('rl_number'), msg = document.getElementById('rlMsg'), taken = document.getElementById('rlTaken');
     function find() {
         var v = rl.value.replace(/\D/g, '');
         if (!v) { msg.textContent = 'Type your RL number (digits only).'; return; }
-        rl.value = v; btn.disabled = true; msg.textContent = 'Searching…';
+        rl.value = v; btn.disabled = true; taken.classList.add('hidden'); msg.textContent = 'Searching…';
         fetch(btn.dataset.url + '?rl_number=' + v, { headers: { Accept: 'application/json' } })
             .then(function (r) { if (!r.ok) throw 0; return r.json(); })
             .then(function (res) {
+                if (res.taken) { msg.textContent = ''; taken.classList.remove('hidden'); return; }
                 if (!res.found) { msg.textContent = 'Not found. Please type your details below.'; return; }
                 Object.keys(res.fields).forEach(function (k) { if (res.fields[k]) document.getElementById(k).value = res.fields[k]; });
                 msg.textContent = 'Details filled. Check them before you sign up.';
@@ -147,6 +158,7 @@
             .finally(function () { btn.disabled = false; });
     }
     btn.addEventListener('click', find);
+    rl.addEventListener('input', function () { taken.classList.add('hidden'); });
     rl.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); find(); } });
 })();
 </script>

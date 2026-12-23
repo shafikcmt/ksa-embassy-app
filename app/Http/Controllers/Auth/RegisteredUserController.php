@@ -26,9 +26,13 @@ class RegisteredUserController extends Controller
     }
 
     /** "Find" button: agency details from the public BAIRA directory. */
-    public function lookup(Request $request, BairaAgencyLookupService $baira): JsonResponse
+    public function lookup(Request $request, BairaAgencyLookupService $baira, AgencyRegistrationService $registrations): JsonResponse
     {
         $rl = $request->validate(['rl_number' => ['required', 'regex:/^\d{1,6}$/']])['rl_number'];
+
+        if ($registrations->rlTaken($rl)) {
+            return response()->json(['found' => false, 'taken' => true]);
+        }
         $found = $baira->find($rl);
 
         return response()->json($found ? ['found' => true, 'fields' => $found] : ['found' => false]);

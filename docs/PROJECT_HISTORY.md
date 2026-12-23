@@ -131,6 +131,12 @@ or real candidate data.
 
 ## 9. Change log (add one entry per work session, newest first)
 
+- 2026-12-23 — Home page redesign (owner request: less clutter, feature cards, pictures, desktop
+  first). The 4-slide hero and GSAP reveals were replaced by one hero with a flight line, a
+  passenger-stage strip, feature cards and document previews. Pictures are screenshots with sample
+  data in `public/images/landing/` (retake them when those screens change). Admin "Website &
+  Marketing" text and trust numbers still apply; `public/images/hero/` photos are no longer used.
+  Register "Find" now says at once when an RL number is already registered.
 - 2026-12-23 — Self-registration: RL number "Find" reads BAIRA's public directory
   (`BairaAgencyLookupService`); the account works at once with a 30-day full "Free Month" plan
   (hidden plan `free-month`). No approval at sign-up (owner decision). Renewal: agency admin sends

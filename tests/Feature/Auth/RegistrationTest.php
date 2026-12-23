@@ -82,6 +82,7 @@ class RegistrationTest extends TestCase
     {
         $this->post('/register', $this->form())->assertSessionHasNoErrors();
         auth()->logout();
+        $this->getJson(route('register.lookup', ['rl_number' => $this->form()['rl_number']]))->assertJson(['taken' => true]);
         $this->post('/register', $this->form(['email' => 'second@example.com']))->assertSessionHasErrors('rl_number');
         $this->assertSame(1, Agency::count());
     }
