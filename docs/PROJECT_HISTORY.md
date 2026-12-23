@@ -73,6 +73,10 @@ Detail for any item: `git log --oneline -- <path>` and `git show <commit>`.
   never logs in and never bypasses OTP or CAPTCHA.
 - **UI:** readable type, no tiny text, one standard for form controls.
 
+**Added 2026-12-23 (owner):** new work must never lose or rewrite existing data (additive only).
+A full UI redesign with animation (e.g. a flying plane) comes last, after the features; the
+medtesthub.com home page may be used as inspiration, not copied.
+
 ## 4. Open items (as of 2026-12-22)
 
 | # | Item | Status |
@@ -123,6 +127,10 @@ or real candidate data.
 
 ## 9. Change log (add one entry per work session, newest first)
 
+- 2026-12-23 — ERP → Manpower PDF (`/erp/visa-merge`): joins an uploaded e-visa PDF and Enjaz visa
+  page PDF, highlights passport / visa / sponsor ID / RL, drops blank pages, stores nothing.
+  Text boxes are found in the browser (`public/vendor/pdfjs`, 3.11.174, `isEvalSupported:false`).
+  Tried with the owner's sample Enjaz page; not with a live e-visa download. On the branch only.
 - 2026-12-23 — ERP → Passenger List (`/erp/passengers`): read-only board, one row per passport,
   joined from existing modules (`PassengerBoardService`; no new table). On
   `master` (deployed on the owner's instruction). Statuses: Delivered; Problem (medical

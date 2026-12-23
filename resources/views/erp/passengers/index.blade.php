@@ -58,7 +58,7 @@
                 @php $medical = $p['medical'] ?? null; $visa = $p['visa'] ?? null; $bmet = $p['bmet'] ?? null; $delivery = $p['delivery'] ?? null; @endphp
                 <tr>
                     <td>
-                        <strong>{{ $p['name'] ?: '—' }}</strong><span class="sm">{{ $p['passport'] }}</span>
+                        <strong>{{ $p['name'] ?: '—' }}</strong><span class="sm">{{ $p['passport'] }} · <a class="no-print" href="{{ route('erp.visa-merge', ['passport' => $p['passport']]) }}">Manpower PDF</a></span>
                         @if($p['jobs'])<span class="bd bad" title="HR profile and MOFA application differ">Profession: {{ $p['jobs'][0] }} / {{ $p['jobs'][1] }}</span>@endif
                     </td>
                     <td>{{ $p['agent'] ?: '—' }}</td>

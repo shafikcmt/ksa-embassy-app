@@ -23,6 +23,7 @@ use App\Http\Controllers\Erp\ReportController;
 use App\Http\Controllers\Erp\SettingsController;
 use App\Http\Controllers\Erp\StampingController;
 use App\Http\Controllers\Erp\VisaStampingController;
+use App\Http\Controllers\Erp\VisaMergeController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -39,6 +40,8 @@ Route::middleware(['auth', 'agency-access', 'page-access:erp'])
     ->group(function () {
         Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
         Route::get('/passengers', [PassengerController::class, 'index'])->name('passengers'); // read-only status board
+        Route::get('/visa-merge', [VisaMergeController::class, 'index'])->name('visa-merge');
+        Route::post('/visa-merge', [VisaMergeController::class, 'store'])->name('visa-merge.store'); // stores nothing
 
         // ── E6b: Dashboard summary exports ────────────────────────────────────
         // Daily Summary PDF carries NO profit → admin-only (money-action

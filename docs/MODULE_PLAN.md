@@ -45,3 +45,13 @@ Proposed order:
 
 Rule: government-issued documents (e-visa, medical report, PCC, visa copy) are only stored and
 merged as downloaded from the official site. Never draw or generate them from typed data.
+
+## Requested 2026-12-23
+
+- **Registration by RL number (feasible, not built).** The public BAIRA page
+  `https://www.baira.org.bd/dir/agency-information/{RL}` gives agency name, contact person, address,
+  mobile and e-mail. RL numbers are public, so a new account should wait for super-admin approval.
+  Today `RegisteredUserController` creates a user with no agency. Needs owner decisions: approval,
+  trial plan.
+- **UI redesign, last step:** modern screens with animation (flying / circling plane).
+- Owner mentioned "mobile application" style forms; meaning to be confirmed.

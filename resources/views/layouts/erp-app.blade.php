@@ -63,6 +63,7 @@
         ['route' => 'erp.dashboard',   'active' => request()->routeIs('erp.dashboard'),   'icon' => 'bi-speedometer2',      'label' => 'ERP Dashboard'],
         ['heading' => 'Processing'],
         ['route' => 'erp.passengers',  'active' => request()->routeIs('erp.passengers'),    'icon' => 'bi-people',            'label' => 'Passenger List'],
+        ['route' => 'erp.visa-merge',  'active' => request()->routeIs('erp.visa-merge*'),  'icon' => 'bi-file-earmark-pdf',  'label' => 'Manpower PDF'],
         ['route' => 'erp.medical',     'active' => request()->routeIs('erp.medical*'),     'icon' => 'bi-heart-pulse',       'label' => 'Medical'],
         ['route' => 'erp.mofa',        'active' => request()->routeIs('erp.mofa') || request()->routeIs('erp.mofa.*'),        'icon' => 'bi-file-earmark-text', 'label' => 'MOFA Entry'],
         ['route' => 'erp.mofa-applications.index', 'active' => request()->routeIs('erp.mofa-applications.*'), 'icon' => 'bi-file-earmark-person', 'label' => 'MOFA Application'],
