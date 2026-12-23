@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\HrProfile;
+use App\Models\MofaApplication;
 use App\Models\MofaEntry;
 use App\Models\Passport;
 use App\Models\Visa;
@@ -53,6 +54,7 @@ class MofaApplicationLookup
             $put('sponsor_name', $visa?->sponsor_name, 'HR Profile');
             $put('sponsor_id', $visa?->sponsor_id, 'HR Profile');
             $put('visa_no', $visa?->visa_number, 'HR Profile');
+            $put('visa_date', MofaApplication::hijriDate($visa?->issue_date), 'HR Profile');
             $put('application_no', $hr->mofa_new, 'HR Profile');
         }
 

@@ -24,6 +24,7 @@
     occupation:       ['occupation', 'profession', 'المهنة'],
     purpose:          ['purpose', 'purpose of visit', 'الغرض'],
     visa_no:          ['visa number', 'visa no', 'visa no.', 'رقم التأشيرة'],
+    visa_date:        ['visa date', 'تاريخ التأشيرة'],
     sponsor_id:       ['sponsor id', 'sponsor number', 'sponsor no', 'رقم الكفيل'],
   };
   const norm = (s) => String(s || '').replace(/[\u200e\u200f]/g, '').replace(/\s+/g, ' ').replace(/[:：*]+\s*$/, '').trim().toLowerCase();
@@ -83,6 +84,11 @@
     if (!out.application_date) {
       const m = (document.body.innerText || '').match(/Application\s+Date\s*:?\s*\n?\s*(\d{4}[\/\-]\d{2}[\/\-]\d{2})/i);
       if (m) out.application_date = m[1];
+    }
+    // "Visa Date: 1448/04/17" is printed as one line under the visa barcode
+    if (!out.visa_date) {
+      const m = (document.body.innerText || '').match(/Visa\s+Date\s*:?\s*\n?\s*(1[34]\d\d[\/\-]\d{1,2}[\/\-]\d{1,2})/i);
+      if (m) out.visa_date = m[1];
     }
     return out;
   }

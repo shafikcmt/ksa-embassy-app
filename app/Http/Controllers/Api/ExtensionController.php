@@ -52,6 +52,7 @@ class ExtensionController extends Controller
             'occupation'       => 'nullable|string|max:150',
             'purpose'          => 'nullable|string|max:60',
             'visa_no'          => 'nullable|string|max:40',
+            'visa_date'        => 'nullable|string|max:20',
             'sponsor_id'       => 'nullable|string|max:40',
             'photo'            => 'nullable|string|max:9000000',
         ]);
@@ -65,10 +66,15 @@ class ExtensionController extends Controller
 
         $fill = [];
         foreach (['application_no', 'saudi_mission', 'visa_type', 'entries', 'sponsor_name', 'arabic_name', 'name', 'passport_type',
-            'place_of_birth', 'nationality', 'occupation', 'purpose', 'visa_no', 'sponsor_id'] as $k) {
+            'place_of_birth', 'nationality', 'occupation', 'purpose', 'visa_no', 'visa_date', 'sponsor_id'] as $k) {
             if (isset($data[$k]) && trim($data[$k]) !== '') {
                 $fill[$k] = trim($data[$k]);
             }
+        }
+        // Keep only a real Hijri date, in one format.
+        unset($fill['visa_date']);
+        if ($hijri = MofaApplication::hijriDate($data['visa_date'] ?? null)) {
+            $fill['visa_date'] = $hijri;
         }
         if (! empty($data['gender'])) {
             $g = ucfirst(strtolower(trim($data['gender'])));
@@ -148,10 +154,14 @@ class ExtensionController extends Controller
 
         $fill = [];
         foreach (['application_no', 'sponsor_name', 'arabic_name', 'name', 'passport_type', 'place_of_birth', 'nationality',
-            'occupation', 'visa_no', 'sponsor_id'] as $k) {
+            'occupation', 'visa_no', 'visa_date', 'sponsor_id'] as $k) {
             if (isset($in[$k]) && trim($in[$k]) !== '' && ! filled($app->{$k})) {
                 $fill[$k] = trim($in[$k]);
             }
+        }
+        unset($fill['visa_date']);
+        if (! filled($app->visa_date) && ($hijri = MofaApplication::hijriDate($in['visa_date'] ?? null))) {
+            $fill['visa_date'] = $hijri;
         }
         if (! filled($app->gender) && in_array($g = ucfirst(strtolower(trim($in['gender'] ?? ''))), ['Male', 'Female'], true)) {
             $fill['gender'] = $g;

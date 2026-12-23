@@ -25,6 +25,7 @@
         ['gender', 'Gender', 'gender'],
         ['occupation', 'Occupation', 'text'],
         ['purpose', 'Purpose', 'text'],
+        ['visa_date', 'Visa Date (Hijri, e.g. 1448/04/17)', 'text'],
     ];
 @endphp
 <div class="ma">

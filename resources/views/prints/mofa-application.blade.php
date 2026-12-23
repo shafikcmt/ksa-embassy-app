@@ -33,6 +33,7 @@
     table { border-collapse: collapse; }
     .hdr { width:100%; }
     .hdr td { vertical-align: top; }
+    .visano { font-size: 8.4pt; line-height: 1.15; text-align:center; font-family: Arial, Helvetica, sans-serif; }
     .appno { font-size: 11pt; line-height: 1.22; text-align:center; }
     .meta { width:100%; border-collapse: separate; border-spacing: 0 3.6pt; margin-top: 3pt; }
     .meta td { padding: 0; vertical-align: middle; }
@@ -71,9 +72,22 @@
 
 <table class="hdr">
     <tr>
+        @if(! empty($visaBarcodeSrc))
+        <td style="width:44%;padding:15pt 0 0 9pt;">
+            <table><tr>
+                <td style="width:114pt;vertical-align:top;">@if($logoSrc)<img src="{{ $logoSrc }}" style="width:112pt;height:43pt;">@endif</td>
+                <td style="width:100pt;vertical-align:top;text-align:center;padding-top:7pt;">
+                    <div style="line-height:0;"><img src="{{ $visaBarcodeSrc }}" style="width:98pt;height:28pt;"></div>
+                    <div class="visano" style="padding-top:2.5pt;">{{ $app->visa_no }}</div>
+                    @if($app->visa_date)<div class="visano">Visa Date: {{ $app->visa_date }}</div>@endif
+                </td>
+            </tr></table>
+        </td>
+        @else
         <td style="width:33%;padding:15pt 0 0 9pt;">@if($logoSrc)<img src="{{ $logoSrc }}" style="width:112pt;height:43pt;">@endif</td>
-        <td style="width:34%;text-align:center;padding-top:10pt;">@if($photoSrc)<img src="{{ $photoSrc }}" style="width:50pt;height:60pt;">@endif</td>
-        <td style="width:33%;text-align:center;padding-top:10pt;">
+        @endif
+        <td style="width:{{ empty($visaBarcodeSrc) ? '34%' : '12%' }};text-align:center;padding-top:10pt;">@if($photoSrc)<img src="{{ $photoSrc }}" style="width:50pt;height:60pt;">@endif</td>
+        <td style="width:{{ empty($visaBarcodeSrc) ? '33%' : '44%' }};text-align:center;padding-top:10pt;{{ empty($visaBarcodeSrc) ? '' : 'padding-left:56pt;' }}">
             <div class="appno">Application Number:<br>{{ $app->application_no }}</div>
             @if($barcodeSrc)<div style="padding-top:8pt;line-height:0;"><img src="{{ $barcodeSrc }}" style="width:112pt;height:22pt;"></div>@endif
             <div class="appno" style="padding-top:6pt;">Application Date:<br>{{ $fmt($app->application_date, 'Y/m/d') }}</div>

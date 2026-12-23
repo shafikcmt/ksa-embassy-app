@@ -87,6 +87,7 @@ class MofaApplicationController extends Controller
             'occupation'       => 'nullable|string|max:150',
             'purpose'          => 'nullable|string|max:60',
             'visa_no'          => 'nullable|string|max:40',
+            'visa_date'        => 'nullable|string|max:20',
             'sponsor_id'       => 'nullable|string|max:40',
             'status'           => ['nullable', Rule::in(['draft', 'ready'])],
             'photo_data'       => 'nullable|string|max:9000000',
@@ -191,6 +192,7 @@ class MofaApplicationController extends Controller
             'app'        => $mofaApplication,
             'photoSrc'   => $photos->dataUri($mofaApplication->photo_path, $this->agencyId()),
             'barcodeSrc' => $barcode->make($mofaApplication->application_no),
+            'visaBarcodeSrc' => $barcode->make($mofaApplication->visa_no),
             'logoSrc'    => $this->logoSrc(),
         ];
 
@@ -214,7 +216,7 @@ class MofaApplicationController extends Controller
     public function preview(Request $request, MofaPhotoService $photos, BarcodeService $barcode)
     {
         $keys = ['application_no', 'application_date', 'saudi_mission', 'visa_type', 'entries', 'sponsor_name', 'arabic_name', 'name',
-            'passport_no', 'passport_type', 'passport_expiry', 'date_of_birth', 'place_of_birth', 'nationality', 'gender', 'occupation', 'purpose', 'visa_no', 'sponsor_id'];
+            'passport_no', 'passport_type', 'passport_expiry', 'date_of_birth', 'place_of_birth', 'nationality', 'gender', 'occupation', 'purpose', 'visa_no', 'visa_date', 'sponsor_id'];
         $in = collect($request->only($keys))->map(fn ($x) => is_string($x) ? mb_substr(trim($x), 0, 300) : null)->all();
         foreach (['application_date', 'passport_expiry', 'date_of_birth'] as $k) {
             if (! empty($in[$k]) && ! preg_match('/^\d{4}-\d{2}-\d{2}$/', $in[$k])) {
@@ -236,6 +238,7 @@ class MofaApplicationController extends Controller
             'app'        => $app,
             'photoSrc'   => $photoSrc,
             'barcodeSrc' => $barcode->make($app->application_no),
+            'visaBarcodeSrc' => $barcode->make($app->visa_no),
             'logoSrc'    => $this->logoSrc(),
             '_embed'     => true,
         ]);

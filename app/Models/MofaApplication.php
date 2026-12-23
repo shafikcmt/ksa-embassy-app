@@ -18,7 +18,7 @@ class MofaApplication extends Model
         'agency_id', 'application_no', 'application_date', 'saudi_mission', 'visa_type', 'entries',
         'sponsor_name', 'arabic_name', 'name', 'passport_no', 'passport_type', 'passport_expiry',
         'date_of_birth', 'place_of_birth', 'nationality', 'gender', 'occupation', 'purpose',
-        'visa_no', 'sponsor_id', 'photo_path', 'source', 'status',
+        'visa_no', 'visa_date', 'sponsor_id', 'photo_path', 'source', 'status',
         'hr_profile_id', 'mofa_entry_id', 'created_by', 'updated_by',
     ];
 
@@ -55,6 +55,24 @@ class MofaApplication extends Model
     public function mofaEntry(): BelongsTo
     {
         return $this->belongsTo(MofaEntry::class);
+    }
+
+    /** Returns a Hijri date as yyyy/mm/dd, or null when the text is not a Hijri date. */
+    public static function hijriDate(?string $value): ?string
+    {
+        $v = trim(strtr((string) $value, array_combine(
+            preg_split('//u', '٠١٢٣٤٥٦٧٨٩', -1, PREG_SPLIT_NO_EMPTY),
+            str_split('0123456789')
+        )));
+        if (preg_match('#^(1[34]\d\d)[/\-.](\d{1,2})[/\-.](\d{1,2})$#', $v, $p)) {
+            [, $y, $mo, $d] = $p;
+        } elseif (preg_match('#^(\d{1,2})[/\-.](\d{1,2})[/\-.](1[34]\d\d)$#', $v, $p)) {
+            [, $d, $mo, $y] = $p;
+        } else {
+            return null;
+        }
+
+        return ($mo >= 1 && $mo <= 12 && $d >= 1 && $d <= 30) ? sprintf('%04d/%02d/%02d', $y, $mo, $d) : null;
     }
 
     public function setPassportNoAttribute($value): void
