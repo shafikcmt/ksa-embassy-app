@@ -18,13 +18,13 @@ class MofaApplicationLookup
     /**
      * @return array{found:bool, fields:array<string,string>, sources:array<string,string>, hr_profile_id:?int, mofa_entry_id:?int}
      */
-    public function find(int $agencyId, ?string $passportNo, ?string $visaNo = null, ?string $sponsorId = null): array
+    public function find(int $agencyId, ?string $passportNo, ?string $visaNo = null, ?string $sponsorId = null, ?HrProfile $known = null): array
     {
         $passportNo = $this->norm($passportNo);
         $visaNo     = $this->norm($visaNo);
         $sponsorId  = $this->norm($sponsorId);
 
-        $hr    = $this->findHr($agencyId, $passportNo, $visaNo, $sponsorId);
+        $hr    = $known ?? $this->findHr($agencyId, $passportNo, $visaNo, $sponsorId);
         $entry = $this->findEntry($agencyId, $passportNo ?: $this->norm($hr?->passport?->passport_number), $visaNo);
 
         $fields  = [];
@@ -44,7 +44,8 @@ class MofaApplicationLookup
             $put('arabic_name', $hr->full_name_ar, 'HR Profile');
             $put('date_of_birth', $hr->date_of_birth, 'HR Profile');
             $put('place_of_birth', $hr->place_of_birth, 'HR Profile');
-            $put('nationality', $hr->nationality, 'HR Profile');
+            // The MOFA form names the country, HR stores "Bangladeshi".
+            $put('nationality', strcasecmp(trim((string) $hr->nationality), 'Bangladeshi') === 0 ? 'Bangladesh' : $hr->nationality, 'HR Profile');
             $put('gender', $hr->gender ? ucfirst((string) $hr->gender) : '', 'HR Profile');
             $put('passport_no', $passport?->passport_number, 'HR Profile');
             // HR stores regular/diplomatic/service; the MOFA form says "Normal" for an ordinary passport.

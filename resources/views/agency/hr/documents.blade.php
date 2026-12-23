@@ -79,6 +79,20 @@
     </div>
 </x-ui.card>
 
+{{-- MOFA Application (separate from the 4-document file) --}}
+<x-ui.card class="mb-4 p-5">
+    <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+            <h2 class="text-sm font-bold text-slate-900">MOFA Application (3 pages)</h2>
+            <p class="text-xs text-slate-500">Filled from this record. The photo comes from a saved MOFA Application.</p>
+        </div>
+        <div class="flex gap-2">
+            <x-ui.button :href="route('hr.print.mofa-application', $hr)" variant="secondary" size="sm" target="_blank"><i class="bi bi-eye"></i> Preview</x-ui.button>
+            <x-ui.button :href="route('hr.download.mofa-application', $hr)" size="sm"><i class="bi bi-download"></i> Download PDF</x-ui.button>
+        </div>
+    </div>
+</x-ui.card>
+
 {{-- Individual documents --}}
 <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
     @foreach($docs as $doc)

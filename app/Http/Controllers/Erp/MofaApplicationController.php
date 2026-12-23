@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\ExtensionToken;
 use App\Models\MofaApplication;
 use App\Services\BarcodeService;
+use App\Services\HrMofaApplicationService;
 use App\Services\MofaApplicationLookup;
 use App\Services\MofaPhotoService;
 use App\Services\PdfGeneratorService;
@@ -193,13 +194,12 @@ class MofaApplicationController extends Controller
             'photoSrc'   => $photos->dataUri($mofaApplication->photo_path, $this->agencyId()),
             'barcodeSrc' => $barcode->make($mofaApplication->application_no),
             'visaBarcodeSrc' => $barcode->make($mofaApplication->visa_no),
-            'logoSrc'    => $this->logoSrc(),
+            'logoSrc'    => HrMofaApplicationService::logoSrc(),
         ];
 
         if ($request->boolean('download')) {
-            return $pdf->generateFromView('prints.mofa-application', $data, 'mofa-application-'.($mofaApplication->passport_no ?: $mofaApplication->id), false, [
-                'margin_top' => 10, 'margin_bottom' => 10.5, 'margin_left' => 14, 'margin_right' => 14, 'default_font' => 'tajawal',
-            ]);
+            return $pdf->generateFromView('prints.mofa-application', $data, 'mofa-application-'.($mofaApplication->passport_no ?: $mofaApplication->id), false,
+                HrMofaApplicationService::PDF_OPTIONS);
         }
 
         return view('prints.mofa-application', $data + [
@@ -239,16 +239,9 @@ class MofaApplicationController extends Controller
             'photoSrc'   => $photoSrc,
             'barcodeSrc' => $barcode->make($app->application_no),
             'visaBarcodeSrc' => $barcode->make($app->visa_no),
-            'logoSrc'    => $this->logoSrc(),
+            'logoSrc'    => HrMofaApplicationService::logoSrc(),
             '_embed'     => true,
         ]);
-    }
-
-    private function logoSrc(): ?string
-    {
-        $file = public_path('images/mofa/mofa-logo.png');
-
-        return is_file($file) ? 'data:image/png;base64,'.base64_encode(file_get_contents($file)) : null;
     }
 
     /**

@@ -131,6 +131,11 @@ or real candidate data.
 
 ## 9. Change log (add one entry per work session, newest first)
 
+- 2026-12-23 — HR list / documents: violet document icon opens the 3-page MOFA Application of
+  that HR record (`HrMofaApplicationService`, same print view as ERP → MOFA Application). The
+  4-document file is unchanged. A saved MOFA Application for the passport is used when present
+  (it has the Enjaz photo); otherwise HR data, nothing saved. Here print/PDF is allowed without a
+  photo (owner request); the ERP module still needs one. Downloads count toward the PDF limit.
 - 2026-12-23 — Home page redesign (owner request: less clutter, feature cards, pictures, desktop
   first). The 4-slide hero and GSAP reveals were replaced by one hero with a flight line, a
   passenger-stage strip, feature cards and document previews. Pictures are screenshots with sample

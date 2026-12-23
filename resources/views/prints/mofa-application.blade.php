@@ -41,13 +41,13 @@
     .meta td.val { border:0.7pt solid #e3e3e3; padding: 3.2pt 5pt 3.2pt 5pt; font-size:9.4pt; line-height:11.5pt; }
     .dots { border-top:0.8pt dotted #b9b9b9; height:0; margin: 0; font-size:1pt; line-height:1pt; }
     .intro { font-size: 10.4pt; line-height: 14.4pt; margin: 3pt 0 11pt 0; }
-    .box { border:0.7pt solid #f6ecd3; border-radius:4pt; padding: 9pt 13pt 7pt 13pt; margin: 0 0 14pt 30pt; font-weight:bold; font-size:12.7pt; line-height:19pt; }
+    .box { border:0.7pt solid #f6ecd3; border-radius:4pt; padding: 9pt 11pt 7pt 11pt; margin: 0 0 14pt 30pt; font-weight:bold; font-size:12.7pt; line-height:19pt; }
     .item { margin-bottom:0.5pt; font-size:12.7pt; line-height:19pt; }
-    .item .n { float:left; width:32pt; text-align:right; }
-    .item .t { margin-left:36pt; }
-    .sign { margin: 10pt 0 0 34pt; border-collapse: separate; border-spacing: 0 3.6pt; }
+    .item .n { float:left; width:25pt; text-align:right; }
+    .item .t { margin-left:29pt; }
+    .sign { margin: 10pt 0 0 11pt; border-collapse: separate; border-spacing: 0 3.6pt; }
     .sign td.lbl { width: 70pt; text-align:right; font-weight:bold; font-size:7pt; color:#454577; padding-right:5pt; }
-    .sign td.val { width: 247pt; height: 19pt; line-height:11.5pt; padding:3.2pt 5pt; border:0.7pt solid #e3e3e3; }
+    .sign td.val { width: 166pt; height: 19pt; line-height:11.5pt; padding:3.2pt 5pt; border:0.7pt solid #e3e3e3; }
 </style>
 </head>
 <body>
@@ -58,9 +58,10 @@
     <span style="flex:1"></span>
     <a class="ghost" href="{{ $_backUrl }}">Back</a>
     <a class="ghost" href="{{ $_editUrl }}">Edit</a>
-    @if($photoSrc)
+    @if($photoSrc || ! empty($_allowNoPhoto))
         <a href="{{ $_downloadUrl }}">Download PDF</a>
         <button type="button" onclick="window.print()">Print</button>
+        @unless($photoSrc)<span style="background:#b45309;border-radius:6px;padding:7px 12px">No photo yet. Save this passport in ERP → MOFA Application to add it from Enjaz.</span>@endunless
     @else
         <span style="background:#b45309;border-radius:6px;padding:7px 12px;font:600 13px system-ui,sans-serif">Photo pending — fills automatically when you are logged in to Enjaz (PDF/Print unlock after that)</span>
     @endif

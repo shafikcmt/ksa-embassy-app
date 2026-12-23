@@ -7,6 +7,7 @@ use App\Models\EmbassyList;
 use App\Models\GeneratedDocument;
 use App\Models\HrProfile;
 use App\Services\BarcodeService;
+use App\Services\HrMofaApplicationService;
 use App\Services\PdfGeneratorService;
 use App\Support\PrintDataMapper;
 
@@ -26,6 +27,36 @@ class DocumentController extends Controller
         $this->authorizeHr($hr);
         $hr->load(['agent', 'passport', 'visa', 'clearance', 'otherInfo', 'agency']);
         return view('agency.hr.documents', compact('hr'));
+    }
+
+    // ──────────────────────────────────────────────────────────────────────
+    // MOFA APPLICATION from an HR record (3 pages, same print as ERP → MOFA Application)
+    // ──────────────────────────────────────────────────────────────────────
+
+    public function previewMofaApplication(HrProfile $hr, HrMofaApplicationService $mofa)
+    {
+        $this->authorizeHr($hr);
+        $data = $mofa->printData($hr);
+        GeneratedDocument::log('application', 'preview', $hr);
+
+        return view('prints.mofa-application', $data + [
+            '_allowNoPhoto' => true,
+            '_downloadUrl'  => route('hr.download.mofa-application', $hr),
+            '_backUrl'      => route('hr.documents', $hr),
+            '_editUrl'      => route('hr.edit', $hr),
+        ]);
+    }
+
+    public function downloadMofaApplication(HrProfile $hr, HrMofaApplicationService $mofa)
+    {
+        $this->authorizeHr($hr);
+        $this->enforcePdfLimit();
+        $data = $mofa->printData($hr);
+        $response = $this->pdf->generateFromView('prints.mofa-application', $data,
+            'mofa-application-'.($data['app']->passport_no ?: $hr->id), false, HrMofaApplicationService::PDF_OPTIONS);
+        GeneratedDocument::log('application', 'download', $hr);
+
+        return $response;
     }
 
     // ──────────────────────────────────────────────────────────────────────
