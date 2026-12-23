@@ -3,15 +3,21 @@
 namespace App\Http\Controllers\Erp;
 
 use App\Http\Controllers\Controller;
+use App\Models\HrProfile;
+use App\Support\PrintDataMapper;
 use App\Services\PassengerBoardService;
 use App\Services\VisaMergeService;
 use Illuminate\Http\Request;
 
-/** ERP → "Manpower PDF". Uploaded files are used for this request only. */
+/** ERP → "Manpower": passenger list, agreement print and the e-visa + Enjaz join (files not stored). */
 class VisaMergeController extends Controller
 {
     public function index(Request $request, PassengerBoardService $board)
     {
+        // The list; a passport (or ?upload=1) opens the file joining form.
+        if (! $request->filled('passport') && ! $request->boolean('upload')) {
+            return $this->list($request);
+        }
         $agency = auth()->user()->agency;
         $passport = mb_strtoupper(trim((string) $request->query('passport', '')));
         $row = $passport !== '' ? $board->rows((int) $agency->id)->firstWhere('passport', $passport) : null;
@@ -24,6 +30,40 @@ class VisaMergeController extends Controller
                 'sponsor_id' => $visa?->sponsor_id ?: (($row['application'] ?? null)?->sponsor_id ?? ''),
                 'rl_no'      => preg_replace('/\D/', '', (string) $agency->rl_number),
             ],
+        ]);
+    }
+
+    private function list(Request $request)
+    {
+        $q = trim((string) $request->query('q', ''));
+        $like = '%'.addcslashes($q, '%_\\').'%';
+
+        $rows = HrProfile::forAgency((int) $request->user()->agency_id)
+            ->with(['passport', 'visa'])
+            ->whereHas('passport', fn ($w) => $w->whereNotNull('passport_number'))
+            ->whereHas('visa', fn ($w) => $w->whereNotNull('sponsor_name')->orWhereNotNull('visa_number'))
+            ->when($q !== '', fn ($query) => $query->where(fn ($w) => $w->where('full_name_en', 'like', $like)
+                ->orWhereHas('passport', fn ($p) => $p->where('passport_number', 'like', $like))
+                ->orWhereHas('visa', fn ($v) => $v->where('sponsor_name', 'like', $like))))
+            ->orderByDesc('id')->paginate(15)->withQueryString();
+
+        return view('erp.visa-merge.list', ['rows' => $rows, 'q' => $q]);
+    }
+
+    /** Printable employment agreement, filled from the HR record. */
+    public function agreement(HrProfile $hr)
+    {
+        abort_unless((int) $hr->agency_id === (int) auth()->user()->agency_id, 403);
+        $hr->load(['agent', 'passport', 'visa', 'clearance', 'otherInfo', 'agency']);
+        $data = PrintDataMapper::forHr($hr);
+
+        return view('prints.manpower-agreement', [
+            'firstParty'  => $data['sponsor_name'],
+            'secondParty' => $data['full_name_en_upper'],
+            'passport'    => $data['passport_no'],
+            'nationality' => $data['nationality'] === 'Bangladeshi' ? 'Bangladesh' : $data['nationality'],
+            'profession'  => mb_strtoupper((string) ($data['profession_en'] ?: $data['occupation'])),
+            'salary'      => $hr->otherInfo?->salary ? (string) (int) $hr->otherInfo->salary : '1000',
         ]);
     }
 

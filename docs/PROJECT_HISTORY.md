@@ -131,6 +131,13 @@ or real candidate data.
 
 ## 9. Change log (add one entry per work session, newest first)
 
+- 2026-12-23 — ERP menu "Manpower PDF" is now "Manpower" (owner: keep it a separate tab from BMET
+  Clearance for now; maybe merge later after client confirmation). List of HR passengers with
+  passport + visa: Visa Enjaz (join upload form) and a bilingual Employment Agreement print
+  (`prints/manpower-agreement`, wording from the reference screenshot; a different format from the
+  HR embassy agreement). No employer seal/signature is ever placed. Open: the reference's clause 5
+  says full passage in English but half in Arabic; automatic e-visa/Enjaz fetch by extension needs
+  saved pages from the owner.
 - 2026-12-23 — ERP list date filters (MOFA Entry, BMET, Visa Stamping, Medical, Delivery, Double
   MOFA): Month / From / To now use the **entry date** (`created_at`, as a Bangladesh day,
   `App\Support\EntryDate`; no new table column). Owner decision: keep filter bars minimal — the

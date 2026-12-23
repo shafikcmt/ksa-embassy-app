@@ -1,11 +1,11 @@
 @extends('layouts.erp-app')
-@section('title', 'Manpower PDF')
+@section('title', 'Visa Enjaz file')
 @section('content')
 @include('erp.mofa-applications._styles')
 <div class="ma" style="max-width:760px">
     <div class="ma-top">
         <div>
-            <h1>Manpower PDF</h1>
+            <h1>Visa Enjaz file</h1>
             <div class="ma-sub">Joins the e-visa and the Enjaz visa page, and highlights this passenger's numbers. The files are not saved.</div>
         </div>
     </div>
