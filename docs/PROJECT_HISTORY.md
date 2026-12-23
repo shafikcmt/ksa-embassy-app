@@ -131,6 +131,13 @@ or real candidate data.
 
 ## 9. Change log (add one entry per work session, newest first)
 
+- 2026-12-23 — MOFA print rebuilt to match the owner's reference exactly: every word, box, rule
+  and barcode at measured positions (`MofaPrintText` + `MofaPrintLayout`), drawn as SVG on screen
+  and straight onto the PDF (`MofaPrintPdf`). `MofaDeclaration` was folded into `MofaPrintText`.
+  Do not re-wrap or restyle it. HR list first document icon now opens page 1 of this form (the
+  old embassy application page stays in the 4-page file). The extension's pending list now creates
+  drafts (`source=hr`) for HR records without one, so photos/data arrive from Enjaz; a record with
+  photo + application no + visa no becomes `ready`. Not yet tested against live Enjaz.
 - 2026-12-23 — HR list / documents: violet document icon opens the 3-page MOFA Application of
   that HR record (`HrMofaApplicationService`, same print view as ERP → MOFA Application). The
   4-document file is unchanged. A saved MOFA Application for the passport is used when present

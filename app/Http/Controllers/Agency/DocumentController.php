@@ -39,9 +39,12 @@ class DocumentController extends Controller
         $data = $mofa->printData($hr);
         GeneratedDocument::log('application', 'preview', $hr);
 
+        $page = request()->integer('page') === 1 ? 1 : null;   // ?page=1: the first page only
+
         return view('prints.mofa-application', $data + [
             '_allowNoPhoto' => true,
-            '_downloadUrl'  => route('hr.download.mofa-application', $hr),
+            '_page'         => $page,
+            '_downloadUrl'  => route('hr.download.mofa-application', array_filter(['hr' => $hr->id, 'page' => $page])),
             '_backUrl'      => route('hr.documents', $hr),
             '_editUrl'      => route('hr.edit', $hr),
         ]);
@@ -52,8 +55,8 @@ class DocumentController extends Controller
         $this->authorizeHr($hr);
         $this->enforcePdfLimit();
         $data = $mofa->printData($hr);
-        $response = $this->pdf->generateFromView('prints.mofa-application', $data,
-            'mofa-application-'.($data['app']->passport_no ?: $hr->id), false, HrMofaApplicationService::PDF_OPTIONS);
+        $response = $mofa->download($data, 'mofa-application-'.($data['app']->passport_no ?: $hr->id),
+            request()->integer('page') === 1 ? 1 : null);
         GeneratedDocument::log('application', 'download', $hr);
 
         return $response;

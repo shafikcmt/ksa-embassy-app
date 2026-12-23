@@ -78,7 +78,7 @@
                 </div>
             </div>
             <div class="flex flex-wrap items-center gap-2">
-                <a href="{{ route('hr.print.application', $savedHr) }}" target="_blank" class="inline-flex items-center gap-2 rounded-xl border border-brand-200 bg-white px-4 py-2 text-sm font-semibold text-brand-700 shadow-sm transition hover:bg-brand-50">
+                <a href="{{ route('hr.print.mofa-application', [$savedHr, 'page' => 1]) }}" target="_blank" class="inline-flex items-center gap-2 rounded-xl border border-brand-200 bg-white px-4 py-2 text-sm font-semibold text-brand-700 shadow-sm transition hover:bg-brand-50">
                     <i class="bi bi-file-earmark"></i> Single Page <span class="rounded-md bg-brand-50 px-1.5 text-xs">Page 1</span>
                 </a>
                 <a href="{{ route('hr.print.full-file', $savedHr) }}" target="_blank" class="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-brand-600 to-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow-sm shadow-brand-600/30 transition hover:shadow-md">
@@ -204,7 +204,7 @@
                             <td class="whitespace-nowrap px-3 py-3 ">@if($hr->visa?->sponsor_id)<span class="{{ $mono }} bg-slate-100 text-slate-700">{{ $hr->visa->sponsor_id }}</span>@else<span class="text-slate-300">—</span>@endif</td>
                             <td class="whitespace-nowrap px-3 py-3">
                                 <div class="flex flex-nowrap gap-1">
-                                    <a href="{{ route('hr.print.application', $hr) }}" target="_blank" class="{{ $pill }} bg-sky-50 text-sky-700 ring-sky-200 hover:bg-sky-100" title="Print page 1 (application)" aria-label="Print page 1"><i class="bi bi-file-earmark"></i></a>
+                                    <a href="{{ route('hr.print.mofa-application', [$hr, 'page' => 1]) }}" target="_blank" class="{{ $pill }} bg-sky-50 text-sky-700 ring-sky-200 hover:bg-sky-100" title="MOFA Application, page 1" aria-label="MOFA page 1"><i class="bi bi-file-earmark"></i></a>
                                     <a href="{{ route('hr.print.full-file', $hr) }}" target="_blank" class="{{ $pill }} bg-blue-50 text-blue-700 ring-blue-200 hover:bg-blue-100" title="Print full file (4 pages)" aria-label="Print full file"><i class="bi bi-printer"></i></a>
                                     <a href="{{ route('hr.print.mofa-application', $hr) }}" target="_blank" class="{{ $pill }} bg-violet-50 text-violet-700 ring-violet-200 hover:bg-violet-100" title="MOFA Application (3 pages)" aria-label="MOFA Application"><i class="bi bi-file-earmark-richtext"></i></a>
                                     <a href="{{ route('hr.contract', $hr) }}" class="{{ $pill }} bg-emerald-50 text-emerald-700 ring-emerald-200 hover:bg-emerald-100" title="Contract" aria-label="Contract"><i class="bi bi-file-earmark-text"></i></a>
@@ -282,7 +282,7 @@
                 </dl>
                 @php $mBtn = 'flex flex-1 items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-sm font-semibold ring-1 ring-inset transition'; @endphp
                 <div class="mt-3 flex gap-2 border-t border-slate-100 pt-3">
-                    <a href="{{ route('hr.print.application', $hr) }}" target="_blank" class="{{ $mBtn }} bg-sky-50 text-sky-700 ring-sky-200 hover:bg-sky-100" title="Page 1"><i class="bi bi-file-earmark"></i> P1</a>
+                    <a href="{{ route('hr.print.mofa-application', [$hr, 'page' => 1]) }}" target="_blank" class="{{ $mBtn }} bg-sky-50 text-sky-700 ring-sky-200 hover:bg-sky-100" title="MOFA Application, page 1"><i class="bi bi-file-earmark"></i> P1</a>
                     <a href="{{ route('hr.print.full-file', $hr) }}" target="_blank" class="{{ $mBtn }} bg-blue-50 text-blue-700 ring-blue-200 hover:bg-blue-100" title="Full file (4 pages)"><i class="bi bi-printer"></i> Full</a>
                     <a href="{{ route('hr.print.mofa-application', $hr) }}" target="_blank" class="{{ $mBtn }} bg-violet-50 text-violet-700 ring-violet-200 hover:bg-violet-100" title="MOFA Application (3 pages)" aria-label="MOFA Application (3 pages)"><i class="bi bi-file-earmark-richtext"></i> 3P</a>
                     <a href="{{ route('hr.contract', $hr) }}" class="{{ $mBtn }} bg-emerald-50 text-emerald-700 ring-emerald-200 hover:bg-emerald-100"><i class="bi bi-file-earmark-text"></i> Contract</a>

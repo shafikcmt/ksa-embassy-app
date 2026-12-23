@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\HrProfile;
 use App\Models\MofaApplication;
+use Illuminate\Http\Response;
 
 /**
  * Print data for the MOFA Application of one HR record. A saved ERP MOFA Application
@@ -12,14 +13,12 @@ use App\Models\MofaApplication;
  */
 class HrMofaApplicationService
 {
-    public const PDF_OPTIONS = [
-        'margin_top' => 10, 'margin_bottom' => 10.5, 'margin_left' => 14, 'margin_right' => 14, 'default_font' => 'tajawal',
-    ];
-
     public function __construct(
         private MofaApplicationLookup $lookup,
         private MofaPhotoService $photos,
         private BarcodeService $barcode,
+        private MofaPrintLayout $layout,
+        private MofaPrintPdf $pdf,
     ) {}
 
     public function printData(HrProfile $hr): array
@@ -30,11 +29,19 @@ class HrMofaApplicationService
 
         $app = MofaApplication::forAgency($agencyId)
             ->when($passport !== '', fn ($q) => $q->where('passport_no', $passport), fn ($q) => $q->where('hr_profile_id', $hr->id))
-            ->latest('id')->first()
-            ?? new MofaApplication(array_merge(
-                MofaApplication::DEFAULTS,
-                $this->lookup->find($agencyId, $passport, known: $hr)['fields'],
-            ));
+            ->latest('id')->first();
+        $fields = $this->lookup->find($agencyId, $passport, known: $hr)['fields'];
+
+        if (! $app) {
+            $app = new MofaApplication(array_merge(MofaApplication::DEFAULTS, $fields));
+        } else {
+            // HR is the master of an automatic draft; anything a person saved is only topped up.
+            foreach ($fields as $key => $value) {
+                if ($app->source === 'hr' || ! filled($app->{$key})) {
+                    $app->{$key} = $value;      // for this printout only, not saved
+                }
+            }
+        }
 
         return [
             'app'            => $app,
@@ -43,6 +50,44 @@ class HrMofaApplicationService
             'visaBarcodeSrc' => $this->barcode->make($app->visa_no),
             'logoSrc'        => self::logoSrc(),
         ];
+    }
+
+    /**
+     * Drafts for HR records that have a passport but no MOFA Application yet, so the browser
+     * extension has something to fill from Enjaz. A deleted application is not brought back.
+     */
+    public function createMissingDrafts(int $agencyId, ?int $userId, int $limit = 20): int
+    {
+        $taken = MofaApplication::withTrashed()->where('agency_id', $agencyId)->pluck('passport_no')
+            ->map(fn ($p) => strtoupper(trim((string) $p)))->flip();
+
+        $made = 0;
+        foreach (HrProfile::forAgency($agencyId)->with(['passport', 'visa'])->whereHas('passport')->latest('id')->lazy(100) as $hr) {
+            $passport = strtoupper(trim((string) $hr->passport->passport_number));
+            if ($passport === '' || isset($taken[$passport])) {
+                continue;
+            }
+            $fields = $this->lookup->find($agencyId, $passport, known: $hr)['fields'];
+            MofaApplication::create(array_merge(MofaApplication::DEFAULTS, $fields, [
+                'agency_id' => $agencyId, 'hr_profile_id' => $hr->id, 'passport_no' => $passport,
+                'name' => $fields['name'] ?? $passport, 'source' => 'hr', 'status' => 'draft',
+                'created_by' => $userId, 'updated_by' => $userId,
+            ]));
+            $taken[$passport] = true;
+            if (++$made >= $limit) {
+                break;
+            }
+        }
+
+        return $made;
+    }
+
+    /** The PDF of $data (from printData() or the ERP module); $page limits it to one page. */
+    public function download(array $data, string $filename, ?int $page = null): Response
+    {
+        $pages = $this->layout->pages($data['app'], $data['photoSrc'], $data['logoSrc'], ! empty($data['visaBarcodeSrc']));
+
+        return $this->pdf->download($page ? array_intersect_key($pages, [$page => true]) : $pages, $filename);
     }
 
     public static function logoSrc(): ?string

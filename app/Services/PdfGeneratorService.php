@@ -51,6 +51,11 @@ class PdfGeneratorService
                     'R' => 'Tajawal-Medium.ttf',
                     'B' => 'Tajawal-Bold.ttf',
                 ],
+                // Same file with Arabic letter shaping switched on (for Arabic names).
+                'tajawalarabic' => [
+                    'R' => 'Tajawal-Medium.ttf',
+                    'useOTL' => 0xFF,
+                ],
             ],
         ];
 
@@ -60,6 +65,12 @@ class PdfGeneratorService
         }
 
         return new Mpdf(array_merge($defaults, $options));
+    }
+
+    /** An empty document with the app's fonts, for printouts that are drawn shape by shape. */
+    public function blank(array $options = []): Mpdf
+    {
+        return $this->makeMpdf($options);
     }
 
     /**

@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\MofaApplication;
+use App\Services\HrMofaApplicationService;
 use App\Services\MofaPhotoService;
 use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
@@ -119,14 +120,19 @@ class ExtensionController extends Controller
     }
 
     /** Saved applications that still miss their Enjaz photo (the extension fills them in when logged in). */
-    public function pending(Request $request): JsonResponse
+    public function pending(Request $request, HrMofaApplicationService $hrMofa): JsonResponse
     {
+        $user = $request->user();
+        if ($user->agency?->activeSubscription?->isActive()) {
+            $hrMofa->createMissingDrafts((int) $user->agency_id, $user->id);
+        }
+
         $rows = MofaApplication::forAgency((int) $request->user()->agency_id)
             ->whereNull('photo_path')
             ->where(function ($q) {
                 $q->whereNotNull('passport_no')->orWhereNotNull('visa_no')->orWhereNotNull('sponsor_id');
             })
-            ->orderBy('id')->limit(30)
+            ->orderByDesc('id')->limit(30)
             ->get(['id', 'passport_no', 'visa_no', 'sponsor_id']);
 
         return response()->json(['ok' => true, 'items' => $rows]);
@@ -180,7 +186,12 @@ class ExtensionController extends Controller
         }
         if ($fill) {
             $fill['updated_by'] = $user->id;
-            $app->fill($fill)->save();
+            $app->fill($fill);
+            // Photo and the Enjaz numbers are all there: nothing left to wait for.
+            if ($app->photo_path && filled($app->application_no) && filled($app->visa_no)) {
+                $app->status = 'ready';
+            }
+            $app->save();
         }
 
         return response()->json(['ok' => true, 'photo' => $gotPhoto, 'filled' => count($fill)]);

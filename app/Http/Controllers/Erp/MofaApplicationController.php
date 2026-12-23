@@ -9,7 +9,6 @@ use App\Services\BarcodeService;
 use App\Services\HrMofaApplicationService;
 use App\Services\MofaApplicationLookup;
 use App\Services\MofaPhotoService;
-use App\Services\PdfGeneratorService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -179,7 +178,7 @@ class MofaApplicationController extends Controller
     }
 
     /** Preview page (browser print) — ?download=1 returns the mPDF file. */
-    public function show(Request $request, MofaApplication $mofaApplication, MofaPhotoService $photos, BarcodeService $barcode, PdfGeneratorService $pdf)
+    public function show(Request $request, MofaApplication $mofaApplication, MofaPhotoService $photos, BarcodeService $barcode)
     {
         $this->authorizeApp($mofaApplication);
 
@@ -198,8 +197,7 @@ class MofaApplicationController extends Controller
         ];
 
         if ($request->boolean('download')) {
-            return $pdf->generateFromView('prints.mofa-application', $data, 'mofa-application-'.($mofaApplication->passport_no ?: $mofaApplication->id), false,
-                HrMofaApplicationService::PDF_OPTIONS);
+            return app(HrMofaApplicationService::class)->download($data, 'mofa-application-'.($mofaApplication->passport_no ?: $mofaApplication->id));
         }
 
         return view('prints.mofa-application', $data + [
