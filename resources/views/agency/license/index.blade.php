@@ -124,6 +124,10 @@
         </section>
     </div>
 
+    @if(auth()->user()->isAgencyAdmin())
+        <a href="{{ route('subscription.payments') }}" class="mt-5 inline-block rounded-lg bg-brand-600 px-6 py-2.5 text-sm font-semibold text-white hover:bg-brand-700">Renew / Pay software plan</a>
+    @endif
+
     <p class="mt-5 flex items-start gap-1.5 text-sm text-slate-500">
         <i class="bi bi-info-circle mt-0.5" aria-hidden="true"></i>
         @if($hasPayment)

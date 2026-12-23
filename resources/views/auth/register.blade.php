@@ -105,7 +105,7 @@
                         </div>
                     </div>
 
-                    <p class="mt-5 rounded-lg bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-800">After approval you get every feature free for 30 days.</p>
+                    <p class="mt-5 rounded-lg bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-800">Every feature is free for 30 days.</p>
 
                     <button type="submit" class="mt-7 inline-flex h-12 w-full items-center justify-center gap-2 rounded-lg bg-brand-600 text-base font-semibold text-white shadow-sm transition hover:bg-brand-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2">
                         Sign Up

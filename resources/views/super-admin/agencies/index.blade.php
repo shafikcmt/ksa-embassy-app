@@ -10,13 +10,6 @@
     </x-slot:actions>
 </x-ui.page-header>
 
-@if($pendingCount)
-    <div class="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm font-semibold text-amber-900">
-        <span><i class="bi bi-hourglass-split"></i> {{ $pendingCount }} registration(s) waiting for approval</span>
-        <a href="{{ route('super-admin.agencies.index', ['status' => 'pending']) }}" class="underline">Show them</a>
-    </div>
-@endif
-
 {{-- Filters --}}
 <x-ui.card class="mb-5">
     <form data-ajax-filter data-ajax-group="super-admin-agencies" method="GET" class="grid grid-cols-1 gap-3 p-4 sm:grid-cols-2 lg:grid-cols-12">
@@ -31,7 +24,6 @@
             <option value="">All Status</option>
             <option value="active" @selected(request('status') === 'active')>Active</option>
             <option value="suspended" @selected(request('status') === 'suspended')>Suspended</option>
-            <option value="pending" @selected(request('status') === 'pending')>Waiting approval</option>
         </select>
         <div class="flex gap-2 lg:col-span-3">
             <noscript><x-ui.button type="submit" class="flex-1 cursor-pointer"><i class="bi bi-funnel"></i> Filter</x-ui.button></noscript>
@@ -78,27 +70,11 @@
                                 <span class="text-slate-300">—</span>
                             @endif
                         </td>
-                        <td class="px-4 py-3">
-                            @if($agency->approval_status === 'pending' || $agency->approval_status === 'rejected')
-                                <span class="whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-semibold {{ $agency->approval_status === 'pending' ? 'bg-amber-100 text-amber-800' : 'bg-rose-100 text-rose-800' }}">{{ $agency->approval_status === 'pending' ? 'Waiting approval' : 'Rejected' }}</span>
-                            @else
-                                <x-ui.status-badge :status="$agency->status" />
-                            @endif
-                        </td>
+                        <td class="px-4 py-3"><x-ui.status-badge :status="$agency->status" /></td>
                         <td class="px-4 py-3">
                             <div class="flex items-center justify-end gap-1 whitespace-nowrap">
                                 <a href="{{ route('super-admin.agencies.show', $agency) }}" title="View" class="grid h-8 w-8 place-items-center rounded-lg text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-700"><i class="bi bi-eye"></i></a>
                                 <a href="{{ route('super-admin.agencies.edit', $agency) }}" title="Edit" class="grid h-8 w-8 place-items-center rounded-lg text-brand-600 transition-colors hover:bg-brand-50"><i class="bi bi-pencil"></i></a>
-                                @if($agency->approval_status === 'pending')
-                                    <form method="POST" action="{{ route('super-admin.agencies.approve', $agency) }}">
-                                        @csrf @method('PATCH')
-                                        <button type="submit" onclick="return confirm('Approve and start the free month?')" class="cursor-pointer rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white">Approve</button>
-                                    </form>
-                                    <form method="POST" action="{{ route('super-admin.agencies.reject', $agency) }}">
-                                        @csrf @method('PATCH')
-                                        <button type="submit" onclick="return confirm('Reject this registration?')" class="cursor-pointer rounded-lg border border-rose-300 px-3 py-1.5 text-xs font-semibold text-rose-600">Reject</button>
-                                    </form>
-                                @endif
                                 <form method="POST" action="{{ route('super-admin.agencies.toggle-status', $agency) }}">
                                     @csrf @method('PATCH')
                                     <button type="submit" title="{{ $agency->status === 'active' ? 'Suspend' : 'Activate' }}" onclick="return confirm('Change agency status?')"

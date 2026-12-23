@@ -42,6 +42,10 @@
         </x-ui.card>
     @endif
 
+    @if(auth()->user()->isAgencyAdmin())
+        <a href="{{ route('subscription.payments') }}" class="mb-4 block rounded-lg bg-brand-600 px-5 py-3 text-center text-sm font-semibold text-white hover:bg-brand-700">Pay and renew</a>
+    @endif
+
     {{-- Renewal form --}}
     <x-ui.card>
         <div class="flex items-center gap-2 border-b border-slate-100 px-5 py-3 text-sm font-bold text-slate-800">

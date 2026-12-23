@@ -27,9 +27,6 @@ Route::prefix('super-admin')
         Route::patch('agencies/{agency}/toggle-status', [AgencyController::class, 'toggleStatus'])
             ->name('agencies.toggle-status');
 
-        Route::patch('agencies/{agency}/approve', [AgencyController::class, 'approve'])->name('agencies.approve');
-        Route::patch('agencies/{agency}/reject', [AgencyController::class, 'reject'])->name('agencies.reject');
-
         // Plans
         Route::resource('plans', PlanController::class)->except(['show']);
 
@@ -37,6 +34,11 @@ Route::prefix('super-admin')
         Route::resource('subscriptions', SubscriptionController::class)->except(['show']);
         Route::patch('subscriptions/{subscription}/approve', [SubscriptionController::class, 'approvePayment'])
             ->name('subscriptions.approve');
+
+        // Payments reported by agencies (verify, then approve)
+        Route::get('payments', [\App\Http\Controllers\SuperAdmin\SubscriptionPaymentController::class, 'index'])->name('payments.index');
+        Route::patch('payments/{payment}/approve', [\App\Http\Controllers\SuperAdmin\SubscriptionPaymentController::class, 'approve'])->name('payments.approve');
+        Route::patch('payments/{payment}/reject', [\App\Http\Controllers\SuperAdmin\SubscriptionPaymentController::class, 'reject'])->name('payments.reject');
 
         // Agents (read + delete only for super admin)
         Route::get('agents', [AgentController::class, 'index'])->name('agents.index');

@@ -96,6 +96,11 @@ Route::middleware(['auth', 'agency-access'])->group(function () {
     Route::get('/subscription/expired', [SubscriptionController::class, 'expired'])->name('subscription.expired');
     Route::post('/subscription/renew-request', [SubscriptionController::class, 'renewRequest'])->name('subscription.renew-request');
 
+    // Renew / pay: must stay open when the subscription has expired
+    Route::get('/subscription/payments', [\App\Http\Controllers\Agency\SubscriptionPaymentController::class, 'index'])->name('subscription.payments');
+    Route::post('/subscription/payments', [\App\Http\Controllers\Agency\SubscriptionPaymentController::class, 'store'])
+        ->middleware('throttle:6,1')->name('subscription.payments.store');
+
     // Agency suspended notice
     Route::get('/suspended', fn() => view('agency.suspended'))->name('agency.suspended');
 

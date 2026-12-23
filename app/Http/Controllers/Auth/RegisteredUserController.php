@@ -10,6 +10,7 @@ use Illuminate\Auth\Events\Registered;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\Rules;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
@@ -34,7 +35,7 @@ class RegisteredUserController extends Controller
     }
 
     /**
-     * Handle an incoming registration request. The account waits for Super Admin approval.
+     * Handle an incoming registration request. The account works immediately.
      *
      * @throws ValidationException
      */
@@ -54,9 +55,12 @@ class RegisteredUserController extends Controller
             throw ValidationException::withMessages(['rl_number' => 'This RL number is already registered. Please contact us.']);
         }
 
-        event(new Registered($registrations->register($data)));
+        $user = $registrations->register($data);
+        event(new Registered($user));
 
-        return redirect()->route('login')->with('status',
-            'Registration received. You can use your account once it is approved; your free month starts on that day.');
+        Auth::login($user);
+        $request->session()->regenerate();
+
+        return redirect(route('dashboard', absolute: false));
     }
 }

@@ -28,7 +28,6 @@ class Agency extends Model
     protected $casts = [
         'license_expiry_date' => 'date',
         'license_renewed_at'  => 'date',
-        'approved_at' => 'datetime',
         'print_logo' => 'boolean',
     ];
 

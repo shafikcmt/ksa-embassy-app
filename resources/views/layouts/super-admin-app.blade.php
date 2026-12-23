@@ -41,6 +41,7 @@
         'Subscriptions' => [
             ['route' => 'super-admin.plans.index', 'active' => request()->routeIs('super-admin.plans.*'), 'icon' => 'bi-grid-3x3-gap', 'label' => 'Plans'],
             ['route' => 'super-admin.subscriptions.index', 'active' => request()->routeIs('super-admin.subscriptions.*'), 'icon' => 'bi-credit-card', 'label' => 'Subscriptions'],
+            ['route' => 'super-admin.payments.index', 'active' => request()->routeIs('super-admin.payments.*'), 'icon' => 'bi-cash-stack', 'label' => 'Payments'],
         ],
         'System' => [
             ['route' => 'super-admin.settings.index', 'active' => request()->routeIs('super-admin.settings.*'), 'icon' => 'bi-gear', 'label' => 'Settings'],
