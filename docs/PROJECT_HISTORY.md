@@ -134,6 +134,7 @@ or real candidate data.
   Admin verifies on Payments, approval adds the period after the current one. Automatic bKash
   verification is wanted later and needs the owner's merchant account; a gateway should call
   `SubscriptionPaymentService::approve()`. Also fixed a redirect loop on `/suspended`.
+  Deployed to `master` on the owner's instruction.
 - 2026-12-23 — ERP → Manpower PDF (`/erp/visa-merge`): joins an uploaded e-visa PDF and Enjaz visa
   page PDF, highlights passport / visa / sponsor ID / RL, drops blank pages, stores nothing.
   Text boxes are found in the browser (`public/vendor/pdfjs`, 3.11.174, `isEvalSupported:false`).
