@@ -4,11 +4,16 @@ namespace App\Http\Controllers\Erp;
 
 use App\Http\Controllers\Controller;
 use App\Models\HrProfile;
+use App\Models\MofaApplication;
 use App\Services\PassengerBoardService;
 use App\Services\VisaMergeService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 
-/** ERP → "Manpower": passenger list (contract print) and the e-visa + Enjaz join (files not stored). */
+/**
+ * ERP → "Manpower": passenger list (contract print) and the e-visa + Enjaz file. The extension's fetched
+ * pages are joined and kept per passenger on the private disk; the manual upload form stores nothing.
+ */
 class VisaMergeController extends Controller
 {
     public function index(Request $request, PassengerBoardService $board)
@@ -44,7 +49,71 @@ class VisaMergeController extends Controller
                 ->orWhereHas('visa', fn ($v) => $v->where('sponsor_name', 'like', $like))))
             ->orderByDesc('id')->paginate(15)->withQueryString();
 
-        return view('erp.visa-merge.list', ['rows' => $rows, 'q' => $q]);
+        $agencyId = (int) $request->user()->agency_id;
+        $passports = $rows->getCollection()->map(fn ($hr) => $hr->passport?->passport_number)->filter()->all();
+        $applications = MofaApplication::where('agency_id', $agencyId)->whereIn('passport_no', $passports)
+            ->whereNotNull('application_no')->orderBy('id')->pluck('application_no', 'passport_no');
+
+        $lookups = $rows->getCollection()->mapWithKeys(fn ($hr) => [$hr->id => [
+            'passport'       => (string) $hr->passport?->passport_number,
+            'application_no' => (string) ($applications[$hr->passport?->passport_number] ?? ($hr->mofa_new ?: $hr->mofa_old)),
+            'visa_no'        => (string) $hr->visa?->visa_number,
+            'sponsor_id'     => (string) $hr->visa?->sponsor_id,
+            'name'           => (string) $hr->full_name_en,
+        ]]);
+        $saved = $rows->getCollection()->filter(fn ($hr) => Storage::disk('local')->exists($this->path($hr)))->pluck('id')->all();
+
+        return view('erp.visa-merge.list', compact('rows', 'q', 'lookups', 'saved'));
+    }
+
+    /** The saved e-visa + Enjaz file of one passenger. */
+    public function file(HrProfile $hr)
+    {
+        $this->authorize('view', $hr);
+        abort_unless(Storage::disk('local')->exists($this->path($hr)), 404);
+
+        return response(Storage::disk('local')->get($this->path($hr)), 200, [
+            'Content-Type'        => 'application/pdf',
+            'Content-Disposition' => 'inline; filename="visa-enjaz-'.$hr->id.'.pdf"',
+            'Cache-Control'       => 'no-store',
+        ]);
+    }
+
+    /** The two pages the extension fetched: join them and keep the file. */
+    public function saveFile(Request $request, HrProfile $hr, VisaMergeService $merger)
+    {
+        $this->authorize('view', $hr);
+        $request->validate(['evisa' => 'required|file|mimes:pdf|max:10240', 'enjaz' => 'required|file|mimes:pdf|max:10240']);
+
+        try {
+            $bytes = $merger->merge([$request->file('evisa')->getRealPath(), $request->file('enjaz')->getRealPath()]);
+        } catch (\Throwable $e) {
+            report($e);
+
+            return response()->json(['message' => 'The fetched pages could not be joined.'], 422);
+        }
+        Storage::disk('local')->put($this->path($hr), $bytes);
+
+        return response()->json(['url' => route('erp.visa-merge.file', $hr)]);
+    }
+
+    /** The small "Edit" popup: the two parties of the Manpower papers, saved on the HR record. */
+    public function parties(Request $request, HrProfile $hr)
+    {
+        $this->authorize('update', $hr);
+        $data = $request->validate(['second_party' => 'required|string|max:255', 'first_party' => 'nullable|string|max:255']);
+
+        $hr->update(['full_name_en' => trim($data['second_party'])]);
+        if (filled($data['first_party'] ?? null)) {   // an empty box never wipes a saved company name
+            $hr->visa()->updateOrCreate([], ['sponsor_name' => trim($data['first_party'])]);
+        }
+
+        return back()->with('status', 'Saved.');
+    }
+
+    private function path(HrProfile $hr): string
+    {
+        return 'manpower/'.(int) $hr->agency_id.'/'.$hr->id.'.pdf';
     }
 
     public function store(Request $request, VisaMergeService $merger)

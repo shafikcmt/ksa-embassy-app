@@ -42,6 +42,9 @@ Route::middleware(['auth', 'agency-access', 'page-access:erp'])
         Route::get('/passengers', [PassengerController::class, 'index'])->name('passengers'); // read-only status board
         Route::get('/visa-merge', [VisaMergeController::class, 'index'])->name('visa-merge');
         Route::post('/visa-merge', [VisaMergeController::class, 'store'])->name('visa-merge.store'); // stores nothing
+        Route::get('/visa-merge/{hr}/file', [VisaMergeController::class, 'file'])->whereNumber('hr')->name('visa-merge.file');
+        Route::post('/visa-merge/{hr}/file', [VisaMergeController::class, 'saveFile'])->whereNumber('hr')->name('visa-merge.file.save');
+        Route::post('/visa-merge/{hr}/parties', [VisaMergeController::class, 'parties'])->whereNumber('hr')->name('visa-merge.parties');
 
         // ── E6b: Dashboard summary exports ────────────────────────────────────
         // Daily Summary PDF carries NO profit → admin-only (money-action

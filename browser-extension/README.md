@@ -19,3 +19,9 @@ to VisaDeskPro → ERP → **MOFA Application**, including the candidate photo.
 * Enjaz page selectors are label-based (English + Arabic) in `content-enjaz.js` → `LABELS`.
   If Enjaz changes a label, add it there.
 * "Fetch from Enjaz" (search from the app) is experimental until tuned on the real search page.
+
+## ERP → Manpower ("Visa Enjaz")
+Opens the official e-visa query and visa-information pages in a background tab, shows the picture code
+inside VisaDeskPro for the agent to type, prints each result to PDF (`debugger` permission) with the
+numbers highlighted, and hands both to VisaDeskPro. Page labels are in `content-manpower.js`.
+If a page cannot be filled, it is brought to the front for the agent to finish.

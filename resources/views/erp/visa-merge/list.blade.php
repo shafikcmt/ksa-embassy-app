@@ -30,13 +30,17 @@
                     <td style="padding:12px">{{ $hr->full_name_en }}</td>
                     <td style="padding:12px">{{ $hr->visa?->sponsor_name ?: '—' }}</td>
                     <td style="padding:12px;text-align:center">
-                        @if($hr->passport?->passport_number)
-                            <a href="{{ route('erp.visa-merge', ['passport' => $hr->passport->passport_number]) }}" title="Visa Enjaz file" aria-label="Visa Enjaz file for {{ $hr->full_name_en }}"><i class="bi bi-file-earmark-pdf" style="font-size:18px;color:#2563eb"></i></a>
-                        @else —
+                        @if(in_array($hr->id, $saved))
+                            <a href="{{ route('erp.visa-merge.file', $hr) }}" target="_blank" title="Open Visa Enjaz file" aria-label="Open Visa Enjaz file for {{ $hr->full_name_en }}"><i class="bi bi-file-earmark-check-fill" style="font-size:18px;color:#059669"></i></a>
+                            <button type="button" class="mp-ic" data-mp="{{ $hr->id }}" title="Fetch again" aria-label="Fetch the file again for {{ $hr->full_name_en }}"><i class="bi bi-arrow-clockwise" style="color:#64748b"></i></button>
+                        @else
+                            <button type="button" class="mp-ic" data-mp="{{ $hr->id }}" title="Visa Enjaz file" aria-label="Visa Enjaz file for {{ $hr->full_name_en }}"><i class="bi bi-file-earmark-pdf" style="font-size:18px;color:#2563eb"></i></button>
                         @endif
                     </td>
                     <td style="padding:12px;text-align:right;white-space:nowrap">
-                        <a href="{{ route('hr.edit', $hr) }}" title="Edit" aria-label="Edit {{ $hr->full_name_en }}" style="margin-right:12px"><i class="bi bi-pencil" style="font-size:16px;color:#d97706"></i></a>
+                        @can('update', $hr)
+                            <button type="button" class="mp-ic" data-edit="{{ $hr->id }}" data-passport="{{ $hr->passport?->passport_number }}" data-second="{{ $hr->full_name_en }}" data-first="{{ $hr->visa?->sponsor_name }}" data-url="{{ route('erp.visa-merge.parties', $hr) }}" title="Edit" aria-label="Edit {{ $hr->full_name_en }}" style="margin-right:12px"><i class="bi bi-pencil" style="font-size:16px;color:#d97706"></i></button>
+                        @endcan
                         <a href="{{ route('hr.contract', $hr) }}" target="_blank" rel="noopener" title="Employment contract" aria-label="Employment contract for {{ $hr->full_name_en }}"><i class="bi bi-printer" style="font-size:16px;color:#0891b2"></i></a>
                     </td>
                 </tr>
@@ -48,4 +52,5 @@
     </div>
     {{ $rows->links() }}
 </div>
+@include('erp.visa-merge._popups')
 @endsection

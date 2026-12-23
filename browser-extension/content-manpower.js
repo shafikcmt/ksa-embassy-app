@@ -1,0 +1,124 @@
+// VisaDeskPro — the two official visa lookups behind ERP → Manpower (e-visa copy and visa information).
+// Acts only when the agent presses "Visa Enjaz" in VisaDeskPro. It fills the agent's own numbers; the
+// picture code is always typed by the agent. The result page is highlighted, never otherwise changed.
+(function () {
+  if (window.top !== window) return;
+
+  const visible = (el) => !!(el && el.getClientRects().length && getComputedStyle(el).visibility !== 'hidden');
+  const hay = (el) => [el.id, el.name, el.placeholder, el.getAttribute('aria-label'),
+    el.labels && el.labels[0] && el.labels[0].textContent,
+    el.closest('td') && el.closest('td').previousElementSibling && el.closest('td').previousElementSibling.textContent,
+    el.parentElement && el.parentElement.textContent.length < 80 && el.parentElement.textContent]
+    .filter(Boolean).join(' ').toLowerCase();
+  const textInputs = () => [...document.querySelectorAll('input')].filter((i) => /^(text|tel|number|search|)$/.test(i.getAttribute('type') || '') && visible(i) && !i.readOnly && !i.disabled);
+  const captchaInput = () => textInputs().find((i) => /captcha|image code|verification|security code|رمز|الصورة/.test(hay(i))) || null;
+  const byWords = (words, skip) => textInputs().find((i) => i !== skip && i !== captchaInput() && words.some((w) => hay(i).includes(w))) || null;
+
+  function setValue(el, v) {
+    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(el, v);
+    el.dispatchEvent(new Event('input', { bubbles: true }));
+    el.dispatchEvent(new Event('change', { bubbles: true }));
+  }
+  function choose(words) {
+    for (const s of document.querySelectorAll('select')) {
+      const o = [...s.options].find((x) => words.some((w) => x.text.toLowerCase().includes(w)));
+      if (o) { if (s.value !== o.value) { s.value = o.value; s.dispatchEvent(new Event('change', { bubbles: true })); } return true; }
+    }
+    return false;
+  }
+
+  /** Fill the two number boxes of the lookup form. False when the form is not on the page. */
+  function fillForm(kind, v) {
+    let a, b;
+    if (kind === 'evisa') {
+      choose(['visa application number', 'رقم طلب التأشيرة']);
+      a = byWords(['application number', 'application no', 'applicationno', 'رقم الطلب']);
+      b = byWords(['passport', 'جواز'], a);
+    } else {
+      choose(['dhaka', 'داكا', 'دكا']);
+      a = byWords(['visa number', 'visa no', 'visanumber', 'رقم التأشيرة']);
+      b = byWords(['sponsor', 'residence', 'id number', 'رقم الهوية', 'رقم الإقامة', 'رقم الاقامة'], a);
+    }
+    if (!a || !b) return false;
+    setValue(a, kind === 'evisa' ? v.application_no : v.visa_no);
+    setValue(b, kind === 'evisa' ? v.passport : v.sponsor_id);
+    return true;
+  }
+
+  function captchaImage() {
+    const input = captchaInput();
+    if (!input) return null;
+    const near = [...document.querySelectorAll('img, canvas')].filter((el) => {
+      const r = el.getBoundingClientRect();
+      return visible(el) && r.width >= 45 && r.width <= 600 && r.height >= 15 && r.height <= 300 && !/logo|icon/i.test((el.id || '') + (el.src || ''));
+    });
+    const named = near.find((el) => /captcha|capcha|verification|code/i.test([el.id, el.className, el.getAttribute('src'), el.alt].join(' ')));
+    const distance = (el) => { const a = el.getBoundingClientRect(), b = input.getBoundingClientRect(); return Math.hypot(a.left - b.left, a.top - b.top); };
+    const img = named || near.sort((x, y) => distance(x) - distance(y))[0];
+    if (!img || (img.tagName === 'IMG' && (!img.complete || !img.naturalWidth))) return null;
+    try {
+      const c = document.createElement('canvas');
+      c.width = img.naturalWidth || img.width; c.height = img.naturalHeight || img.height;
+      c.getContext('2d').drawImage(img, 0, 0);
+      return c.toDataURL('image/png');
+    } catch (e) { return null; }
+  }
+
+  const pageText = () => (document.body.innerText || '');
+  function isResult(kind, v) {
+    if (kind === 'evisa') return !!document.querySelector('.evisa-content, .evisa-container') || (!captchaInput() && pageText().includes(v.passport));
+    return pageText().includes(v.visa_no);   // innerText leaves out what is typed in the boxes, so this is the answer
+  }
+
+  function highlight(values) {
+    const words = values.filter((w) => w && String(w).length >= 5).map(String);
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    const nodes = [];
+    while (walker.nextNode()) { const n = walker.currentNode; if (words.some((w) => n.nodeValue.includes(w))) nodes.push(n); }
+    nodes.forEach((n) => {
+      const el = n.parentElement;
+      if (!el || /^(SCRIPT|STYLE|TEXTAREA|OPTION)$/.test(el.tagName)) return;
+      const mark = document.createElement('span');
+      mark.style.cssText = 'background:#fff200;-webkit-print-color-adjust:exact;print-color-adjust:exact';
+      el.insertBefore(mark, n); mark.appendChild(n);
+    });
+  }
+
+  function clickSearch() {
+    const input = captchaInput();
+    const scope = (input && input.form) || document;
+    const buttons = [...scope.querySelectorAll('button, input[type=submit], input[type=button], a.btn')].filter(visible);
+    const btn = buttons.find((b) => /search|inquir|query|view|بحث|استعلام|عرض/i.test(b.textContent || b.value || '')) || buttons.find((b) => b.type === 'submit');
+    if (!btn) return false;
+    setTimeout(() => btn.click(), 50);   // answer first: the click may load a new page
+    return true;
+  }
+
+  const captchaReply = (message) => { const image = captchaImage(); return image ? { step: 'captcha', image, message } : { step: 'pending' }; };
+
+  chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
+    if (!msg || msg.type !== 'mp') return;
+    const { cmd, kind, values: v } = msg;
+    try {
+      if (cmd === 'prepare') {
+        sendResponse(fillForm(kind, v) ? captchaReply() : { step: 'pending' });
+      } else if (cmd === 'submit') {
+        const input = fillForm(kind, v) && captchaInput();
+        if (!input) { sendResponse({ step: 'error' }); return; }
+        const before = captchaImage();
+        sessionStorage.setItem('vdpCode', before || '');
+        setValue(input, msg.code);
+        sendResponse(clickSearch() ? { step: 'submitted' } : { step: 'error' });
+      } else if (cmd === 'read') {
+        if (document.readyState !== 'complete' || [...document.images].some((i) => !i.complete)) { sendResponse({ step: 'pending' }); return; }
+        if (isResult(kind, v)) { sendResponse({ step: 'result', length: pageText().length }); return; }
+        const image = captchaImage();
+        sendResponse(image && image !== sessionStorage.getItem('vdpCode') ? { step: 'captcha', image, message: 'That code or number was not accepted. Type the new code.' } : { step: 'pending' });
+      } else if (cmd === 'highlight') {
+        document.querySelectorAll('#vdp-btn, #vdp-toast').forEach((e) => e.remove());
+        highlight([v.passport, v.visa_no, v.sponsor_id, v.application_no, v.name]);
+        sendResponse({ step: 'ok' });
+      }
+    } catch (e) { sendResponse({ step: 'error', message: String(e && e.message || e).slice(0, 160) }); }
+  });
+})();

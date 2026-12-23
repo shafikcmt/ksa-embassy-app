@@ -41,5 +41,23 @@ class ManpowerListTest extends TestCase
         $this->get(route('erp.visa-merge'))->assertSee(route('hr.contract', $hr), false)
             ->assertDontSee(route('hr.contract', $other), false);
         $this->get(route('hr.index'))->assertOk()->assertDontSee(route('hr.contract', $hr), false);
+
+        // Visa Enjaz file: joined, kept private, only for the own agency. Edit popup saves to HR.
+        \Illuminate\Support\Facades\Storage::fake('local');
+        $pdf = function () {
+            $m = new \Mpdf\Mpdf(['tempDir' => storage_path('app/mpdf-tmp')]);
+            $m->WriteHTML('x');
+
+            return \Illuminate\Http\UploadedFile::fake()->createWithContent('a.pdf', $m->Output('', 'S'));
+        };
+        $this->post(route('erp.visa-merge.file.save', $hr), ['evisa' => $pdf(), 'enjaz' => $pdf()])->assertOk()->assertJsonStructure(['url']);
+        $this->get(route('erp.visa-merge.file', $hr))->assertOk()->assertHeader('content-type', 'application/pdf');
+        $this->post(route('erp.visa-merge.file.save', $other), ['evisa' => $pdf(), 'enjaz' => $pdf()])->assertForbidden();
+        $this->get(route('erp.visa-merge.file', $other))->assertForbidden();
+
+        $this->post(route('erp.visa-merge.parties', $hr), ['second_party' => 'New Name', 'first_party' => ''])->assertRedirect();
+        $this->assertSame('New Name', $hr->fresh()->full_name_en);
+        $this->assertSame('Company alpha', $hr->fresh()->visa->sponsor_name);
+        $this->post(route('erp.visa-merge.parties', $other), ['second_party' => 'x'])->assertForbidden();
     }
 }

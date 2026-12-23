@@ -13,7 +13,10 @@
     const d = e.data;
     try {
       if (d.type === 'ping') status();
-      else if (d.type === 'connect') {
+      else if (d.type === 'manpower') {
+        const r = await chrome.runtime.sendMessage({ type: 'manpower', action: d.action, kind: d.kind, values: d.values, code: d.code });
+        reply(Object.assign({ type: 'result', id: d.id }, r));
+      } else if (d.type === 'connect') {
         const s = await chrome.runtime.sendMessage({ type: 'connect', token: d.token, base: d.base, agency: d.agency });
         reply({ type: 'connected', version: s.version, connected: s.connected });
       } else if (d.type === 'sync') {
@@ -24,7 +27,7 @@
         reply({ type: 'result', id: d.id, ok: !!r.ok, fields: r.fields, photo: r.photo, message: r.message });
       }
     } catch (err) {
-      if (d.type === 'fetch' || d.type === 'sync') reply({ type: 'result', id: d.id, ok: false, message: 'Extension error. Reload this page and try again.' });
+      if (d.type === 'fetch' || d.type === 'sync' || d.type === 'manpower') reply({ type: 'result', id: d.id, ok: false, message: 'Extension error. Reload this page and try again.' });
     }
   });
 

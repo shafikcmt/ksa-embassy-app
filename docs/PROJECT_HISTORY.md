@@ -131,6 +131,17 @@ or real candidate data.
 
 ## 9. Change log (add one entry per work session, newest first)
 
+- 2026-12-23 — Manpower "Visa Enjaz" is automated through our own extension (v0.3.0, new
+  `debugger` permission): opens the public e-visa query (Application No + Passport) and visa
+  information (Visa No + Sponsor ID) pages, the agent types each picture code inside VisaDeskPro,
+  Chrome prints both pages to PDF with the numbers highlighted, the server joins them and keeps one
+  file per passenger (`storage/app/private/manpower/{agency}/{hr}.pdf`; owner-approved change from
+  "files not stored", which still holds for the manual upload fallback). Install/update steps show
+  in a popup only when needed. Edit is a small popup (Second/First Party, saved to HR).
+  **Not tested on the real visa.mofa.gov.sa pages** (only local stand-ins); page labels are in
+  `browser-extension/content-manpower.js`. Installed extensions do not auto-update. The reference's
+  extension works only with their site. ERP "MOFA Application" tab is kept: it is the only place to
+  upload a photo by hand, review Enjaz drafts, or make a form for someone not in HR.
 - 2026-12-23 — Agency HR "Document Centre" page (`/hr/{hr}/documents`) removed on the owner's
   request (fewest steps: enter, save, print from the list). Old link redirects to the HR list;
   Back on the MOFA print goes to the list; profile and quick view have one Print button (4-page
