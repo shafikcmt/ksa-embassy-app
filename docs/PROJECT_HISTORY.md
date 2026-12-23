@@ -125,7 +125,7 @@ or real candidate data.
 
 - 2026-12-23 — MOFA Application print: visa-number barcode and Hijri `visa_date` in the header
   (new nullable column, migration `2026_12_23_000001`), filled from HR or the extension (v0.2.1).
-  On branch `claude/wonderful-newton-6z2oi5`, not deployed. Not tried on the real Enjaz site.
+  Pushed to `master` on the owner's instruction (deploys live). Not tried on the real Enjaz site.
   Same 8 tests fail with and without this change. The owner rejected passport-scan upload auto-fill:
   do not propose it. The "MOFA + PCC" print set is not built (no PCC file is stored yet).
 - 2026-12-23 — Module gap analysis, proposal in `docs/MODULE_PLAN.md`. No code changes.
