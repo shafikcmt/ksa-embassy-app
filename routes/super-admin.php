@@ -27,6 +27,9 @@ Route::prefix('super-admin')
         Route::patch('agencies/{agency}/toggle-status', [AgencyController::class, 'toggleStatus'])
             ->name('agencies.toggle-status');
 
+        Route::patch('agencies/{agency}/approve', [AgencyController::class, 'approve'])->name('agencies.approve');
+        Route::patch('agencies/{agency}/reject', [AgencyController::class, 'reject'])->name('agencies.reject');
+
         // Plans
         Route::resource('plans', PlanController::class)->except(['show']);
 

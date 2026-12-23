@@ -59,13 +59,37 @@
                 <form method="POST" action="{{ route('register') }}" class="mt-7" data-track-submit="Lead">
                     @csrf
                     <div class="grid gap-x-5 gap-y-5 sm:grid-cols-2">
+                        <div class="sm:col-span-2">
+                            <label for="rl_number" class="{{ $label }}">RL Number <span class="text-rose-500">*</span></label>
+                            <div class="flex gap-2">
+                                <input id="rl_number" name="rl_number" type="text" inputmode="numeric" maxlength="6" value="{{ old('rl_number') }}" required autofocus autocomplete="off" placeholder="e.g. 1234" class="{{ $field }}">
+                                <button type="button" id="rlFind" data-url="{{ route('register.lookup') }}" class="shrink-0 rounded-lg border border-brand-600 px-5 font-semibold text-brand-700 hover:bg-brand-50">Find</button>
+                            </div>
+                            <p id="rlMsg" class="mt-1.5 text-sm text-slate-500" role="status">Press Find to fill your agency details, then check them.</p>
+                            @error('rl_number')<p class="{{ $err }}">{{ $message }}</p>@enderror
+                        </div>
+                        <div class="sm:col-span-2">
+                            <label for="agency_name" class="{{ $label }}">Agency Name <span class="text-rose-500">*</span></label>
+                            <input id="agency_name" name="agency_name" type="text" value="{{ old('agency_name') }}" required placeholder="Your agency name" class="{{ $field }}">
+                            @error('agency_name')<p class="{{ $err }}">{{ $message }}</p>@enderror
+                        </div>
                         <div>
-                            <label for="name" class="{{ $label }}">Name <span class="text-rose-500">*</span></label>
-                            <input id="name" name="name" type="text" value="{{ old('name') }}" required autofocus autocomplete="name" placeholder="Enter your name" class="{{ $field }}">
+                            <label for="name" class="{{ $label }}">Your Name <span class="text-rose-500">*</span></label>
+                            <input id="name" name="name" type="text" value="{{ old('name') }}" required autocomplete="name" placeholder="Owner / contact person" class="{{ $field }}">
                             @error('name')<p class="{{ $err }}">{{ $message }}</p>@enderror
                         </div>
                         <div>
-                            <label for="email" class="{{ $label }}">Email <span class="text-rose-500">*</span></label>
+                            <label for="phone" class="{{ $label }}">Phone / WhatsApp <span class="text-rose-500">*</span></label>
+                            <input id="phone" name="phone" type="tel" value="{{ old('phone') }}" required placeholder="01XXXXXXXXX" class="{{ $field }}">
+                            @error('phone')<p class="{{ $err }}">{{ $message }}</p>@enderror
+                        </div>
+                        <div class="sm:col-span-2">
+                            <label for="address" class="{{ $label }}">Address <span class="text-rose-500">*</span></label>
+                            <input id="address" name="address" type="text" value="{{ old('address') }}" required placeholder="Office address" class="{{ $field }}">
+                            @error('address')<p class="{{ $err }}">{{ $message }}</p>@enderror
+                        </div>
+                        <div class="sm:col-span-2">
+                            <label for="email" class="{{ $label }}">Email (you sign in with this) <span class="text-rose-500">*</span></label>
                             <input id="email" name="email" type="email" value="{{ old('email') }}" required autocomplete="username" placeholder="you@example.com" class="{{ $field }}">
                             @error('email')<p class="{{ $err }}">{{ $message }}</p>@enderror
                         </div>
@@ -80,6 +104,8 @@
                             @error('password_confirmation')<p class="{{ $err }}">{{ $message }}</p>@enderror
                         </div>
                     </div>
+
+                    <p class="mt-5 rounded-lg bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-800">After approval you get every feature free for 30 days.</p>
 
                     <button type="submit" class="mt-7 inline-flex h-12 w-full items-center justify-center gap-2 rounded-lg bg-brand-600 text-base font-semibold text-white shadow-sm transition hover:bg-brand-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2">
                         Sign Up
@@ -103,5 +129,26 @@
         </div>
     </main>
 </div>
+<script>
+(function () {
+    var btn = document.getElementById('rlFind'), rl = document.getElementById('rl_number'), msg = document.getElementById('rlMsg');
+    function find() {
+        var v = rl.value.replace(/\D/g, '');
+        if (!v) { msg.textContent = 'Type your RL number (digits only).'; return; }
+        rl.value = v; btn.disabled = true; msg.textContent = 'Searching…';
+        fetch(btn.dataset.url + '?rl_number=' + v, { headers: { Accept: 'application/json' } })
+            .then(function (r) { if (!r.ok) throw 0; return r.json(); })
+            .then(function (res) {
+                if (!res.found) { msg.textContent = 'Not found. Please type your details below.'; return; }
+                Object.keys(res.fields).forEach(function (k) { if (res.fields[k]) document.getElementById(k).value = res.fields[k]; });
+                msg.textContent = 'Details filled. Check them before you sign up.';
+            })
+            .catch(function () { msg.textContent = 'Could not search now. Please type your details below.'; })
+            .finally(function () { btn.disabled = false; });
+    }
+    btn.addEventListener('click', find);
+    rl.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); find(); } });
+})();
+</script>
 </body>
 </html>

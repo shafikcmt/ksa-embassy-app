@@ -3,6 +3,12 @@
 @section('page-title', 'Dashboard')
 
 @section('content')
+@php($waiting = \App\Models\Agency::where('approval_status', 'pending')->count())
+@if($waiting)
+    <a href="{{ route('super-admin.agencies.index', ['status' => 'pending']) }}" class="mb-5 block rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm font-semibold text-amber-900">
+        <i class="bi bi-hourglass-split"></i> {{ $waiting }} registration(s) waiting for your approval →
+    </a>
+@endif
 
 @php
     use App\Support\Bd;

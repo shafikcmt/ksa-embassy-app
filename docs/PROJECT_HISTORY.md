@@ -127,6 +127,12 @@ or real candidate data.
 
 ## 9. Change log (add one entry per work session, newest first)
 
+- 2026-12-23 — Self-registration with approval: RL number "Find" reads BAIRA's public directory
+  (`BairaAgencyLookupService`), a new agency is `approval_status=pending` + `status=suspended`,
+  Super Admin approves/rejects on Agencies, approval gives a 30-day full "Free Month" plan
+  (hidden plan `free-month`). Migration `2026_12_23_000002` (two nullable columns). Also fixed a
+  redirect loop on `/suspended`. No e-mail is sent. Owner decision: approval required, 30 days
+  free, then renew. The older 14-day "Trial" plan was left as it is.
 - 2026-12-23 — ERP → Manpower PDF (`/erp/visa-merge`): joins an uploaded e-visa PDF and Enjaz visa
   page PDF, highlights passport / visa / sponsor ID / RL, drops blank pages, stores nothing.
   Text boxes are found in the browser (`public/vendor/pdfjs`, 3.11.174, `isEvalSupported:false`).

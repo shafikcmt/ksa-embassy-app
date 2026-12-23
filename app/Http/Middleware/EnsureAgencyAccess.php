@@ -38,7 +38,8 @@ class EnsureAgencyAccess
             ]);
         }
 
-        if ($user->agency->status === 'suspended') {
+        // The notice page itself must stay reachable, or it redirects to itself forever.
+        if ($user->agency->status === 'suspended' && ! $request->routeIs('agency.suspended')) {
             return redirect()->route('agency.suspended');
         }
 

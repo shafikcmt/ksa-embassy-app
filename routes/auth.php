@@ -15,7 +15,9 @@ Route::middleware('guest')->group(function () {
     Route::get('register', [RegisteredUserController::class, 'create'])
         ->name('register');
 
-    Route::post('register', [RegisteredUserController::class, 'store']);
+    Route::post('register', [RegisteredUserController::class, 'store'])->middleware('throttle:6,1');
+    Route::get('register/lookup', [RegisteredUserController::class, 'lookup'])
+        ->middleware('throttle:15,1')->name('register.lookup');
 
     Route::get('login', [AuthenticatedSessionController::class, 'create'])
         ->name('login');

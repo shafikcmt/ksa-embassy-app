@@ -8,6 +8,7 @@ use App\Models\AuditLog;
 use App\Models\Plan;
 use App\Models\Subscription;
 use App\Models\User;
+use App\Services\AgencyRegistrationService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -33,13 +34,17 @@ class AgencyController extends Controller
             );
         }
 
-        if ($request->filled('status')) {
+        if ($request->status === 'pending') {
+            $query->where('approval_status', 'pending');
+        } elseif ($request->filled('status')) {
             $query->where('status', $request->status);
         }
 
         $agencies = $query->latest()->paginate(15)->withQueryString();
 
-        return view('super-admin.agencies.index', compact('agencies'));
+        $pendingCount = Agency::where('approval_status', 'pending')->count();
+
+        return view('super-admin.agencies.index', compact('agencies', 'pendingCount'));
     }
 
     public function create()
@@ -175,7 +180,12 @@ class AgencyController extends Controller
             $agencyData['license_renewed_at'] = today();
         }
 
+        // Activating a waiting registration from the edit page is an approval.
+        $waiting = in_array($agency->approval_status, ['pending', 'rejected'], true);
         $agency->update($agencyData);
+        if ($waiting && $agency->status === 'active') {
+            app(AgencyRegistrationService::class)->approve($agency);
+        }
 
         // Super Admin may also update the agency admin's login email / password.
         if ($adminUser) {
@@ -222,8 +232,30 @@ class AgencyController extends Controller
             ->with('success', 'Agency deleted.');
     }
 
+    public function approve(Agency $agency, AgencyRegistrationService $registrations)
+    {
+        abort_unless(in_array($agency->approval_status, ['pending', 'rejected'], true), 404);
+        $registrations->approve($agency);
+        AuditLog::record('approve_agency', $agency);
+
+        return back()->with('success', $agency->name.' approved.');
+    }
+
+    public function reject(Agency $agency, AgencyRegistrationService $registrations)
+    {
+        abort_unless($agency->approval_status === 'pending', 404);
+        $registrations->reject($agency);
+        AuditLog::record('reject_agency', $agency);
+
+        return back()->with('success', $agency->name.' rejected.');
+    }
+
     public function toggleStatus(Agency $agency)
     {
+        if (in_array($agency->approval_status, ['pending', 'rejected'], true)) {
+            return $this->approve($agency, app(AgencyRegistrationService::class));
+        }
+
         $agency->update([
             'status' => $agency->status === 'active' ? 'suspended' : 'active',
         ]);
