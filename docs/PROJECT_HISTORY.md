@@ -1,6 +1,6 @@
 # VisaDeskPro — Project History & Handover
 
-Last updated: **2026-12-22** · State described: `master` at **`f483799`**
+Last updated: **2026-12-23** · State described: `master` at **`f483799`**
 
 Purpose: a new session (or a new Claude account) reads this first, then continues without
 rebuilding anything that already exists.
@@ -83,6 +83,7 @@ Detail for any item: `git log --oneline -- <path>` and `git show <commit>`.
 | 4 | Extension auto-run | Offered: run only when the Enjaz tab is inactive, or only on button press. No decision recorded |
 | 5 | Visa-No lookup can fill another worker's personal data | Happens when Passport is empty and the ERP has one person on that visa. Offered to disable person fields for visa lookups; no decision recorded |
 | 6 | `ProfileTest` | 5 failures reported by earlier sessions as pre-existing |
+| 7 | Missing modules | Proposal in `docs/MODULE_PLAN.md`; waiting for the owner to choose |
 
 No confirmation is recorded that the post-deploy checks of earlier sessions were done.
 
@@ -122,4 +123,5 @@ or real candidate data.
 
 ## 9. Change log (add one entry per work session, newest first)
 
+- 2026-12-23 — Module gap analysis, proposal in `docs/MODULE_PLAN.md`. No code changes.
 - 2026-12-22 — Handover written: this file and the "Start here" section in `CLAUDE.md`.
