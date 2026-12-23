@@ -138,8 +138,9 @@ or real candidate data.
   file per passenger (`storage/app/private/manpower/{agency}/{hr}.pdf`; owner-approved change from
   "files not stored", which still holds for the manual upload fallback). Install/update steps show
   in a popup only when needed. Edit is a small popup (Second/First Party, saved to HR).
-  **Not tested on the real visa.mofa.gov.sa pages** (only local stand-ins); page labels are in
-  `browser-extension/content-manpower.js`. Installed extensions do not auto-update. The reference's
+  Form filling and the picture code were checked on the real visa.mofa.gov.sa pages (nothing
+  submitted); **the result pages, highlighting and printing are only tested on local stand-ins**.
+  Field ids are in `browser-extension/content-manpower.js`. Installed extensions do not auto-update. The reference's
   extension works only with their site. ERP "MOFA Application" tab is kept: it is the only place to
   upload a photo by hand, review Enjaz drafts, or make a form for someone not in HR.
 - 2026-12-23 — Agency HR "Document Centre" page (`/hr/{hr}/documents`) removed on the owner's

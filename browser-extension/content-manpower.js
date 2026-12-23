@@ -11,7 +11,8 @@
     el.parentElement && el.parentElement.textContent.length < 80 && el.parentElement.textContent]
     .filter(Boolean).join(' ').toLowerCase();
   const textInputs = () => [...document.querySelectorAll('input')].filter((i) => /^(text|tel|number|search|)$/.test(i.getAttribute('type') || '') && visible(i) && !i.readOnly && !i.disabled);
-  const captchaInput = () => textInputs().find((i) => /captcha|image code|verification|security code|رمز|الصورة/.test(hay(i))) || null;
+  const byId = (id) => { const el = document.getElementById(id); return visible(el) ? el : null; };
+  const captchaInput = () => byId('Captcha') || textInputs().find((i) => /captcha|image code|verification|security code|رمز|الصورة/.test(hay(i))) || null;
   const byWords = (words, skip) => textInputs().find((i) => i !== skip && i !== captchaInput() && words.some((w) => hay(i).includes(w))) || null;
 
   function setValue(el, v) {
@@ -19,25 +20,31 @@
     el.dispatchEvent(new Event('input', { bubbles: true }));
     el.dispatchEvent(new Event('change', { bubbles: true }));
   }
-  function choose(words) {
-    for (const s of document.querySelectorAll('select')) {
-      const o = [...s.options].find((x) => words.some((w) => x.text.toLowerCase().includes(w)));
+  /** Pick the first option whose whole text is one of these (never a part: "دكا" must not match "داكار"). */
+  function choose(id, texts) {
+    const lists = id && document.getElementById(id) ? [document.getElementById(id)] : document.querySelectorAll('select');
+    for (const s of lists) {
+      const o = [...s.options].find((x) => texts.includes(x.text.trim().toLowerCase()));
       if (o) { if (s.value !== o.value) { s.value = o.value; s.dispatchEvent(new Event('change', { bubbles: true })); } return true; }
     }
     return false;
   }
 
-  /** Fill the two number boxes of the lookup form. False when the form is not on the page. */
+  /**
+   * Fill the two number boxes of the lookup form. False when the form is not on the page.
+   * The ids are the site's own (checked 2026-12-23), its "SponserID" spelling included: on the e-visa
+   * query that box holds the passport number. The labels are the fallback if the ids change.
+   */
   function fillForm(kind, v) {
     let a, b;
     if (kind === 'evisa') {
-      choose(['visa application number', 'رقم طلب التأشيرة']);
-      a = byWords(['application number', 'application no', 'applicationno', 'رقم الطلب']);
-      b = byWords(['passport', 'جواز'], a);
+      choose('SearchingType', ['رقم طلب التأشيرة', 'visa application number']);
+      a = byId('ApplicationNumber') || byWords(['application number', 'application no', 'applicationno', 'رقم الطلب']);
+      b = byId('SponserID') || byWords(['passport', 'جواز'], a);
     } else {
-      choose(['dhaka', 'داكا', 'دكا']);
-      a = byWords(['visa number', 'visa no', 'visanumber', 'رقم التأشيرة']);
-      b = byWords(['sponsor', 'residence', 'id number', 'رقم الهوية', 'رقم الإقامة', 'رقم الاقامة'], a);
+      choose('Embassy', ['دكا', 'داكا', 'dhaka']);
+      a = byId('VisaNumber') || byWords(['visa number', 'visa no', 'visanumber', 'رقم التأشيرة']);
+      b = byId('SponserID') || byWords(['sponsor', 'residence', 'id number', 'رقم الهوية', 'رقم الإقامة', 'رقم الاقامة'], a);
     }
     if (!a || !b) return false;
     setValue(a, kind === 'evisa' ? v.application_no : v.visa_no);
@@ -48,7 +55,8 @@
   function captchaImage() {
     const input = captchaInput();
     if (!input) return null;
-    const near = [...document.querySelectorAll('img, canvas')].filter((el) => {
+    const own = document.getElementById('imgCaptcha');
+    const near = own ? [own] : [...document.querySelectorAll('img, canvas')].filter((el) => {
       const r = el.getBoundingClientRect();
       return visible(el) && r.width >= 45 && r.width <= 600 && r.height >= 15 && r.height <= 300 && !/logo|icon/i.test((el.id || '') + (el.src || ''));
     });
