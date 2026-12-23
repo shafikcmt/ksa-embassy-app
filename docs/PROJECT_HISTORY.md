@@ -123,6 +123,11 @@ or real candidate data.
 
 ## 9. Change log (add one entry per work session, newest first)
 
+- 2026-12-23 — ERP → Passenger List (`/erp/passengers`): read-only board, one row per passport,
+  joined from existing modules (`PassengerBoardService`; no new table). On branch
+  `claude/wonderful-newton-6z2oi5`, not on `master` yet. Statuses: Delivered; Problem (medical
+  unfit/expired, MOFA expired before stamping, visa expired/rejected); Ready (BMET cleared);
+  otherwise Waiting. "Soon" = 30 days.
 - 2026-12-23 — MOFA Application print: visa-number barcode and Hijri `visa_date` in the header
   (new nullable column, migration `2026_12_23_000001`), filled from HR or the extension (v0.2.1).
   Pushed to `master` on the owner's instruction (deploys live). Not tried on the real Enjaz site.

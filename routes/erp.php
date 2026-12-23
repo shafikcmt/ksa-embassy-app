@@ -15,6 +15,7 @@ use App\Http\Controllers\Erp\MedicalController;
 use App\Http\Controllers\Erp\MofaEntryController;
 use App\Http\Controllers\Erp\MofaApplicationController;
 use App\Http\Controllers\Erp\MofaController;
+use App\Http\Controllers\Erp\PassengerController;
 use App\Http\Controllers\Erp\PassportLookupController;
 use App\Http\Controllers\Erp\PaymentVoucherController;
 use App\Http\Controllers\Erp\ProfitLossController;
@@ -37,6 +38,7 @@ Route::middleware(['auth', 'agency-access', 'page-access:erp'])
     ->name('erp.')
     ->group(function () {
         Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
+        Route::get('/passengers', [PassengerController::class, 'index'])->name('passengers'); // read-only status board
 
         // ── E6b: Dashboard summary exports ────────────────────────────────────
         // Daily Summary PDF carries NO profit → admin-only (money-action
