@@ -130,7 +130,7 @@ or real candidate data.
 - 2026-12-23 — ERP → Manpower PDF (`/erp/visa-merge`): joins an uploaded e-visa PDF and Enjaz visa
   page PDF, highlights passport / visa / sponsor ID / RL, drops blank pages, stores nothing.
   Text boxes are found in the browser (`public/vendor/pdfjs`, 3.11.174, `isEvalSupported:false`).
-  Tried with the owner's sample Enjaz page; not with a live e-visa download. On the branch only.
+  Tried with the owner's sample Enjaz page; not with a live e-visa download. Deployed to `master`.
 - 2026-12-23 — ERP → Passenger List (`/erp/passengers`): read-only board, one row per passport,
   joined from existing modules (`PassengerBoardService`; no new table). On
   `master` (deployed on the owner's instruction). Statuses: Delivered; Problem (medical
