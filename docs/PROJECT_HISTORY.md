@@ -136,6 +136,7 @@ or real candidate data.
   4-document file is unchanged. A saved MOFA Application for the passport is used when present
   (it has the Enjaz photo); otherwise HR data, nothing saved. Here print/PDF is allowed without a
   photo (owner request); the ERP module still needs one. Downloads count toward the PDF limit.
+  Deployed to `master` on the owner's instruction.
 - 2026-12-23 — Home page redesign (owner request: less clutter, feature cards, pictures, desktop
   first). The 4-slide hero and GSAP reveals were replaced by one hero with a flight line, a
   passenger-stage strip, feature cards and document previews. Pictures are screenshots with sample
