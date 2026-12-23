@@ -35,7 +35,7 @@
             </div>
         </div>
         <div class="flex flex-wrap items-center gap-2">
-            <x-ui.button :href="route('hr.documents', $hr)" variant="secondary" size="sm"><i class="bi bi-file-earmark-pdf"></i> Documents</x-ui.button>
+            <x-ui.button :href="route('hr.print.full-file', $hr)" target="_blank" variant="secondary" size="sm"><i class="bi bi-printer"></i> Print</x-ui.button>
             @can('update', $hr)<x-ui.button :href="route('hr.edit', $hr)" size="sm"><i class="bi bi-pencil"></i> Edit</x-ui.button>@endcan
             @can('delete', $hr)<x-ui.button type="button" variant="secondary" size="sm" class="!text-rose-600" x-on:click="delOpen = true"><i class="bi bi-trash"></i> Delete</x-ui.button>@endcan
         </div>

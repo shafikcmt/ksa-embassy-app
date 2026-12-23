@@ -144,7 +144,7 @@ Route::middleware(['auth', 'agency-access'])->group(function () {
         Route::delete('/hr/{hr}', [HrProfileController::class, 'destroy'])->name('hr.destroy');
 
         // HR Documents — previews + downloads
-        Route::get('/hr/{hr}/documents', [DocumentController::class, 'hrDocuments'])->name('hr.documents');
+        Route::redirect('/hr/{hr}/documents', '/hr')->name('hr.documents'); // page removed; old links land on the list
         Route::get('/hr/{hr}/print/application', [DocumentController::class, 'previewApplication'])->name('hr.print.application');
         Route::get('/hr/{hr}/print/forwarding-letter', [DocumentController::class, 'previewForwardingLetter'])->name('hr.print.forwarding-letter');
         Route::get('/hr/{hr}/print/employment-agreement', [DocumentController::class, 'previewEmploymentAgreement'])->name('hr.print.employment-agreement');

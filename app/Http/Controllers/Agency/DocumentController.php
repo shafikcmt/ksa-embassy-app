@@ -19,17 +19,6 @@ class DocumentController extends Controller
     ) {}
 
     // ──────────────────────────────────────────────────────────────────────
-    // HR DOCUMENTS HUB
-    // ──────────────────────────────────────────────────────────────────────
-
-    public function hrDocuments(HrProfile $hr)
-    {
-        $this->authorizeHr($hr);
-        $hr->load(['agent', 'passport', 'visa', 'clearance', 'otherInfo', 'agency']);
-        return view('agency.hr.documents', compact('hr'));
-    }
-
-    // ──────────────────────────────────────────────────────────────────────
     // MOFA APPLICATION from an HR record (3 pages, same print as ERP → MOFA Application)
     // ──────────────────────────────────────────────────────────────────────
 
@@ -45,7 +34,7 @@ class DocumentController extends Controller
             '_allowNoPhoto' => true,
             '_page'         => $page,
             '_downloadUrl'  => route('hr.download.mofa-application', array_filter(['hr' => $hr->id, 'page' => $page])),
-            '_backUrl'      => route('hr.documents', $hr),
+            '_backUrl'      => route('hr.index'),
             '_editUrl'      => route('hr.edit', $hr),
         ]);
     }

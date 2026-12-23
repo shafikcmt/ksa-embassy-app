@@ -23,7 +23,7 @@
         'sponsorId'   => $hr->visa?->sponsor_id ?: '',
         'sponsorName' => $hr->visa?->sponsor_name_ar ?: ($hr->visa?->sponsor_name ?: ''),
         'showUrl'     => route('hr.show', $hr),
-        'docsUrl'     => route('hr.documents', $hr),
+        'printUrl'    => route('hr.print.full-file', $hr),
         'editUrl'     => route('hr.edit', $hr),
         'canEdit'     => auth()->user()->can('update', $hr),
     ];
@@ -36,7 +36,7 @@
         preview: {
             open: false, name: '', nameAr: '', initial: '', status: '',
             mofa: '', passport: '', agent: '', visa: '', sponsorId: '', sponsorName: '',
-            showUrl: '', docsUrl: '', editUrl: '', canEdit: false
+            showUrl: '', printUrl: '', editUrl: '', canEdit: false
         },
         openPreview(data) { this.preview = { ...this.preview, ...data, open: true }; }
      }">
@@ -377,7 +377,7 @@
             <div class="border-t border-slate-100 px-5 py-4">
                 <a :href="preview.showUrl" class="mb-2 flex w-full items-center justify-center gap-2 rounded-lg bg-gradient-to-r from-brand-600 to-indigo-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm shadow-brand-600/30 transition hover:shadow-md"><i class="bi bi-person-vcard"></i> Open full profile</a>
                 <div class="flex gap-2">
-                    <a :href="preview.docsUrl" class="flex flex-1 items-center justify-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-semibold text-slate-700 transition hover:border-brand-200 hover:text-brand-700"><i class="bi bi-file-earmark-pdf"></i> Documents</a>
+                    <a :href="preview.printUrl" target="_blank" class="flex flex-1 items-center justify-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-semibold text-slate-700 transition hover:border-brand-200 hover:text-brand-700"><i class="bi bi-printer"></i> Print</a>
                     <a x-show="preview.canEdit" :href="preview.editUrl" class="flex flex-1 items-center justify-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-semibold text-slate-700 transition hover:border-brand-200 hover:text-brand-700"><i class="bi bi-pencil"></i> Edit</a>
                 </div>
             </div>

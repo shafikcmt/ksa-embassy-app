@@ -131,6 +131,10 @@ or real candidate data.
 
 ## 9. Change log (add one entry per work session, newest first)
 
+- 2026-12-23 — Agency HR "Document Centre" page (`/hr/{hr}/documents`) removed on the owner's
+  request (fewest steps: enter, save, print from the list). Old link redirects to the HR list;
+  Back on the MOFA print goes to the list; profile and quick view have one Print button (4-page
+  file). Do not add a document showcase page again. Super-admin documents page unchanged.
 - 2026-12-23 — ERP menu "Manpower PDF" is now "Manpower" (owner: separate tab from BMET Clearance
   for now; maybe merge later after client confirmation). Lists all HR passengers: Visa Enjaz (join
   upload form) and Print = the existing Employment Contract (`hr.contract`, not a second copy).

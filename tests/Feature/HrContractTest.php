@@ -61,6 +61,15 @@ class HrContractTest extends TestCase
             ->assertSee('<meta name="google" content="notranslate">', false);
     }
 
+    public function test_removed_document_centre_lands_on_the_hr_list(): void
+    {
+        $hr = $this->candidate($this->agency, 'Md Saydul Khan', 'A19101335');
+
+        $this->actingAs($this->user)->get("/hr/{$hr->id}/documents")->assertRedirect('/hr');
+        $this->get(route('hr.show', $hr))->assertOk()->assertSee(route('hr.print.full-file', $hr), false);
+        $this->get(route('hr.print.mofa-application', [$hr, 'page' => 1]))->assertOk()->assertDontSee('/documents', false);
+    }
+
     public function test_contract_of_another_agency_is_forbidden(): void
     {
         $other = Agency::create(['name' => 'Other', 'slug' => 'other-c', 'status' => 'active']);

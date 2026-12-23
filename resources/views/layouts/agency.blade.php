@@ -278,7 +278,7 @@
         </a>
 
         <div class="nav-label">Documents</div>
-        <a href="{{ route('hr.index') }}" class="nav-link {{ request()->routeIs('hr.documents') || request()->routeIs('hr.print.*') || request()->routeIs('hr.download.*') ? 'active' : '' }}">
+        <a href="{{ route('hr.index') }}" class="nav-link {{ request()->routeIs('hr.print.*') || request()->routeIs('hr.download.*') ? 'active' : '' }}">
             <i class="bi bi-file-earmark-pdf"></i> Print / PDF
         </a>
 
