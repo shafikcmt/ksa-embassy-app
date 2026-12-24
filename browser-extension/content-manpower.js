@@ -4,6 +4,10 @@
 (function () {
   if (window.top !== window) return;
 
+  // The browser's auto-translate would rewrite the official page before it is printed.
+  document.documentElement.setAttribute('translate', 'no');
+  document.head.insertAdjacentHTML('beforeend', '<meta name="google" content="notranslate">');
+
   const visible = (el) => !!(el && el.getClientRects().length && getComputedStyle(el).visibility !== 'hidden');
   const hay = (el) => [el.id, el.name, el.placeholder, el.getAttribute('aria-label'),
     el.labels && el.labels[0] && el.labels[0].textContent,

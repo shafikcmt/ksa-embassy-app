@@ -86,7 +86,8 @@ class VisaMergeController extends Controller
         $request->validate(['evisa' => 'required|file|mimes:pdf|max:10240', 'enjaz' => 'required|file|mimes:pdf|max:10240']);
 
         try {
-            $bytes = $merger->merge([$request->file('evisa')->getRealPath(), $request->file('enjaz')->getRealPath()]);
+            $paths = [$request->file('evisa')->getRealPath(), $request->file('enjaz')->getRealPath()];
+            $bytes = $merger->merge($paths, [], $merger->textlessPages($paths));
         } catch (\Throwable $e) {
             report($e);
 

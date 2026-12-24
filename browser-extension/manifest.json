@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "VisaDeskPro Autofill",
-  "version": "0.3.1",
+  "version": "0.3.2",
   "description": "Send visa / application details from your own logged-in Enjaz tab to VisaDeskPro with one click.",
   "permissions": ["storage", "alarms", "debugger"],
   "host_permissions": ["__APP_MATCH__", "https://*.mofa.gov.sa/*", "https://*.enjazit.com.sa/*"],
@@ -9,7 +9,7 @@
   "content_scripts": [
     { "matches": ["__APP_MATCH__"], "js": ["content-app.js"], "run_at": "document_idle" },
     { "matches": ["https://*.mofa.gov.sa/*", "https://*.enjazit.com.sa/*"], "js": ["content-enjaz.js"], "run_at": "document_idle" },
-    { "matches": ["https://visa.mofa.gov.sa/*"], "js": ["content-manpower.js"], "run_at": "document_idle" }
+    { "matches": ["https://visa.mofa.gov.sa/*"], "js": ["content-manpower.js"], "run_at": "document_end" }
   ],
   "action": { "default_title": "VisaDeskPro Autofill", "default_popup": "popup.html" },
   "icons": { "16": "icons/icon16.png", "48": "icons/icon48.png", "128": "icons/icon128.png" }

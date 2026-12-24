@@ -88,4 +88,26 @@ class ManpowerListTest extends TestCase
         $staff->revokePermissionTo('access_hr');
         $this->get(route('erp.visa-merge'))->assertRedirect(route('dashboard'));
     }
+
+    public function test_a_page_with_only_a_picture_is_left_out_of_the_fetched_file(): void
+    {
+        $make = function (array $pages) {
+            $pdf = new \Mpdf\Mpdf(['tempDir' => storage_path('app/mpdf-tmp')]);
+            foreach ($pages as $i => $text) {
+                $pdf->AddPage();
+                $pdf->Rect(150, 250, 20, 20, 'F');   // the watermark
+                if ($text !== '') {
+                    $pdf->WriteHTML($text);
+                }
+            }
+            file_put_contents($path = tempnam(sys_get_temp_dir(), 'mp'), $pdf->Output('', 'S'));
+
+            return $path;
+        };
+        $merger = new \App\Services\VisaMergeService();
+        $site = $make(['', 'Visa application']);
+        $scan = $make(['', '']);
+
+        $this->assertSame([['file' => 0, 'page' => 1]], $merger->textlessPages([$site, $scan]));
+    }
 }

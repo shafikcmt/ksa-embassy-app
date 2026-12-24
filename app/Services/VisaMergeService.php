@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use Mpdf\Mpdf;
+use Smalot\PdfParser\Parser;
 
 /**
  * "Manpower PDF": the officially downloaded e-visa + the saved Enjaz visa page as one file,
@@ -15,6 +16,36 @@ class VisaMergeService
      * @param  array<int,array{file:int,page:int,x:float,y:float,w:float,h:float}>  $marks  boxes as fractions of the page
      * @param  array<int,array{file:int,page:int}>  $skip  blank pages to leave out
      */
+    /**
+     * Pages with no text at all (the official site can print an empty sheet carrying only its
+     * watermark), as $skip entries for merge(). A file with no text on any page (a scan) is kept whole.
+     *
+     * @param  array<int,string>  $paths
+     * @return array<int,array{file:int,page:int}>
+     */
+    public function textlessPages(array $paths): array
+    {
+        $skip = [];
+        foreach (array_values($paths) as $file => $path) {
+            try {
+                $pages = (new Parser())->parseFile($path)->getPages();
+                $empty = [];
+                foreach (array_values($pages) as $i => $page) {
+                    if (trim($page->getText()) === '') {
+                        $empty[] = ['file' => $file, 'page' => $i + 1];
+                    }
+                }
+                if (count($empty) < count($pages)) {
+                    array_push($skip, ...$empty);
+                }
+            } catch (\Throwable $e) {
+                report($e);   // unreadable here: keep every page, merge() decides
+            }
+        }
+
+        return $skip;
+    }
+
     public function merge(array $paths, array $marks = [], array $skip = []): string
     {
         $temp = storage_path('app/mpdf-tmp');

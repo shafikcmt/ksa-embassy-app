@@ -135,6 +135,9 @@ or real candidate data.
 
 ## 9. Change log (add one entry per work session, newest first)
 
+- 2026-12-24 — Visa Enjaz file: the server drops pages with no text when joining (the blank first
+  sheet). Extension 0.3.2 stops browser auto-translate from rewriting the official page. The e-visa
+  card only exists once the visa is issued; before that the lookup returns the application form.
 - 2026-12-24 — Menu: Manpower is a top tab (HR or ERP access, no longer in the ERP sidebar),
   Attendance moved into the ERP sidebar (top tab only for staff without ERP), License moved to the
   account menu. Extension download/token/API also open to HR staff. Owner's rule: everyday work must
