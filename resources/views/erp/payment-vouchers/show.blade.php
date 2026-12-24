@@ -125,6 +125,15 @@
             <div class="border-b border-slate-100 px-6 py-4 text-sm text-slate-700">
                 <div class="text-xs font-semibold uppercase tracking-wide text-slate-400">Expense Head / Reason of Costing</div>
                 <p class="mt-1 whitespace-pre-line">{{ $voucher->expenseHeadLabel() }}</p>
+                @if($voucher->usd_amount !== null)
+                    <p class="mt-1 font-semibold text-emerald-700">$ {{ number_format((float) $voucher->usd_amount, 2) }}</p>
+                @elseif($voucher->expenseHead?->tracksDollar() && auth()->user()->isAgencyAdmin())
+                    <form method="POST" action="{{ route('erp.payment-vouchers.dollar', $voucher) }}" class="mt-2 flex flex-wrap items-center gap-2 print:hidden">
+                        @csrf @method('PATCH')
+                        <input type="number" name="usd_amount" step="0.01" min="0.01" required placeholder="Dollar amount ($)" aria-label="Dollar amount" class="w-44 rounded-lg border-slate-300 text-sm">
+                        <x-ui.button type="submit" size="sm">Add dollar</x-ui.button>
+                    </form>
+                @endif
                 @if($voucher->description !== $voucher->expenseHeadLabel())<p class="mt-2 text-slate-500">{{ $voucher->description }}</p>@endif
             </div>
 

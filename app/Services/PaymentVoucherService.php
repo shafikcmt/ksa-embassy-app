@@ -163,6 +163,7 @@ class PaymentVoucherService
                 throw ValidationException::withMessages(['expense_head_id' => 'Choose an active expense head belonging to your agency.']);
             }
 
+            $data['usd_amount'] = $head?->tracksDollar() ? ($data['usd_amount'] ?? null) : null;
             $voucher->fill($data);
             $voucher->subtotal        = InvoiceService::fromCents($calc['subtotal']);
             $voucher->tax_amount      = InvoiceService::fromCents($calc['tax']);
@@ -228,6 +229,7 @@ class PaymentVoucherService
             'category'     => $head?->code ?? 'payment_voucher',
             'expense_head_id' => $voucher->expense_head_id,
             'amount'       => (string) $voucher->total_amount,   // decimal string — no float
+            'usd_amount'   => $voucher->usd_amount,
             'paid_via'     => self::EXPENSE_PAID_VIA[$voucher->payment_method] ?? null,
             'note'         => mb_substr($voucher->voucher_number . ' · ' . $voucher->payee_name, 0, 255),
             'created_by'   => $user->id,

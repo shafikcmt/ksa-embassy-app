@@ -51,6 +51,7 @@ class PaymentVoucher extends Model
     protected $fillable = [
         'voucher_date',
         'expense_head_id',
+        'usd_amount',
         'payee_type', 'payee_name', 'payee_phone', 'payee_address', 'payee_account',
         'payment_method', 'cheque_number', 'bank_name', 'reference_number',
         'description',

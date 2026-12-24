@@ -135,6 +135,10 @@ or real candidate data.
 
 ## 9. Change log (add one entry per work session, newest first)
 
+- 2026-12-24 — Payment Vouchers with an Enjaz Dollar (or "…dollar…") head ask for the dollar amount
+  (new nullable `payment_vouchers.usd_amount`); paying the voucher copies it to the Expense, so the
+  Dollar Purchased card and USD column on ERP → Expenses count it. Older vouchers: agency admin can add
+  the amount on the voucher page.
 - 2026-12-24 — Extension 0.3.6 auto capture (owner): opening an applicant's page on the official site
   saves photo and details by passport (`/ext-api/mofa-applications/capture`, fill-only, only passports
   already in HR). The HR list now connects the extension. Not yet seen on a real logged-in page.

@@ -71,6 +71,9 @@ class PaymentVoucherRequest extends FormRequest
                 unset($rules[$field]);
             }
             $rules['amount'] = ['required', 'regex:' . self::PRICE, 'gt:0'];
+            // Enjaz Dollar (dollar) heads also record the dollars bought.
+            $head = \App\Models\ExpenseHead::forAgency($this->user()->agency_id)->whereKey((int) $this->input('expense_head_id'))->first();
+            $rules['usd_amount'] = [Rule::requiredIf((bool) $head?->tracksDollar()), 'nullable', 'numeric', 'gt:0', 'max:9999999999.99'];
             $rules['payee_type'] = ['nullable', Rule::in(array_keys(PaymentVoucher::PAYEE_TYPES))];
             $rules['description'] = ['nullable', 'string', 'max:2000'];
         }
@@ -81,6 +84,7 @@ class PaymentVoucherRequest extends FormRequest
     public function messages(): array
     {
         return [
+            'usd_amount.required'          => 'Enter the dollar amount for this expense head.',
             'items.required'               => 'Add at least one line item.',
             'items.*.description.required' => 'Each line needs a description.',
             'items.*.unit_price.regex'     => 'Unit price must be a number with up to 2 decimals.',

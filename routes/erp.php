@@ -348,6 +348,7 @@ Route::middleware(['auth', 'agency-access', 'page-access:erp'])
             Route::delete('/{paymentVoucher}', [PaymentVoucherController::class, 'destroy'])->name('destroy');
 
             Route::patch('/{paymentVoucher}/approve', [PaymentVoucherController::class, 'approve'])->name('approve');
+            Route::patch('/{paymentVoucher}/dollar', [PaymentVoucherController::class, 'dollar'])->middleware('active-subscription')->name('dollar');
             Route::patch('/{paymentVoucher}/mark-paid', [PaymentVoucherController::class, 'markPaid'])->name('mark-paid');
             Route::patch('/{paymentVoucher}/cancel', [PaymentVoucherController::class, 'cancel'])->name('cancel');
 

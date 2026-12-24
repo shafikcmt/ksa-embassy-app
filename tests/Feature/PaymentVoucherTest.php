@@ -336,6 +336,30 @@ class PaymentVoucherTest extends TestCase
         return $invoice;
     }
 
+    public function test_a_dollar_head_records_dollars_on_the_voucher_and_its_expense(): void
+    {
+        $head = ExpenseHead::forAgency($this->agency->id)->where('code', 'enjaz_dollar')->value('id');
+        $simple = ['expense_head_id' => $head, 'voucher_date' => '2026-09-24', 'payee_name' => 'Enjaz', 'payment_method' => 'cash', 'amount' => '52000'];
+        $this->actingAs($this->admin);
+        $this->get(route('erp.payment-vouchers.create'))->assertOk()->assertSee('name="usd_amount"', false);
+        $this->post(route('erp.payment-vouchers.store'), $simple)->assertSessionHasErrors('usd_amount');
+        $this->post(route('erp.payment-vouchers.store'), $simple + ['usd_amount' => '420'])->assertSessionHasNoErrors();
+
+        $voucher = PaymentVoucher::latest('id')->first();
+        $this->patch(route('erp.payment-vouchers.approve', $voucher));
+        $this->patch(route('erp.payment-vouchers.mark-paid', $voucher), ['payment_date' => '2026-09-25', 'payment_method' => 'cash']);
+        $this->assertSame('420.00', (string) $voucher->fresh()->expense?->usd_amount);
+
+        // An older paid voucher without dollars can get them once.
+        $voucher->forceFill(['usd_amount' => null])->save();
+        $voucher->expense->forceFill(['usd_amount' => null])->save();
+        $this->patch(route('erp.payment-vouchers.dollar', $voucher), ['usd_amount' => '100']);
+        $this->patch(route('erp.payment-vouchers.dollar', $voucher), ['usd_amount' => '999']);
+        $this->assertSame('100.00', (string) $voucher->expense->fresh()->usd_amount);
+        $this->get(route('erp.payment-vouchers.index'))->assertOk()->assertSee('$ 100.00');
+        $this->get(route('erp.expenses'))->assertOk()->assertSee('$ 100.00');
+    }
+
     public function test_pages_and_pdfs_render(): void
     {
         $v = $this->createAs($this->admin);

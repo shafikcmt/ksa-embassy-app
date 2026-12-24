@@ -185,7 +185,7 @@
                 </td>
                 <td class="block min-w-0 break-words px-3 py-2 align-top text-sm text-slate-600 xl:table-cell xl:py-3 text-right">
                     <span class="mb-1 block text-xs font-semibold text-slate-500 xl:hidden">Amount</span>
-                    <span class="whitespace-nowrap font-semibold tabular-nums text-slate-900">{{ $voucher->money($voucher->total_amount) }}</span>
+                    <span class="whitespace-nowrap font-semibold tabular-nums text-slate-900">{{ $voucher->money($voucher->total_amount) }}</span>@if($voucher->usd_amount !== null)<div class="whitespace-nowrap text-xs font-semibold text-emerald-700">$ {{ number_format((float) $voucher->usd_amount, 2) }}</div>@endif
                 </td>
                 <td class="block min-w-0 break-words px-3 py-2 align-top text-sm text-slate-600 xl:table-cell xl:py-3 col-span-2">
                     <span class="mb-1 block text-xs font-semibold text-slate-500 xl:hidden">Actions</span>

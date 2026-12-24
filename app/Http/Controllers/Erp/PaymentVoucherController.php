@@ -180,6 +180,21 @@ class PaymentVoucherController extends Controller
             ->with('success', "Payment voucher {$paymentVoucher->voucher_number} updated.");
     }
 
+    /** Dollars for a voucher that was saved without them (older ones). Only fills an empty value. */
+    public function dollar(\Illuminate\Http\Request $request, PaymentVoucher $paymentVoucher)
+    {
+        $this->authorize('view', $paymentVoucher);
+        abort_unless($request->user()->isAgencyAdmin() && $paymentVoucher->expenseHead?->tracksDollar(), 403);
+        $data = $request->validate(['usd_amount' => ['required', 'numeric', 'gt:0', 'max:9999999999.99']]);
+
+        if ($paymentVoucher->usd_amount === null) {
+            $paymentVoucher->forceFill(['usd_amount' => $data['usd_amount']])->save();
+            $paymentVoucher->expense?->forceFill(['usd_amount' => $data['usd_amount']])->save();
+        }
+
+        return back()->with('success', 'Dollar amount saved.');
+    }
+
     public function destroy(PaymentVoucher $paymentVoucher)
     {
         $this->authorize('delete', $paymentVoucher);
@@ -354,6 +369,7 @@ class PaymentVoucherController extends Controller
                     ->when($voucher?->expense_head_id, fn ($same) => $same->orWhere('id', $voucher->expense_head_id)))
                 ->ordered()->get(),
             'paymentMethods' => PaymentVoucher::PAYMENT_METHODS,
+            'dollarHeadIds' => ExpenseHead::forAgency((int) auth()->user()->agency_id)->get()->filter->tracksDollar()->pluck('id')->map(fn ($id) => (string) $id)->values()->all(),
             // "Paid To" suggestions: names used on earlier vouchers + this agency's agents (never typed twice).
             'payeeSuggestions' => PaymentVoucher::where('agency_id', (int) auth()->user()->agency_id)
                 ->whereNotNull('payee_name')->where('payee_name', '!=', '')
