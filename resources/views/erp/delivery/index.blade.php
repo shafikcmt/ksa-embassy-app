@@ -195,7 +195,7 @@
                     <tr>
                         <th class="px-2 py-3">Date</th>
                         <th class="px-2 py-3">Full Name</th>
-                        <th class="px-2 py-3">Passport</th>
+                        <th class="px-2 py-3 hidden min-[1500px]:table-cell">Passport</th>
                         <th class="px-2 py-3 text-right">Amount</th>
                         <th class="px-2 py-3 text-right">Extra MOFA</th>
                         <th class="px-2 py-3 text-right">Total</th>
@@ -224,8 +224,8 @@
                         <tr class="hover:bg-slate-50" x-show="q === '' || $el.dataset.s.includes(q.toLowerCase())"
                             data-s="{{ \Illuminate\Support\Str::lower(trim(($d->full_name ?? '').' '.($d->passport_no ?? ''))) }}">
                             <td class="px-2 py-3 whitespace-nowrap">{{ $d->delivery_date->format('d M Y') }}</td>
-                            <td class="px-2 py-3 font-medium text-slate-800">{{ $d->full_name }}</td>
-                            <td class="px-2 py-3">{{ $d->passport_no }}</td>
+                            <td class="px-2 py-3 whitespace-nowrap font-medium text-slate-800">{{ $d->full_name }}<div class="font-normal text-slate-500 min-[1500px]:hidden">{{ $d->passport_no }}</div></td>
+                            <td class="hidden px-2 py-3 min-[1500px]:table-cell">{{ $d->passport_no }}</td>
                             <td class="px-2 py-3 text-right whitespace-nowrap text-slate-600">৳{{ number_format((float) $d->amount, 2) }}</td>
                             <td class="px-2 py-3 text-right whitespace-nowrap text-slate-600">৳{{ number_format((float) $d->extra_mofa, 2) }}</td>
                             <td class="px-2 py-3 text-right whitespace-nowrap font-semibold text-slate-800">৳{{ number_format((float) $d->total_amount, 2) }}</td>
