@@ -49,8 +49,9 @@
         .erp-main select:focus, .erp-main textarea:focus { border-color: #10b981; box-shadow: 0 0 0 3px rgba(16, 185, 129, .15); outline: none; }
     </style>
     @stack('styles')
+    @include('partials.ui-polish')
 </head>
-<body class="h-full bg-slate-50 font-sans text-slate-800 antialiased">
+<body class="ui h-full bg-slate-50 font-sans text-slate-800 antialiased">
 
 @php
     $authUser = auth()->user();

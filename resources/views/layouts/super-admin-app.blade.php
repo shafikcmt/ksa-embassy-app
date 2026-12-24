@@ -18,8 +18,9 @@
         }
     </style>
     @stack('styles')
+    @include('partials.ui-polish')
 </head>
-<body class="h-full bg-slate-50 font-sans text-slate-800 antialiased">
+<body class="ui h-full bg-slate-50 font-sans text-slate-800 antialiased">
 
 @php
     $authUser = auth()->user();

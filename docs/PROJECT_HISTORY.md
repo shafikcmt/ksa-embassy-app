@@ -131,6 +131,11 @@ or real candidate data.
 
 ## 9. Change log (add one entry per work session, newest first)
 
+- 2026-12-24 — Signed-in UI polish (owner: attractive, friendly, simple animation that never gets
+  in the way of office work): one shared layer `public/css/ui.css` + `public/js/ui.js` (partial
+  `partials/ui-polish`, `body.ui`) on the agency, ERP and super-admin layouts. Screen only, so
+  print formats are untouched; no build step; "reduce motion" respected. Also stops the account
+  name being cut off at laptop widths. Put shared look changes here, not per page.
 - 2026-12-23 — Manpower "Visa Enjaz" is automated through our own extension (v0.3.0, new
   `debugger` permission): opens the public e-visa query (Application No + Passport) and visa
   information (Visa No + Sponsor ID) pages, the agent types each picture code inside VisaDeskPro,

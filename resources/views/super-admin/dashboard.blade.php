@@ -3,7 +3,9 @@
 @section('page-title', 'Dashboard')
 
 @section('content')
-@php($toCheck = \App\Models\SubscriptionPayment::where('status', 'pending')->count())
+@php
+    $toCheck = \App\Models\SubscriptionPayment::where('status', 'pending')->count();
+@endphp
 @if($toCheck)
     <a href="{{ route('super-admin.payments.index') }}" class="mb-5 block rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm font-semibold text-amber-900">
         {{ $toCheck }} payment(s) waiting for your verification →

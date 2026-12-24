@@ -90,8 +90,9 @@
         }
     </style>
     @stack('styles')
+    @include('partials.ui-polish')
 </head>
-<body>
+<body class="ui">
 
 {{-- Sidebar --}}
 <div id="sidebar">

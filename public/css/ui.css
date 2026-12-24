@@ -1,0 +1,90 @@
+/*
+ * One polish layer for the signed-in pages (body.ui). Screen only, so no printed page changes.
+ * Motion is short, runs once, and never delays a click; "reduce motion" turns it off.
+ */
+@media screen {
+    body.ui { --ui-ink:#0f172a; --ui-line:#e2e8f0; --ui-accent:#2563eb; --ui-ease:cubic-bezier(.2,.7,.3,1);
+        background:radial-gradient(1100px 380px at 85% -80px,rgba(99,102,241,.10),transparent 70%),radial-gradient(900px 340px at 5% -60px,rgba(16,185,129,.09),transparent 70%),#f6f8fc !important;
+        background-attachment:fixed !important; }
+
+    /* Top bar: light glass; on laptop widths drop the menu icons so the account name is not cut off */
+    body.ui header.fixed { background:rgba(255,255,255,.86); -webkit-backdrop-filter:blur(12px); backdrop-filter:blur(12px); }
+    @media (min-width:1024px) and (max-width:1439px) {
+        body.ui header.fixed nav > a > i, body.ui header.fixed nav > div > button > i:first-child { display:none; }
+        body.ui header.fixed nav > a, body.ui header.fixed nav > div > button { padding-left:.55rem; padding-right:.55rem; }
+    }
+
+    /* Page enters once, top block first */
+    body.ui main > *, body.ui main > div > .ma-card, body.ui .ma > * { animation:ui-rise .34s var(--ui-ease) backwards; }
+    body.ui main > :nth-child(2), body.ui .ma > :nth-child(2) { animation-delay:.04s; }
+    body.ui main > :nth-child(3), body.ui .ma > :nth-child(3) { animation-delay:.08s; }
+    body.ui main > :nth-child(n+4), body.ui .ma > :nth-child(n+4) { animation-delay:.12s; }
+    body.ui main table tbody tr { animation:ui-fade .28s ease backwards; }
+    body.ui main table tbody tr:nth-child(2) { animation-delay:.03s; }
+    body.ui main table tbody tr:nth-child(3) { animation-delay:.06s; }
+    body.ui main table tbody tr:nth-child(4) { animation-delay:.09s; }
+    body.ui main table tbody tr:nth-child(n+5) { animation-delay:.12s; }
+
+    /* Cards */
+    body.ui main :is(.rounded-2xl,.rounded-xl).border.bg-white, body.ui .ma-card, body.ui main .card {
+        border-radius:16px; box-shadow:0 1px 2px rgba(15,23,42,.04),0 10px 30px -22px rgba(15,23,42,.35); }
+    body.ui main a.border:is(.rounded-2xl,.rounded-xl) { transition:transform .18s var(--ui-ease),box-shadow .18s ease,border-color .18s ease; }
+    body.ui main a.border:is(.rounded-2xl,.rounded-xl):hover { transform:translateY(-3px); box-shadow:0 16px 30px -18px rgba(15,23,42,.35); border-color:#c7d2fe; }
+
+    /* Page titles */
+    body.ui .ui-page-title, body.ui .ma-top h1 { font-size:1.65rem; font-weight:800; letter-spacing:-.02em; color:var(--ui-ink); }
+    body.ui main:not(.erp-main) .ui-page-icon { background:linear-gradient(135deg,#3b82f6,#6366f1); color:#fff; box-shadow:0 8px 18px -8px rgba(79,70,229,.6); }
+
+    /* Tables */
+    body.ui main table thead th { background:#f8fafc; }
+    body.ui main table tbody tr { transition:background-color .14s ease; }
+    body.ui main table tbody tr:hover > td { background-color:#f1f6ff; }
+    body.ui main.erp-main table tbody tr:hover > td { background-color:#ecfdf5; }
+    /* Row action icons: a calm hover, same size as before so no row wraps */
+    body.ui main td > :is(a,button)[title], body.ui main td div > :is(a,button)[title] { border-radius:8px; display:inline-block; transition:transform .14s var(--ui-ease),background-color .14s ease; }
+    body.ui main td :is(a,button)[title]:hover { transform:translateY(-2px); background-color:#eef2ff; }
+
+    /* Buttons and fields */
+    body.ui :is(button,[type=submit],a.ma-btn,a.mp-btn,a.rounded-lg,.btn) { transition:transform .14s var(--ui-ease),box-shadow .18s ease,background-color .18s ease,border-color .18s ease,color .18s ease,filter .18s ease; }
+    body.ui main :is(button,a):is(.bg-brand-600,.bg-emerald-600,.bg-indigo-600,.bg-blue-600):hover, body.ui main .mp-btn:not(.alt):hover { transform:translateY(-1px); box-shadow:0 10px 20px -10px rgba(37,99,235,.55); filter:brightness(1.04); }
+    body.ui :is(button,[type=submit],a.ma-btn,a.mp-btn,.btn):active { transform:scale(.97); }
+    body.ui main :is(input,select,textarea):not([type=checkbox],[type=radio]) { transition:border-color .16s ease,box-shadow .16s ease; }
+    body.ui main:not(.erp-main) :is(input,select,textarea):not([type=checkbox],[type=radio]):focus { border-color:var(--ui-accent); box-shadow:0 0 0 3px rgba(37,99,235,.14); outline:none; }
+    body.ui :is(a,button):focus-visible { outline:2px solid var(--ui-accent); outline-offset:2px; }
+
+    /* Side menus */
+    body.ui aside nav a { position:relative; transition:background-color .16s ease,color .16s ease,padding .16s var(--ui-ease); }
+    body.ui aside nav a:hover { padding-left:1rem; }
+    body.ui aside nav a.bg-emerald-50::before, body.ui aside nav a.bg-indigo-50::before { content:""; position:absolute; left:0; top:22%; bottom:22%; width:3px; border-radius:3px; background:currentColor; animation:ui-grow-y .3s var(--ui-ease); }
+
+    /* Dialogs, progress bars, empty states */
+    body.ui dialog[open] { animation:ui-pop .24s var(--ui-ease); }
+    body.ui dialog[open]::backdrop { animation:ui-fade .24s ease; }
+    body.ui main .rounded-full > .rounded-full[style*="width"] { transform-origin:left; animation:ui-grow-x .8s .15s var(--ui-ease) backwards; }
+    body.ui main .py-16 > i:first-child, body.ui main .py-12 > i:first-child { display:inline-block; animation:ui-float 3.2s ease-in-out 2; }
+
+    /* Coloured touches: title accent, stat icons, the welcome banner */
+    body.ui .ma-top h1::before { content:""; display:inline-block; width:6px; height:1.15em; margin-right:12px; vertical-align:-.2em; border-radius:6px; background:linear-gradient(#10b981,#2563eb); }
+    body.ui main :is(.rounded-2xl,.rounded-xl).border > :first-child [class*="place-items-center"] { transition:transform .2s var(--ui-ease); }
+    body.ui main :is(.rounded-2xl,.rounded-xl).border:hover > :first-child [class*="place-items-center"], body.ui main :is(.rounded-2xl,.rounded-xl).border:hover > [class*="place-items-center"] { transform:scale(1.09) rotate(-4deg); }
+    body.ui main [class*="bg-gradient-to"][class*="from-brand"][class*="text-white"].rounded-2xl { position:relative; overflow:hidden; box-shadow:0 22px 40px -24px rgba(79,70,229,.7); }
+    body.ui main [class*="bg-gradient-to"][class*="from-brand"][class*="text-white"].rounded-2xl::after { content:""; position:absolute; top:-60%; bottom:-60%; left:-30%; width:22%; transform:rotate(18deg) translateX(-120%); background:linear-gradient(90deg,transparent,rgba(255,255,255,.18),transparent); animation:ui-sheen 1.6s .4s ease-out 1 forwards; pointer-events:none; }
+    @keyframes ui-sheen { to { transform:rotate(18deg) translateX(700%); } }
+    body.ui main thead th { border-bottom:2px solid #dbe4f3; }
+
+    /* Thin bar while the next page loads */
+    #uiBar { position:fixed; left:0; top:0; height:3px; width:0; opacity:0; z-index:9999; pointer-events:none; background:linear-gradient(90deg,#2563eb,#8b5cf6,#10b981); }
+    #uiBar.on { opacity:1; width:85%; transition:width 6s cubic-bezier(.1,.6,.2,1); }
+
+    @keyframes ui-rise { from { opacity:0; transform:translateY(10px); } }
+    @keyframes ui-fade { from { opacity:0; } }
+    @keyframes ui-pop { from { opacity:0; transform:translateY(12px) scale(.97); } }
+    @keyframes ui-grow-x { from { transform:scaleX(0); } }
+    @keyframes ui-grow-y { from { transform:scaleY(0); } }
+    @keyframes ui-float { 50% { transform:translateY(-5px); } }
+
+    @media (prefers-reduced-motion:reduce) {
+        body.ui *, body.ui *::before, body.ui *::after { animation:none !important; transition:none !important; }
+    }
+}
+@media print { #uiBar { display:none; } }
