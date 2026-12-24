@@ -99,7 +99,7 @@
             </x-erp.field>
             <x-erp.field label="Status" for="dl_status" required :name="$addErr ? 'status' : null">
                 <select id="dl_status" name="status" class="{{ $fi }} {{ $bd('status') }}">
-                    @foreach($statuses as $key => $label)<option value="{{ $key }}" @selected(old('status', 'pending') === $key)>{{ $label }}</option>@endforeach
+                    @foreach($statuses as $key => $label)<option value="{{ $key }}" @selected(old('status', 'delivered') === $key)>{{ $label }}</option>@endforeach
                 </select>
             </x-erp.field>
             <x-erp.field label="Payment Method" for="dl_payment_method" :name="$addErr ? 'payment_method' : null">

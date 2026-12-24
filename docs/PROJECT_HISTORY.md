@@ -135,6 +135,8 @@ or real candidate data.
 
 ## 9. Change log (add one entry per work session, newest first)
 
+- 2026-12-24 — Owner's request: ERP → Delivery lists only `delivered` files (page, totals, print, CSV).
+  Pending/ready rows stay in the database; "Add Delivery" with their passport completes that row.
 - 2026-12-24 — Register form in two columns so it fits without scrolling at 100% zoom (desktop).
 - 2026-12-24 — Login and Register pages animated like the home page (`auth/_motion.blade.php`; off with
   reduced motion). Also fixed the oversized logo and tick icons on their blue panel.

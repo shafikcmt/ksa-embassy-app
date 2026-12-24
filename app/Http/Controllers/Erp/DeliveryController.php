@@ -136,10 +136,14 @@ class DeliveryController extends Controller
         ];
     }
 
-    /** Shared listing used by both index() and printPdf() (oldest-first). */
+    /**
+     * Shared listing for the page, totals, print and CSV (oldest-first): handed-over files only.
+     * Pending/ready rows (made by MOFA sync) stay in the database and are completed via "Add Delivery".
+     */
     private function listing(int $agencyId): Collection
     {
         return Delivery::forAgency($agencyId)
+            ->where('status', 'delivered')
             ->with(['createdBy:id,name', 'receipts.receivedBy:id,name'])
             // Agent filter (?agent=): Reference stores the agent's name. Shared by list, totals, print and CSV.
             ->when(self::agentFilter(), fn ($q, $agent) => $q->where('reference', $agent))
@@ -158,6 +162,16 @@ class DeliveryController extends Controller
     {
         $data = $this->validated($request);
         $agencyId = auth()->user()->agency_id;
+
+        // This passport's file is still waiting (not on the list): complete that row instead of adding a second one.
+        $open = Delivery::forAgency($agencyId)
+            ->where('passport_no', $data['passport_no'])
+            ->where('status', '!=', 'delivered')
+            ->orderByDesc('id')
+            ->first();
+        if ($open) {
+            return $this->complete($open, $data);
+        }
 
         // Warn-and-confirm on a duplicate passport. Same forAgency + passport_no
         // predicate as the CSV-import notice; .first() replaces .exists() only so the
@@ -181,6 +195,22 @@ class DeliveryController extends Controller
             'created_by' => auth()->id(),
             'updated_by' => auth()->id(),
         ]);
+
+        return redirect()->route('erp.delivery')->with('success', 'Delivery entry added.');
+    }
+
+    /** Apply the Add form to a waiting row; empty form values never wipe what the row already holds. */
+    private function complete(Delivery $delivery, array $data)
+    {
+        if ((float) $data['total_amount'] <= 0) {
+            unset($data['amount'], $data['extra_mofa'], $data['total_amount']);
+        } elseif ((float) $data['total_amount'] < (float) $delivery->paid_amount) {
+            return back()
+                ->with('error', 'Total amount cannot be less than the amount already paid ('.$delivery->paid_amount.').')
+                ->withInput();
+        }
+
+        $delivery->update(array_filter($data, fn ($v) => $v !== null && $v !== '') + ['updated_by' => auth()->id()]);
 
         return redirect()->route('erp.delivery')->with('success', 'Delivery entry added.');
     }

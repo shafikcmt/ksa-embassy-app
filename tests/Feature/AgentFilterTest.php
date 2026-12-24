@@ -64,8 +64,8 @@ class AgentFilterTest extends TestCase
 
     public function test_delivery_and_double_mofa_filter_list_and_print_by_agent(): void
     {
-        Delivery::create(['agency_id' => $this->agency->id, 'delivery_date' => '2026-09-01', 'full_name' => 'Sabbir Passenger', 'passport_no' => 'AA1111111', 'reference' => 'Sabbir Howlader', 'total_amount' => 1000, 'status' => 'pending']);
-        Delivery::create(['agency_id' => $this->agency->id, 'delivery_date' => '2026-09-01', 'full_name' => 'Manik Passenger', 'passport_no' => 'BB2222222', 'reference' => 'Manik Palton', 'total_amount' => 1000, 'status' => 'pending']);
+        Delivery::create(['agency_id' => $this->agency->id, 'delivery_date' => '2026-09-01', 'full_name' => 'Sabbir Passenger', 'passport_no' => 'AA1111111', 'reference' => 'Sabbir Howlader', 'total_amount' => 1000, 'status' => 'delivered']);
+        Delivery::create(['agency_id' => $this->agency->id, 'delivery_date' => '2026-09-01', 'full_name' => 'Manik Passenger', 'passport_no' => 'BB2222222', 'reference' => 'Manik Palton', 'total_amount' => 1000, 'status' => 'delivered']);
         DoubleMofa::create(['agency_id' => $this->agency->id, 'mofa_date' => '2026-09-01', 'full_name' => 'Sabbir Double', 'passport_no' => 'AA1111111', 'reference' => 'Sabbir Howlader']);
         DoubleMofa::create(['agency_id' => $this->agency->id, 'mofa_date' => '2026-09-01', 'full_name' => 'Manik Double', 'passport_no' => 'BB2222222', 'reference' => 'Manik Palton']);
 

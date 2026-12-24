@@ -55,7 +55,7 @@ class DeliveryPrintExportTest extends TestCase
 
     private function delivery(Agency $agency, array $overrides = []): Delivery
     {
-        return Delivery::create($overrides + ['agency_id' => $agency->id, 'delivery_date' => '2026-09-01', 'full_name' => 'Mohammad Hosen', 'passport_no' => 'A01234567', 'visa_serial' => 'VS-SECRET', 'reference' => 'Horizon', 'total_amount' => 15000, 'status' => 'pending', 'payment_method' => 'cash']);
+        return Delivery::create($overrides + ['agency_id' => $agency->id, 'delivery_date' => '2026-09-01', 'full_name' => 'Mohammad Hosen', 'passport_no' => 'A01234567', 'visa_serial' => 'VS-SECRET', 'reference' => 'Horizon', 'total_amount' => 15000, 'status' => 'delivered', 'payment_method' => 'cash']);
     }
 
     /** @return array{0: string[], 1: string[][], 2: string[]} headers, body rows, totals */
@@ -85,7 +85,7 @@ class DeliveryPrintExportTest extends TestCase
         $this->assertSame(array_map('strtolower', self::COLUMNS), array_map('strtolower', $previewHead));
         $this->assertSame($previewHead, $pdfHead);
         $this->assertSame($previewRows, $pdfRows);
-        $this->assertSame(['Mohammad Hosen', '01 Sep 2026', 'A01234567', '৳ 15,000.00', '৳ 0.00', '৳ 15,000.00', '৳ 0.00', '৳ 15,000.00', 'Pending', 'Cash', 'Horizon'], $previewRows[0]);
+        $this->assertSame(['Mohammad Hosen', '01 Sep 2026', 'A01234567', '৳ 15,000.00', '৳ 0.00', '৳ 15,000.00', '৳ 0.00', '৳ 15,000.00', 'Delivered', 'Cash', 'Horizon'], $previewRows[0]);
         $this->assertSame(['Totals', '', '', '৳ 17,500.50', '৳ 0.00', '৳ 17,500.50', '৳ 0.00', '৳ 17,500.50', '', '', ''], $previewTotals);
         $this->assertSame($previewTotals, $pdfTotals);
 
@@ -93,8 +93,8 @@ class DeliveryPrintExportTest extends TestCase
         $this->assertStringStartsWith("\xEF\xBB\xBF", $csv);
         $lines = array_map('str_getcsv', array_filter(explode("\n", trim(substr($csv, 3)))));
         $this->assertSame(self::COLUMNS, $lines[0]);
-        $this->assertSame(['Mohammad Hosen', '01 Sep 2026', 'A01234567', '15000.00', '0.00', '15000.00', '0.00', '15000.00', 'Pending', 'Cash', 'Horizon'], $lines[1]);
-        $this->assertSame(['Rahim', '02 Sep 2026', 'B7654321', '2500.50', '0.00', '2500.50', '0.00', '2500.50', 'Pending', '—', '—'], $lines[2]);
+        $this->assertSame(['Mohammad Hosen', '01 Sep 2026', 'A01234567', '15000.00', '0.00', '15000.00', '0.00', '15000.00', 'Delivered', 'Cash', 'Horizon'], $lines[1]);
+        $this->assertSame(['Rahim', '02 Sep 2026', 'B7654321', '2500.50', '0.00', '2500.50', '0.00', '2500.50', 'Delivered', '—', '—'], $lines[2]);
         $this->assertCount(3, $lines);
         $this->assertTrue(is_numeric($lines[1][3]) && is_numeric($lines[1][5]) && is_numeric($lines[1][7]));
 
