@@ -140,6 +140,10 @@ or real candidate data.
   rendered from the real PDFs with sample data; stretched images fixed; screen shots retaken.
   A full-width Manpower card was added with an illustration of the visa file (no official marks,
   marked SAMPLE; never put an imitation e-visa on the site). Agreement picture = current `hr.contract`.
+- 2026-12-24 — Owner asked for the new-style papers only: home page shows the MOFA application and
+  the two visa-file pages (layout previews from the owner's reference with every value painted over
+  and marked SAMPLE; never publish an unredacted one). Agreement and embassy-list pictures removed
+  from the home page. Picture URLs carry `?v=` so a replaced picture is not served from cache.
 - 2026-12-24 — Extension 0.3.4: the Visa Enjaz fetch also saves the applicant's photo and
   application date to the MOFA Application record (fill-only). The owner has no Enjaz account, so
   the logged-in photo sync never ran for them. Arabic name is still not collected.

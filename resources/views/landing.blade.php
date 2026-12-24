@@ -218,7 +218,8 @@
   $canRegister = Route::has('register');
   $waIcon = '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M20.5 3.5A11.8 11.8 0 0 0 12 0C5.4 0 .1 5.3.1 11.8c0 2.1.6 4.1 1.600 5.9L0 24l6.500-1.700a11.900 11.900 0 0 0 5.600 1.400c6.500 0 11.900-5.300 11.900-11.800 0-3.100-1.200-6.100-3.500-8.400zM12 21.700c-1.800 0-3.600-.5-5.100-1.400l-.4-.2-3.800 1 1-3.700-.2-.4a9.800 9.800 0 0 1-1.500-5.200C2.100 6.400 6.600 2 12 2c2.600 0 5.100 1 6.900 2.900a9.700 9.700 0 0 1 2.900 6.900c0 5.400-4.400 9.900-9.800 9.900zm5.400-7.400c-.3-.1-1.800-.9-2-1-.3-.1-.5-.1-.7.1l-1 1.200c-.2.200-.4.200-.7.100-.3-.1-1.200-.5-2.300-1.400-.9-.8-1.400-1.700-1.600-2-.2-.3 0-.5.100-.6l.5-.5.300-.5c.1-.2 0-.4 0-.5l-.9-2.200c-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.400-.3.300-1 1-1 2.500s1.100 2.900 1.200 3.100c.2.200 2.100 3.300 5.200 4.600.7.300 1.300.5 1.700.6.700.2 1.400.2 1.900.1.600-.1 1.800-.7 2-1.400.3-.7.300-1.300.2-1.400-.1-.1-.3-.2-.6-.3z"/></svg>';
   $icon = fn (string $d) => '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'.$d.'"/></svg>';
-  $img = fn (string $name) => asset('images/landing/'.$name.'.webp');
+  // ?v= changes whenever a picture is replaced, so browsers never keep showing the old one.
+  $img = fn (string $name) => asset('images/landing/'.$name.'.webp').'?v='.@filemtime(public_path('images/landing/'.$name.'.webp'));
   $plane = 'M21 16v-2l-8-5V3.5a1.500 1.500 0 0 0-3 0V9l-8 5v2l8-2.500V19l-2 1.500V22l3.500-1 3.500 1v-1.500L13 19v-5.500z';
   $menu = ['#features' => 'Features', '#documents' => 'Documents', '#how' => 'How to start', '#links' => 'Important links', '#contact' => 'Contact'];
 @endphp
@@ -290,12 +291,12 @@
         <div class="pic"><img src="{{ $img('shot-passengers') }}" width="1600" height="1000" loading="lazy" alt="Passenger List with status filters (sample data)"></div>
       </article>
       <article class="card c4 dark">
-        <div class="txt"><h3>Embassy documents</h3><p>The current MOFA application with its barcodes, and your embassy list, ready for A4.</p></div>
-        <div class="stack" aria-hidden="true"><img src="{{ $img('doc-embassy') }}" alt="" loading="lazy" width="560" height="792"><img src="{{ $img('doc-application') }}" alt="" loading="lazy" width="560" height="792"></div>
+        <div class="txt"><h3>Embassy documents</h3><p>The current MOFA application and the highlighted visa file, ready for A4.</p></div>
+        <div class="stack" aria-hidden="true"><img src="{{ $img('doc-visa') }}" alt="" loading="lazy" width="560" height="792"><img src="{{ $img('doc-application') }}" alt="" loading="lazy" width="560" height="792"></div>
       </article>
       <article class="card c12">
         <div class="txt"><h3>Manpower</h3><p>Every passenger in one list. Press the file icon, type the two picture codes, and the e-visa and Enjaz pages are saved as one highlighted PDF. Print the employment contract from the same line.</p></div>
-        <div class="pic"><img src="{{ $img('shot-manpower') }}" width="1600" height="1024" loading="lazy" alt="Illustration of the highlighted visa file with its barcode (sample data)"></div>
+        <div class="pic"><img src="{{ $img('shot-manpower') }}" width="1600" height="1024" loading="lazy" alt="The two pages of the visa file with personal details covered (sample)"></div>
       </article>
       <article class="card c6">
         <div class="txt"><h3>Agent Khata</h3><p>Every agent's bills, payments and balance. Print a statement or a voucher when they ask.</p></div>
@@ -329,8 +330,8 @@
     <div class="papers">
       @foreach([
         ['doc-application', 'MOFA application', 'Current format, with visa and application barcodes'],
-        ['doc-agreement', 'Employment contract', 'Arabic and English, with salary from the candidate record'],
-        ['doc-embassy', 'Embassy list', 'The submission list with your licence number'],
+        ['doc-visa', 'Visa file', 'The e-visa page, with the numbers the embassy checks highlighted'],
+        ['doc-enjaz', 'Visa information', 'The Enjaz page, joined to the same PDF'],
       ] as [$file, $title, $text])
         <div class="paper">
           <a href="{{ $img($file) }}" target="_blank" rel="noopener"><img src="{{ $img($file) }}" width="560" height="792" loading="lazy" alt="{{ $title }} preview (sample data)"></a>
@@ -338,7 +339,7 @@
         </div>
       @endforeach
     </div>
-    <p class="note">All names and numbers in these pictures are sample data.</p>
+    <p class="note">Pictures are samples: names and numbers are made up or covered.</p>
   </div>
 </section>
 
