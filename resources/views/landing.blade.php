@@ -109,10 +109,10 @@
   .card .pic img{width:100%;height:100%;object-fit:cover;object-position:right top}
   .c8{grid-column:span 8}.c4{grid-column:span 4}.c6{grid-column:span 6}
   .card.dark{background:var(--navy);color:#fff}.card.dark p{color:#d5e3f5}
-  .stack{position:relative;height:330px;margin-top:auto}
-  .stack img{position:absolute;width:52%;border-radius:4px;box-shadow:0 18px 36px -14px rgba(0,0,0,.55)}
-  .stack img:nth-child(1){left:12%;top:34px;transform:rotate(-7deg)}
-  .stack img:nth-child(2){right:10%;top:12px;transform:rotate(5deg)}
+  .stack{position:relative;height:400px;margin-top:auto}
+  .stack img{position:absolute;width:60%;height:auto;background:#fff;border-radius:4px;box-shadow:0 18px 36px -14px rgba(0,0,0,.55)}
+  .stack img:nth-child(1){left:6%;top:34px;transform:rotate(-7deg)}
+  .stack img:nth-child(2){right:4%;top:14px;transform:rotate(5deg)}
   .more{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;margin-top:20px}
   .mini{border:1px solid var(--line);border-radius:14px;padding:22px}
   .mini svg{color:var(--emerald);margin-bottom:14px}
@@ -120,7 +120,7 @@
 
   /* documents */
   .docs-band{background:var(--mist);margin-top:104px;padding:96px 0}
-  .papers{display:grid;grid-template-columns:repeat(4,1fr);gap:28px}
+  .papers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:36px;max-width:980px;margin:0 auto}
   .paper img{width:100%;height:auto;background:#fff;border:1px solid var(--line);box-shadow:0 24px 40px -28px rgba(10,35,66,.55);transition:transform .2s}
   .paper a:hover img,.paper a:focus-visible img{transform:translateY(-6px)}
   .paper h3{font-size:18px;margin-top:18px}.paper p{font-size:14px;color:var(--slate);margin-top:4px}
@@ -289,8 +289,8 @@
         <div class="pic"><img src="{{ $img('shot-passengers') }}" width="1600" height="1000" loading="lazy" alt="Passenger List with status filters (sample data)"></div>
       </article>
       <article class="card c4 dark">
-        <div class="txt"><h3>Embassy documents</h3><p>Application, forwarding letter, agreement and checklist, filled in with barcode and ready for A4.</p></div>
-        <div class="stack" aria-hidden="true"><img src="{{ $img('doc-application') }}" alt="" loading="lazy" width="560" height="792"><img src="{{ $img('doc-checklist') }}" alt="" loading="lazy" width="560" height="792"></div>
+        <div class="txt"><h3>Embassy documents</h3><p>The current MOFA application with its barcodes, and your embassy list, ready for A4.</p></div>
+        <div class="stack" aria-hidden="true"><img src="{{ $img('doc-embassy') }}" alt="" loading="lazy" width="560" height="792"><img src="{{ $img('doc-application') }}" alt="" loading="lazy" width="560" height="792"></div>
       </article>
       <article class="card c6">
         <div class="txt"><h3>Agent Khata</h3><p>Every agent's bills, payments and balance. Print a statement or a voucher when they ask.</p></div>
@@ -305,7 +305,7 @@
       @foreach([
         ['Embassy list', 'Build the submission list from your candidates and print it.', 'M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01'],
         ['MOFA Application', 'Keep the application with photo and visa barcode, and print it.', 'M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2M6 14h12v8H6z'],
-        ['Manpower PDF', 'Join the e-visa and Enjaz PDFs, with the key numbers highlighted.', 'M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5'],
+        ['Manpower PDF', 'Type the two picture codes. The e-visa and Enjaz pages come back as one highlighted PDF.', 'M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5'],
         ['Invoices and vouchers', 'Make invoices and payment vouchers and print several together.', 'M4 2v20l3-2 3 2 3-2 3 2 3-2 1 1V2l-1 1-3-1-3 2-3-2-3 2zM8 9h8M8 14h8'],
         ['Profit and loss', 'Expenses, due list and income for any period.', 'M3 3v18h18M7 15l4-4 3 3 5-6'],
         ['Medical and expiry alerts', 'Know which medical, MOFA or visa needs action first.', 'M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.700 21a2 2 0 0 1-3.400 0'],
@@ -320,13 +320,12 @@
 
 <section class="docs-band" id="documents">
   <div class="wrap">
-    <div class="head"><h2>Four documents from one entry</h2><p>Check each one on screen, then print it or download the whole file as one PDF.</p></div>
+    <div class="head"><h2>Today’s papers from one entry</h2><p>Check each one on screen, then print it or download it as a PDF.</p></div>
     <div class="papers">
       @foreach([
-        ['doc-application', 'Application form', 'Arabic and English, with barcode and photo box'],
-        ['doc-forwarding', 'Forwarding letter', 'Addressed to the consular section'],
+        ['doc-application', 'MOFA application', 'Current format, with visa and application barcodes'],
         ['doc-agreement', 'Employment agreement', 'Salary and terms from the candidate record'],
-        ['doc-checklist', 'Attachment checklist', 'Passport, visa, medical and clearance'],
+        ['doc-embassy', 'Embassy list', 'The submission list with your licence number'],
       ] as [$file, $title, $text])
         <div class="paper">
           <a href="{{ $img($file) }}" target="_blank" rel="noopener"><img src="{{ $img($file) }}" width="560" height="792" loading="lazy" alt="{{ $title }} preview (sample data)"></a>

@@ -135,6 +135,9 @@ or real candidate data.
 
 ## 9. Change log (add one entry per work session, newest first)
 
+- 2026-12-24 — Home page document pictures: the old four-document set (the embassy no longer takes
+  that format, per the owner) replaced by the current MOFA application, agreement and embassy list,
+  rendered from the real PDFs with sample data; stretched images fixed; screen shots retaken.
 - 2026-12-24 — Extension 0.3.4: the Visa Enjaz fetch also saves the applicant's photo and
   application date to the MOFA Application record (fill-only). The owner has no Enjaz account, so
   the logged-in photo sync never ran for them. Arabic name is still not collected.
