@@ -131,6 +131,11 @@ or real candidate data.
 
 ## 9. Change log (add one entry per work session, newest first)
 
+- 2026-12-24 — First real Visa Enjaz file (owner test) had a blank first page, no highlights and
+  the visa information split over two pages. Extension 0.3.1: highlights use !important (the site's
+  print CSS wipes backgrounds), page-break avoidance is lifted, visa information prints at 70%,
+  and the popup warns when the e-visa query returned the application form (visa not issued).
+  The two picture codes are the site's own check, one per page; they stay.
 - 2026-12-24 — Extension ZIP now has its files at the root: the extra inner folder made Windows
   "Extract All" users pick a folder without `manifest.json` ("Failed to load extension").
 - 2026-12-24 — Signed-in UI polish (owner: attractive, friendly, simple animation that never gets

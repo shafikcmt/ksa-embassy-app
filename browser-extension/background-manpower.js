@@ -26,12 +26,12 @@ async function mpManual(job) {
 }
 
 async function mpPrint(job) {
-  await mpAsk(job, 'highlight');
+  const marked = await mpAsk(job, 'highlight');
   const target = { tabId: job.tabId };
   await chrome.debugger.attach(target, '1.3');
   try {
-    const r = await chrome.debugger.sendCommand(target, 'Page.printToPDF', { printBackground: true, paperWidth: 8.27, paperHeight: 11.69, marginTop: 0.3, marginBottom: 0.3, marginLeft: 0.3, marginRight: 0.3 });
-    return r.data;
+    const r = await chrome.debugger.sendCommand(target, 'Page.printToPDF', { printBackground: true, scale: job.kind === 'enjaz' ? 0.7 : 1, paperWidth: 8.27, paperHeight: 11.69, marginTop: 0.3, marginBottom: 0.3, marginLeft: 0.3, marginRight: 0.3 });
+    return { pdf: r.data, issued: marked.issued !== false };
   } finally { await chrome.debugger.detach(target).catch(() => {}); }
 }
 
@@ -44,9 +44,9 @@ async function mpWait(job, seconds) {
     if (r.step === 'captcha') return r;
     if (r.step === 'result') {
       if (r.length === length) {   // the same twice in a row: the lists under the visa have arrived
-        const pdf = await mpPrint(job);
+        const made = await mpPrint(job);
         await mpClose();
-        return { step: 'done', pdf };
+        return { step: 'done', ...made };
       }
       length = r.length;
       await mpSleep(2000);

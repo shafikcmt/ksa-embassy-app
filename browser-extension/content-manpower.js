@@ -78,6 +78,13 @@
     return pageText().includes(v.visa_no);   // innerText leaves out what is typed in the boxes, so this is the answer
   }
 
+  // The site's print style removes every background with !important, so the mark must be !important too.
+  function paint(el) {
+    el.style.setProperty('background-color', '#fff200', 'important');
+    el.style.setProperty('-webkit-print-color-adjust', 'exact', 'important');
+    el.style.setProperty('print-color-adjust', 'exact', 'important');
+  }
+
   function highlight(values) {
     const words = values.filter((w) => w && String(w).length >= 5).map(String);
     const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
@@ -87,10 +94,22 @@
       const el = n.parentElement;
       if (!el || /^(SCRIPT|STYLE|TEXTAREA|OPTION)$/.test(el.tagName)) return;
       const mark = document.createElement('span');
-      mark.style.cssText = 'background:#fff200;-webkit-print-color-adjust:exact;print-color-adjust:exact';
+      paint(mark);
       el.insertBefore(mark, n); mark.appendChild(n);
     });
+    // The visa information page shows its values inside boxes, not as text.
+    document.querySelectorAll('input, textarea').forEach((i) => { if (words.some((w) => i.value.includes(w))) paint(i); });
   }
+
+  // The site forbids splitting rows and images, which pushed everything off an empty first page.
+  function allowPageBreaks() {
+    const style = document.createElement('style');
+    style.textContent = '@media print{*{page-break-before:auto!important;break-before:auto!important;page-break-inside:auto!important;break-inside:auto!important}}';
+    document.head.appendChild(style);
+  }
+
+  // An issued e-visa states how long it is valid; the application form does not.
+  const issued = () => /valid until|صالحة لغاية|صالحه لغاية/i.test(pageText());
 
   function clickSearch() {
     const input = captchaInput();
@@ -125,7 +144,8 @@
       } else if (cmd === 'highlight') {
         document.querySelectorAll('#vdp-btn, #vdp-toast').forEach((e) => e.remove());
         highlight([v.passport, v.visa_no, v.sponsor_id, v.application_no, v.name]);
-        sendResponse({ step: 'ok' });
+        allowPageBreaks();
+        sendResponse({ step: 'ok', issued: kind !== 'evisa' || issued() });
       }
     } catch (e) { sendResponse({ step: 'error', message: String(e && e.message || e).slice(0, 160) }); }
   });

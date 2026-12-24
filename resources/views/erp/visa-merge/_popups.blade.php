@@ -41,7 +41,7 @@
     var upload = @json(route('erp.visa-merge', ['upload' => 1]));
     var saveUrl = @json(url('erp/visa-merge'));
     var dlg = document.getElementById('mpDlg'), body = document.getElementById('mpBody'), edit = document.getElementById('mpEdit');
-    var version = null, waiting = {}, run = 0;
+    var version = null, waiting = {}, run = 0, notIssued = false;
 
     function post(msg) { msg.vdp = 'page'; window.postMessage(msg, location.origin); }
     window.addEventListener('message', function (e) {
@@ -57,7 +57,7 @@
             waiting[msg.id] = resolve; post(msg);
         });
     }
-    var ready = function () { return version && version.localeCompare('0.3.0', undefined, { numeric: true }) >= 0; };
+    var ready = function () { return version && version.localeCompare('0.3.1', undefined, { numeric: true }) >= 0; };
     var fallback = '<p class="mp-muted" style="margin-top:14px">Have the two PDFs already? <a href="' + upload + '">Upload them instead</a>.</p>';
 
     function show(html) { body.innerHTML = html; if (!dlg.open) dlg.showModal(); }
@@ -97,7 +97,7 @@
         busy(step, 'Opening the official page…');
         var r = await ask({ action: 'start', kind: kind, values: values });
         while (mine === run) {
-            if (r.step === 'done') return toFile(r.pdf);
+            if (r.step === 'done') { if (kind === 'evisa') notIssued = r.issued === false; return toFile(r.pdf); }
             if (r.step === 'captcha') {
                 var code = await codeForm(step, r);
                 if (mine !== run) break;
@@ -127,7 +127,8 @@
             var res = await fetch(saveUrl + '/' + id + '/file', { method: 'POST', headers: { 'X-CSRF-TOKEN': csrf, 'Accept': 'application/json' }, body: form });
             var json = await res.json();
             if (!res.ok) throw new Error(json.message || 'The file could not be saved.');
-            show('<p><strong>The file is ready.</strong> Check it once before you submit it.</p><div class="mp-row"><button type="button" class="mp-btn alt" data-reload>Back to list</button><a class="mp-btn" target="_blank" href="' + json.url + '">Open file</a></div>');
+            show('<p><strong>The file is ready.</strong> Check it once before you submit it.</p>'
+                + (notIssued ? '<p style="color:#b45309">The first part looks like the visa <b>application</b>, not an issued e-visa. If the visa is not issued yet, fetch again after it is.</p>' : '') + '<div class="mp-row"><button type="button" class="mp-btn alt" data-reload>Back to list</button><a class="mp-btn" target="_blank" href="' + json.url + '">Open file</a></div>');
         } catch (e) {
             if (mine !== run) return;
             show('<p style="color:#b91c1c">' + String(e.message).replace(/</g, '&lt;') + '</p><div class="mp-row"><button type="button" class="mp-btn" data-retry="' + id + '">Try again</button></div>' + fallback);
