@@ -1,4 +1,4 @@
-@extends('layouts.erp-app')
+@extends('layouts.agency-app')
 @section('title', 'Visa Enjaz file')
 @section('content')
 @include('erp.mofa-applications._styles')

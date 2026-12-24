@@ -19,7 +19,7 @@ class EnsurePageAccess
     /**
      * @param  Closure(Request): (Response)  $next
      */
-    public function handle(Request $request, Closure $next, string $module): Response
+    public function handle(Request $request, Closure $next, string ...$modules): Response
     {
         $user = auth()->user();
 
@@ -27,14 +27,17 @@ class EnsurePageAccess
             return redirect()->route('login');
         }
 
-        if (PagePermissions::userCanAccess($user, $module)) {
-            return $next($request);
+        // page-access:a,b lets in anyone who has either module.
+        foreach ($modules as $module) {
+            if (PagePermissions::userCanAccess($user, $module)) {
+                return $next($request);
+            }
         }
 
         // Restricted staff hitting a module they were not granted. Send them back
         // to the dashboard (always accessible) with a clear message rather than
         // rendering the page or leaking a 403 on a valid, tenant-owned URL.
-        $label = PagePermissions::MODULES[$module]['label'] ?? 'that section';
+        $label = PagePermissions::MODULES[$modules[0]]['label'] ?? 'that section';
 
         return redirect()->route('dashboard')->with(
             'error',

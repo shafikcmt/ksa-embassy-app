@@ -27,6 +27,24 @@ use App\Http\Controllers\Erp\VisaMergeController;
 use Illuminate\Support\Facades\Route;
 
 /*
+ * Manpower and the extension connection are everyday HR work, so staff need either HR or ERP
+ * access — not ERP. URLs and names stay under erp.* (the extension and saved links use them).
+ */
+Route::middleware(['auth', 'agency-access', 'page-access:hr,erp'])
+    ->prefix('erp')
+    ->name('erp.')
+    ->group(function () {
+        Route::get('/visa-merge', [VisaMergeController::class, 'index'])->name('visa-merge');
+        Route::post('/visa-merge', [VisaMergeController::class, 'store'])->name('visa-merge.store'); // stores nothing
+        Route::get('/visa-merge/{hr}/file', [VisaMergeController::class, 'file'])->whereNumber('hr')->name('visa-merge.file');
+        Route::post('/visa-merge/{hr}/file', [VisaMergeController::class, 'saveFile'])->whereNumber('hr')->name('visa-merge.file.save');
+        Route::post('/visa-merge/{hr}/parties', [VisaMergeController::class, 'parties'])->whereNumber('hr')->name('visa-merge.parties');
+        Route::get('/mofa-application/extension/download', [MofaApplicationController::class, 'downloadExtension'])->name('mofa-applications.extension.download');
+        Route::post('/mofa-application/extension/token', [MofaApplicationController::class, 'issueExtensionToken'])->name('mofa-applications.extension.token');
+        Route::delete('/mofa-application/extension/token', [MofaApplicationController::class, 'revokeExtensionTokens'])->name('mofa-applications.extension.revoke');
+    });
+
+/*
  * ERP Suite routes — E0 (shell + settings).
  *
  * Prefixed /erp, named erp.*, and gated behind the same stack every agency
@@ -40,11 +58,6 @@ Route::middleware(['auth', 'agency-access', 'page-access:erp'])
     ->group(function () {
         Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
         Route::get('/passengers', [PassengerController::class, 'index'])->name('passengers'); // read-only status board
-        Route::get('/visa-merge', [VisaMergeController::class, 'index'])->name('visa-merge');
-        Route::post('/visa-merge', [VisaMergeController::class, 'store'])->name('visa-merge.store'); // stores nothing
-        Route::get('/visa-merge/{hr}/file', [VisaMergeController::class, 'file'])->whereNumber('hr')->name('visa-merge.file');
-        Route::post('/visa-merge/{hr}/file', [VisaMergeController::class, 'saveFile'])->whereNumber('hr')->name('visa-merge.file.save');
-        Route::post('/visa-merge/{hr}/parties', [VisaMergeController::class, 'parties'])->whereNumber('hr')->name('visa-merge.parties');
 
         // ── E6b: Dashboard summary exports ────────────────────────────────────
         // Daily Summary PDF carries NO profit → admin-only (money-action
@@ -197,9 +210,6 @@ Route::middleware(['auth', 'agency-access', 'page-access:erp'])
             Route::get('/', [MofaApplicationController::class, 'index'])->name('index');
             Route::get('/check', [MofaApplicationController::class, 'check'])->name('check');
             Route::post('/preview', [MofaApplicationController::class, 'preview'])->name('preview');
-            Route::get('/extension/download', [MofaApplicationController::class, 'downloadExtension'])->name('extension.download');
-            Route::post('/extension/token', [MofaApplicationController::class, 'issueExtensionToken'])->name('extension.token');
-            Route::delete('/extension/token', [MofaApplicationController::class, 'revokeExtensionTokens'])->name('extension.revoke');
             Route::get('/{mofaApplication}/photo', [MofaApplicationController::class, 'photo'])->whereNumber('mofaApplication')->name('photo');
             Route::get('/{mofaApplication}', [MofaApplicationController::class, 'show'])->whereNumber('mofaApplication')->name('show');
             Route::middleware(['active-subscription'])->group(function () {

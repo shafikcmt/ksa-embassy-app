@@ -1,4 +1,4 @@
-@extends('layouts.erp-app')
+@extends('layouts.agency-app')
 @section('title', 'Manpower')
 @section('content')
 @include('erp.mofa-applications._styles')
@@ -53,4 +53,6 @@
     {{ $rows->links() }}
 </div>
 @include('erp.visa-merge._popups')
+{{-- Connects an installed extension here too, so HR-only staff never need the ERP pages. --}}
+@include('erp.mofa-applications._bridge')
 @endsection

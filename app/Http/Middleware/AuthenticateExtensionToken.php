@@ -29,8 +29,8 @@ class AuthenticateExtensionToken
             return response()->json(['ok' => false, 'message' => 'Not connected. Open MOFA Application in VisaDeskPro and press Connect.'], 401);
         }
 
-        if (! PagePermissions::userCanAccess($user, 'erp')) {
-            return response()->json(['ok' => false, 'message' => 'You do not have ERP access.'], 403);
+        if (! PagePermissions::userCanAccess($user, 'hr') && ! PagePermissions::userCanAccess($user, 'erp')) {
+            return response()->json(['ok' => false, 'message' => 'You do not have access to this.'], 403);
         }
 
         // Throttle the write bookkeeping to once a minute.

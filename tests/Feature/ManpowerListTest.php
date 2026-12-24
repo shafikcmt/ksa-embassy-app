@@ -68,4 +68,24 @@ class ManpowerListTest extends TestCase
         $this->assertSame('Company alpha', $hr->fresh()->visa->sponsor_name);
         $this->post(route('erp.visa-merge.parties', $other), ['second_party' => 'x'])->assertForbidden();
     }
+
+    public function test_hr_staff_reach_manpower_without_erp(): void
+    {
+        $this->seed(RolesPermissionsSeeder::class);
+        $plan = Plan::create(['name' => 'T', 'slug' => 't', 'price' => 0, 'duration_days' => 365, 'is_active' => true]);
+        $agency = Agency::create(['name' => 'gamma', 'slug' => 'gamma', 'status' => 'active']);
+        Subscription::create(['agency_id' => $agency->id, 'plan_id' => $plan->id, 'start_date' => now()->subDay(), 'end_date' => now()->addYear(), 'status' => 'active', 'payment_status' => 'paid', 'amount' => 0]);
+        $staff = User::create(['name' => 'staff', 'email' => 'staff@x.test', 'password' => 'secret1234', 'agency_id' => $agency->id, 'is_active' => true]);
+        $staff->assignRole('agency_staff');
+        $staff->givePermissionTo('access_hr', 'access_attendance');
+
+        $this->actingAs($staff)->get(route('erp.visa-merge'))->assertOk()
+            ->assertSee(route('attendance.index'), false)->assertDontSee('href="'.route('erp.dashboard').'"', false);
+        $this->get(route('erp.mofa-applications.extension.download'))->assertOk();
+        $this->get(route('attendance.index'))->assertOk();
+        $this->get(route('erp.dashboard'))->assertRedirect(route('dashboard'));
+
+        $staff->revokePermissionTo('access_hr');
+        $this->get(route('erp.visa-merge'))->assertRedirect(route('dashboard'));
+    }
 }

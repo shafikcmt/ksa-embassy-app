@@ -1,4 +1,4 @@
-@extends('layouts.agency-app')
+@extends(\App\Support\PagePermissions::userCanAccess(auth()->user(), 'erp') ? 'layouts.erp-app' : 'layouts.agency-app')
 @section('title', 'Attendance')
 @section('page-title', 'Attendance')
 

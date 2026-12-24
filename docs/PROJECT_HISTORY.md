@@ -135,6 +135,10 @@ or real candidate data.
 
 ## 9. Change log (add one entry per work session, newest first)
 
+- 2026-12-24 — Menu: Manpower is a top tab (HR or ERP access, no longer in the ERP sidebar),
+  Attendance moved into the ERP sidebar (top tab only for staff without ERP), License moved to the
+  account menu. Extension download/token/API also open to HR staff. Owner's rule: everyday work must
+  stay reachable from the top tabs for people who do not use ERP.
 - 2026-12-24 — First real Visa Enjaz file (owner test) had a blank first page, no highlights and
   the visa information split over two pages. Extension 0.3.1: highlights use !important (the site's
   print CSS wipes backgrounds), page-break avoidance is lifted, visa information prints at 70%,

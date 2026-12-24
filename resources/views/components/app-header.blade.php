@@ -18,15 +18,16 @@
         ['route' => 'dashboard',           'module' => null,           'icon' => 'bi-grid-1x2',       'label' => 'Dashboard',       'active' => request()->routeIs('dashboard')],
         ['route' => 'hr.index',            'module' => 'hr',           'icon' => 'bi-person-vcard',   'label' => 'HR / Candidates', 'active' => request()->routeIs('hr.index') || request()->routeIs('hr.create') || request()->routeIs('hr.edit') || request()->routeIs('hr.show')],
         ['route' => 'embassy-lists.index', 'module' => 'embassy_list', 'icon' => 'bi-list-ol',        'label' => 'Embassy Lists',   'active' => request()->routeIs('embassy-lists.*')],
-        ['route' => 'erp.dashboard',       'module' => 'erp',          'icon' => 'bi-cash-stack',     'label' => 'ERP',             'active' => request()->routeIs('erp.*')],
-        ['route' => 'attendance.index',    'module' => 'attendance',   'icon' => 'bi-calendar-check', 'label' => 'Attendance',      'active' => request()->routeIs('attendance.*')],
-    ], fn ($l) => $gate($l['module'])));
+        ['route' => 'erp.visa-merge',      'module' => $gate('hr') ? 'hr' : 'erp', 'icon' => 'bi-briefcase', 'label' => 'Manpower', 'active' => request()->routeIs('erp.visa-merge*')],
+        ['route' => 'erp.dashboard',       'module' => 'erp',          'icon' => 'bi-cash-stack',     'label' => 'ERP',             'active' => (request()->routeIs('erp.*') && ! request()->routeIs('erp.visa-merge*')) || ($gate('erp') && request()->routeIs('attendance.*'))],
+        // Attendance sits in the ERP sidebar; it stays here only for staff who have no ERP access.
+        ['route' => 'attendance.index',    'module' => $gate('erp') ? 'hidden' : 'attendance', 'icon' => 'bi-calendar-check', 'label' => 'Attendance', 'active' => request()->routeIs('attendance.*')],
+    ], fn ($l) => $l['module'] !== 'hidden' && $gate($l['module'])));
 
     // Secondary tabs — now top-level navbar items (were under the old More ▾).
     // "Documents / Print" was a redundant duplicate of HR (both → hr.index); removed.
     $secondaryNav = array_values(array_filter([
         ['route' => 'agents.index',  'module' => 'agents',  'icon' => 'bi-people',       'label' => 'Agents',      'active' => request()->routeIs('agents.*')],
-        ['route' => 'license.index', 'module' => 'license', 'icon' => 'bi-patch-check',  'label' => 'License',     'active' => request()->routeIs('license.*')],
         // Smart Notes intentionally lives in the ERP sidebar (erp-app), not the main nav.
     ], fn ($l) => $gate($l['module'])));
 
@@ -179,6 +180,10 @@
                         <x-ui.dropdown-item :href="route('staff.index')" icon="bi-people-fill"
                             @class(['bg-indigo-50 font-semibold' => request()->routeIs('staff.*')])>Staff Accounts</x-ui.dropdown-item>
                     @endif
+                    @if($gate('license'))
+                        <x-ui.dropdown-item :href="route('license.index')" icon="bi-patch-check"
+                            @class(['bg-indigo-50 font-semibold' => request()->routeIs('license.*')])>License</x-ui.dropdown-item>
+                    @endif
                     {{-- 4 · change password (all users) --}}
                     <x-ui.dropdown-item :href="route('password.edit')" icon="bi-key"
                         @class(['bg-indigo-50 font-semibold' => request()->routeIs('password.edit')])>Change Password</x-ui.dropdown-item>
@@ -247,6 +252,12 @@
                 </a>
                 <a href="{{ route('staff.index') }}" @click="mobileNav = false" @class([$drawerItem, $drawerOn => request()->routeIs('staff.*'), $drawerOff => ! request()->routeIs('staff.*')])>
                     <i class="bi bi-people-fill w-5 text-center text-base {{ request()->routeIs('staff.*') ? 'text-indigo-600' : 'text-slate-400' }}"></i><span>Staff Accounts</span>
+                </a>
+            @endif
+
+            @if($gate('license'))
+                <a href="{{ route('license.index') }}" @click="mobileNav = false" @class([$drawerItem, $drawerOn => request()->routeIs('license.*'), $drawerOff => ! request()->routeIs('license.*')])>
+                    <i class="bi bi-patch-check w-5 text-center text-base {{ request()->routeIs('license.*') ? 'text-indigo-600' : 'text-slate-400' }}"></i><span>License</span>
                 </a>
             @endif
 
