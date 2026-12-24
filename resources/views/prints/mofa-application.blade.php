@@ -38,7 +38,7 @@
     @if($photoSrc || ! empty($_allowNoPhoto))
         <a href="{{ $_downloadUrl }}">Download PDF</a>
         <button type="button" onclick="window.print()">Print</button>
-        @unless($photoSrc)<span style="background:#b45309;border-radius:6px;padding:7px 12px">No photo yet. It is added when you log in to Enjaz with the extension.</span>@endunless
+        @unless($photoSrc)<span style="background:#b45309;border-radius:6px;padding:7px 12px">No photo yet. It is added when you fetch the Visa Enjaz file in Manpower.</span>@endunless
     @else
         <span style="background:#b45309;border-radius:6px;padding:7px 12px;font:600 13px system-ui,sans-serif">Photo pending — fills automatically when you are logged in to Enjaz (PDF/Print unlock after that)</span>
     @endif

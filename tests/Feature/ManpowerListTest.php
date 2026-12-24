@@ -110,4 +110,28 @@ class ManpowerListTest extends TestCase
 
         $this->assertSame([['file' => 0, 'page' => 1]], $merger->textlessPages([$site, $scan]));
     }
+
+    public function test_the_fetched_photo_and_date_complete_the_application_without_overwriting(): void
+    {
+        \Illuminate\Support\Facades\Storage::fake('local');
+        $agency = Agency::create(['name' => 'delta', 'slug' => 'delta', 'status' => 'active']);
+        $hr = HrProfile::create(['agency_id' => $agency->id, 'full_name_en' => 'Worker Delta', 'nationality' => 'Bangladeshi', 'date_of_birth' => '1995-01-01', 'gender' => 'male']);
+        Passport::create(['hr_profile_id' => $hr->id, 'passport_number' => 'A00000009']);
+        $image = imagecreatetruecolor(200, 240);
+        ob_start(); imagejpeg($image); $photo = 'data:image/jpeg;base64,'.base64_encode(ob_get_clean());
+        $service = app(\App\Services\HrMofaApplicationService::class);
+
+        $service->completeFromVisaPages($hr, $photo, '2026/12/05', null);
+        $app = \App\Models\MofaApplication::forAgency($agency->id)->sole();
+        $first = $app->photo_path;
+        $this->assertNotNull($first);
+        $this->assertSame('2026-12-05', $app->application_date->format('Y-m-d'));
+        $this->assertNotNull($service->printData($hr)['photoSrc']);
+
+        $service->completeFromVisaPages($hr, $photo, '2027/01/01', null);
+        $app->refresh();
+        $this->assertSame($first, $app->photo_path);
+        $this->assertSame('2026-12-05', $app->application_date->format('Y-m-d'));
+        $this->assertSame('2026-12-05', $service->printData($hr)['app']->application_date->format('Y-m-d'));
+    }
 }

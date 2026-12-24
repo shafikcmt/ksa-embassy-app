@@ -82,6 +82,44 @@ class HrMofaApplicationService
         return $made;
     }
 
+    /**
+     * Saves the photo and application date found on the official visa pages. Fill-only: a photo or
+     * date already on the application stays. A deleted application is not brought back.
+     */
+    public function completeFromVisaPages(HrProfile $hr, ?string $photo, ?string $date, ?int $userId): void
+    {
+        $agencyId = (int) $hr->agency_id;
+        $hr->loadMissing(['passport', 'visa']);
+        $passport = strtoupper(trim((string) $hr->passport?->passport_number));
+        if ($passport === '' || (! $photo && ! $date)) {
+            return;
+        }
+
+        $app = MofaApplication::forAgency($agencyId)->where('passport_no', $passport)->latest('id')->first();
+        if (! $app) {
+            if (MofaApplication::onlyTrashed()->where('agency_id', $agencyId)->where('passport_no', $passport)->exists()) {
+                return;
+            }
+            $fields = $this->lookup->find($agencyId, $passport, known: $hr)['fields'];
+            $app = new MofaApplication(array_merge(MofaApplication::DEFAULTS, $fields, [
+                'agency_id' => $agencyId, 'hr_profile_id' => $hr->id, 'passport_no' => $passport,
+                'name' => $fields['name'] ?? $passport, 'source' => 'hr', 'status' => 'draft', 'created_by' => $userId,
+            ]));
+        }
+
+        if ($date && ! $app->application_date) {
+            $app->application_date = str_replace('/', '-', $date);
+        }
+        if ($photo && ! $app->photo_path && ($path = $this->photos->store($agencyId, $photo))) {
+            $app->photo_path = $path;
+        }
+        if ($app->photo_path && filled($app->application_no) && filled($app->visa_no)) {
+            $app->status = 'ready';
+        }
+        $app->updated_by = $userId;
+        $app->save();
+    }
+
     /** The PDF of $data (from printData() or the ERP module); $page limits it to one page. */
     public function download(array $data, string $filename, ?int $page = null): Response
     {

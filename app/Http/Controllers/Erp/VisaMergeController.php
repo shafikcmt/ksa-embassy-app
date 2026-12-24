@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\HrProfile;
 use App\Models\MofaApplication;
 use App\Services\PassengerBoardService;
+use App\Services\HrMofaApplicationService;
 use App\Services\VisaMergeService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -80,10 +81,11 @@ class VisaMergeController extends Controller
     }
 
     /** The two pages the extension fetched: join them and keep the file. */
-    public function saveFile(Request $request, HrProfile $hr, VisaMergeService $merger)
+    public function saveFile(Request $request, HrProfile $hr, VisaMergeService $merger, HrMofaApplicationService $mofa)
     {
         $this->authorize('view', $hr);
-        $request->validate(['evisa' => 'required|file|mimes:pdf|max:10240', 'enjaz' => 'required|file|mimes:pdf|max:10240']);
+        $data = $request->validate(['evisa' => 'required|file|mimes:pdf|max:10240', 'enjaz' => 'required|file|mimes:pdf|max:10240',
+            'photo' => 'nullable|string|max:9000000', 'application_date' => 'nullable|date_format:Y/m/d']);
 
         try {
             $paths = [$request->file('evisa')->getRealPath(), $request->file('enjaz')->getRealPath()];
@@ -94,6 +96,11 @@ class VisaMergeController extends Controller
             return response()->json(['message' => 'The fetched pages could not be joined.'], 422);
         }
         Storage::disk('local')->put($this->path($hr), $bytes);
+
+        // The photo and date on the fetched pages complete this passenger's MOFA Application.
+        if ($request->user()->agency?->activeSubscription?->isActive()) {
+            $mofa->completeFromVisaPages($hr, $data['photo'] ?? null, $data['application_date'] ?? null, $request->user()->id);
+        }
 
         return response()->json(['url' => route('erp.visa-merge.file', $hr)]);
     }

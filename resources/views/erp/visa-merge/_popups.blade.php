@@ -41,7 +41,7 @@
     var upload = @json(route('erp.visa-merge', ['upload' => 1]));
     var saveUrl = @json(url('erp/visa-merge'));
     var dlg = document.getElementById('mpDlg'), body = document.getElementById('mpBody'), edit = document.getElementById('mpEdit');
-    var version = null, waiting = {}, run = 0, notIssued = false;
+    var version = null, waiting = {}, run = 0, notIssued = false, applicant = {};
 
     function post(msg) { msg.vdp = 'page'; window.postMessage(msg, location.origin); }
     window.addEventListener('message', function (e) {
@@ -57,7 +57,7 @@
             waiting[msg.id] = resolve; post(msg);
         });
     }
-    var ready = function () { return version && version.localeCompare('0.3.3', undefined, { numeric: true }) >= 0; };
+    var ready = function () { return version && version.localeCompare('0.3.4', undefined, { numeric: true }) >= 0; };
     var fallback = '<p class="mp-muted" style="margin-top:14px">Have the two PDFs already? <a href="' + upload + '">Upload them instead</a>.</p>';
 
     function show(html) { body.innerHTML = html; if (!dlg.open) dlg.showModal(); }
@@ -97,7 +97,7 @@
         busy(step, 'Opening the official page…');
         var r = await ask({ action: 'start', kind: kind, values: values });
         while (mine === run) {
-            if (r.step === 'done') { if (kind === 'evisa') notIssued = r.issued === false; return toFile(r.pdf); }
+            if (r.step === 'done') { if (kind === 'evisa') { notIssued = r.issued === false; applicant = { photo: r.photo, application_date: r.application_date }; } return toFile(r.pdf); }
             if (r.step === 'captcha') {
                 var code = await codeForm(step, r);
                 if (mine !== run) break;
@@ -124,6 +124,8 @@
             var enjaz = await lookup(2, 'enjaz', v, mine); if (!enjaz) return;
             busy(2, 'Making the file…');
             var form = new FormData(); form.append('evisa', evisa, 'evisa.pdf'); form.append('enjaz', enjaz, 'enjaz.pdf');
+            if (applicant.photo) form.append('photo', applicant.photo);
+            if (applicant.application_date) form.append('application_date', applicant.application_date);
             var res = await fetch(saveUrl + '/' + id + '/file', { method: 'POST', headers: { 'X-CSRF-TOKEN': csrf, 'Accept': 'application/json' }, body: form });
             var json = await res.json();
             if (!res.ok) throw new Error(json.message || 'The file could not be saved.');

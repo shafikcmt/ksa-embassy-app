@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "VisaDeskPro Autofill",
-  "version": "0.3.3",
+  "version": "0.3.4",
   "description": "Send visa / application details from your own logged-in Enjaz tab to VisaDeskPro with one click.",
   "permissions": ["storage", "alarms", "debugger"],
   "host_permissions": ["__APP_MATCH__", "https://*.mofa.gov.sa/*", "https://*.enjazit.com.sa/*"],

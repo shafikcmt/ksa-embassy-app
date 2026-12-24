@@ -142,6 +142,35 @@
   // An issued e-visa states how long it is valid; the application form does not.
   const issued = () => /valid until|صالحة لغاية|صالحه لغاية/i.test(pageText());
 
+  // The result page carries the applicant's photo and the application date: taken for the passenger's record.
+  function applicant() {
+    const out = {};
+    const date = pageText().match(/(?:application date|order date|تاريخ الطلب)\s*:?\s*(\d{4}\/\d{2}\/\d{2})/i);
+    if (date) out.application_date = date[1];
+    const portraits = [...document.images].filter((i) => visible(i) && i.naturalWidth > 60 && i.naturalHeight / i.naturalWidth >= 1.05 && i.naturalHeight / i.naturalWidth <= 1.7)
+      .sort((a, b) => b.naturalWidth * b.naturalHeight - a.naturalWidth * a.naturalHeight);
+    for (const img of portraits) {
+      try {
+        if (!isPhoto(img)) continue;   // the site's big "V" watermark is portrait shaped too
+        const c = document.createElement('canvas');
+        c.width = img.naturalWidth; c.height = img.naturalHeight;
+        const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, 0, 0);
+        out.photo = c.toDataURL('image/jpeg', 0.92);
+        break;
+      } catch (e) { /* a picture from another site cannot be read */ }
+    }
+    return out;
+  }
+  /** A photograph is opaque and has many shades; a logo or watermark has a few and see-through parts. */
+  function isPhoto(img) {
+    const c = document.createElement('canvas'); c.width = 40; c.height = 50;
+    const g = c.getContext('2d'); g.drawImage(img, 0, 0, 40, 50);
+    const d = g.getImageData(0, 0, 40, 50).data, shades = new Set();
+    let solid = 0;
+    for (let i = 0; i < d.length; i += 4) if (d[i + 3] > 240) { solid++; shades.add((d[i] >> 4) + ',' + (d[i + 1] >> 4) + ',' + (d[i + 2] >> 4)); }
+    return solid > 1800 && shades.size > 30;
+  }
+
   function clickSearch() {
     const input = captchaInput();
     const scope = (input && input.form) || document;
@@ -181,9 +210,10 @@
         sendResponse(image && image !== sessionStorage.getItem('vdpCode') ? { step: 'captcha', image, message: 'That code or number was not accepted. Type the new code.' } : { step: 'pending' });
       } else if (cmd === 'highlight') {
         document.querySelectorAll('#vdp-btn, #vdp-toast').forEach((e) => e.remove());
+        const found = kind === 'evisa' ? applicant() : {};
         highlight(kind, [v.passport, v.visa_no, v.sponsor_id], v.passport);
         allowPageBreaks();
-        sendResponse({ step: 'ok', issued: kind !== 'evisa' || issued() });
+        sendResponse({ step: 'ok', issued: kind !== 'evisa' || issued(), ...found });
       }
     } catch (e) { sendResponse({ step: 'error', message: String(e && e.message || e).slice(0, 160) }); }
   });

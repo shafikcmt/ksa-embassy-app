@@ -31,7 +31,7 @@ async function mpPrint(job) {
   await chrome.debugger.attach(target, '1.3');
   try {
     const r = await chrome.debugger.sendCommand(target, 'Page.printToPDF', { printBackground: true, paperWidth: 8.27, paperHeight: 11.69, marginTop: 0.3, marginBottom: 0.3, marginLeft: 0.3, marginRight: 0.3 });
-    return { pdf: r.data, issued: marked.issued !== false };
+    return { pdf: r.data, issued: marked.issued !== false, photo: marked.photo, application_date: marked.application_date };
   } finally { await chrome.debugger.detach(target).catch(() => {}); }
 }
 

@@ -135,6 +135,9 @@ or real candidate data.
 
 ## 9. Change log (add one entry per work session, newest first)
 
+- 2026-12-24 — Extension 0.3.4: the Visa Enjaz fetch also saves the applicant's photo and
+  application date to the MOFA Application record (fill-only). The owner has no Enjaz account, so
+  the logged-in photo sync never ran for them. Arabic name is still not collected.
 - 2026-12-24 — First issued-visa file compared with the owner's reference. Extension 0.3.3 switches the
   site to English before searching (the reference was taken that way), prints the visa information at
   full size again, and highlights like the reference: visa no, name, passport, ref no, occupation on
