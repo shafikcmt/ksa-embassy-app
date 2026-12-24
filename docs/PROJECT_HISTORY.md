@@ -135,6 +135,10 @@ or real candidate data.
 
 ## 9. Change log (add one entry per work session, newest first)
 
+- 2026-12-24 — First issued-visa file compared with the owner's reference. Extension 0.3.3 switches the
+  site to English before searching (the reference was taken that way), prints the visa information at
+  full size again, and highlights like the reference: visa no, name, passport, ref no, occupation on
+  the card; the passenger's line in the issued list.
 - 2026-12-24 — Visa Enjaz file: the server drops pages with no text when joining (the blank first
   sheet). Extension 0.3.2 stops browser auto-translate from rewriting the official page. The e-visa
   card only exists once the visa is issued; before that the lookup returns the application form.

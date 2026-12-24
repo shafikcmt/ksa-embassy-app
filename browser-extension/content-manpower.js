@@ -89,18 +89,45 @@
     el.style.setProperty('print-color-adjust', 'exact', 'important');
   }
 
-  function highlight(values) {
-    const words = values.filter((w) => w && String(w).length >= 5).map(String);
-    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  const textNodes = (root) => {
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
     const nodes = [];
-    while (walker.nextNode()) { const n = walker.currentNode; if (words.some((w) => n.nodeValue.includes(w))) nodes.push(n); }
+    while (walker.nextNode()) {
+      const n = walker.currentNode, el = n.parentElement;
+      if (n.nodeValue.trim() && el && !/^(SCRIPT|STYLE|TEXTAREA|OPTION)$/.test(el.tagName)) nodes.push(n);
+    }
+    return nodes;
+  };
+  function mark(n) {
+    if (n.parentElement.dataset.vdpMark) return;
+    const span = document.createElement('span');
+    span.dataset.vdpMark = '1';
+    paint(span);
+    n.parentElement.insertBefore(span, n); span.appendChild(n);
+  }
+
+  // The e-visa card: the values the embassy checks stand on the same line as their English / Arabic label.
+  const CARD_LABELS = ['visano', 'رقمالتأشيرة', 'name', 'الاسم', 'passportno', 'رقمالجواز', 'refno', 'رقمالمستند', 'occupation', 'المهنة'];
+  // The whole cell's text without spaces or dots: a label may be broken over two lines.
+  const label = (n) => n.parentElement.textContent.replace(/[\s.:：]+/g, '').toLowerCase();
+  function highlightCard() {
+    const nodes = textNodes(document.body);
+    const box = (n) => { const r = document.createRange(); r.selectNodeContents(n); return r.getBoundingClientRect(); };
+    const labels = nodes.filter((n) => CARD_LABELS.includes(label(n))).map(box).filter((r) => r.height);
     nodes.forEach((n) => {
-      const el = n.parentElement;
-      if (!el || /^(SCRIPT|STYLE|TEXTAREA|OPTION)$/.test(el.tagName)) return;
-      const mark = document.createElement('span');
-      paint(mark);
-      el.insertBefore(mark, n); mark.appendChild(n);
+      if (CARD_LABELS.includes(label(n))) return;
+      const r = box(n), y = r.top + r.height / 2;
+      if (r.height && labels.some((l) => y >= l.top - 4 && y <= l.bottom + 4)) mark(n);
     });
+  }
+
+  function highlight(kind, values, passport) {
+    const words = values.filter((w) => w && String(w).length >= 5).map(String);
+    // The two machine-readable lines ("<<<") are left as they are.
+    textNodes(document.body).filter((n) => !n.nodeValue.includes('<<') && words.some((w) => n.nodeValue.includes(w))).forEach(mark);
+    if (kind === 'evisa') highlightCard();
+    // Visa information: the passenger's whole line in the list of issued visas.
+    else if (passport) [...document.querySelectorAll('tr')].filter((tr) => tr.textContent.includes(passport)).forEach((tr) => textNodes(tr).forEach(mark));
     // The visa information page shows its values inside boxes, not as text.
     document.querySelectorAll('input, textarea').forEach((i) => { if (words.some((w) => i.value.includes(w))) paint(i); });
   }
@@ -132,6 +159,13 @@
     const { cmd, kind, values: v } = msg;
     try {
       if (cmd === 'prepare') {
+        // The embassy copy is the English version of the site: switch once, with the site's own link.
+        const english = document.getElementById('en-US');
+        if (english && !sessionStorage.getItem('vdpEnglish')) {
+          sessionStorage.setItem('vdpEnglish', '1');
+          setTimeout(() => english.click(), 50);
+          sendResponse({ step: 'pending' }); return;
+        }
         sendResponse(fillForm(kind, v) ? captchaReply() : { step: 'pending' });
       } else if (cmd === 'submit') {
         const input = fillForm(kind, v) && captchaInput();
@@ -147,7 +181,7 @@
         sendResponse(image && image !== sessionStorage.getItem('vdpCode') ? { step: 'captcha', image, message: 'That code or number was not accepted. Type the new code.' } : { step: 'pending' });
       } else if (cmd === 'highlight') {
         document.querySelectorAll('#vdp-btn, #vdp-toast').forEach((e) => e.remove());
-        highlight([v.passport, v.visa_no, v.sponsor_id, v.application_no, v.name]);
+        highlight(kind, [v.passport, v.visa_no, v.sponsor_id], v.passport);
         allowPageBreaks();
         sendResponse({ step: 'ok', issued: kind !== 'evisa' || issued() });
       }

@@ -57,7 +57,7 @@
             waiting[msg.id] = resolve; post(msg);
         });
     }
-    var ready = function () { return version && version.localeCompare('0.3.2', undefined, { numeric: true }) >= 0; };
+    var ready = function () { return version && version.localeCompare('0.3.3', undefined, { numeric: true }) >= 0; };
     var fallback = '<p class="mp-muted" style="margin-top:14px">Have the two PDFs already? <a href="' + upload + '">Upload them instead</a>.</p>';
 
     function show(html) { body.innerHTML = html; if (!dlg.open) dlg.showModal(); }
