@@ -27,7 +27,7 @@
             VisaDesk<span class="text-emerald-300">Pro</span>
         </a>
 
-        <div class="relative z-10 max-w-md">
+        <div class="auth-rise relative z-10 max-w-md">
             <h2 class="text-4xl font-extrabold leading-tight tracking-tight">Complete Embassy File Solution for your agency</h2>
             <p class="mt-4 text-base leading-relaxed text-white/85">Manage HR records, MOFA, medical, stamping, delivery, invoices and print-ready KSA documents from one secure dashboard.</p>
             <ul class="mt-8 space-y-3 text-base font-medium">
@@ -43,8 +43,8 @@
         <div class="relative z-10 text-sm text-white/70">&copy; {{ date('Y') }} VisaDeskPro. All rights reserved.</div>
 
         {{-- Mosque silhouette --}}
-        <div class="pointer-events-none absolute inset-x-0 bottom-0 h-1/2 opacity-30">@include('landing._hero-scenes', ['scene' => 'haram'])</div>
-        <style>aside svg{width:100%;height:100%}</style>
+        <div class="auth-scene inset-x-0 bottom-0 h-1/2 opacity-30">@include('landing._hero-scenes', ['scene' => 'haram'])</div>
+        @include('auth._motion')
     </aside>
 
     {{-- Form --}}
@@ -52,7 +52,7 @@
         <div class="w-full max-w-xl">
             <a href="/" class="mb-6 flex items-center justify-center gap-2 text-2xl font-extrabold tracking-tight lg:hidden">VisaDesk<span class="text-sky-500">Pro</span></a>
 
-            <div class="rounded-2xl border border-slate-200 bg-white p-7 shadow-sm sm:p-9">
+            <div class="auth-card rounded-2xl border border-slate-200 bg-white p-7 shadow-sm sm:p-9">
                 <h1 class="text-2xl font-extrabold tracking-tight text-slate-900">Create your agency account</h1>
                 <p class="mt-1 text-base text-slate-600">Agency, HR &amp; Visa Document Management System</p>
 

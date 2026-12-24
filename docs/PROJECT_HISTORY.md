@@ -135,6 +135,8 @@ or real candidate data.
 
 ## 9. Change log (add one entry per work session, newest first)
 
+- 2026-12-24 — Login and Register pages animated like the home page (`auth/_motion.blade.php`; off with
+  reduced motion). Also fixed the oversized logo and tick icons on their blue panel.
 - 2026-12-24 — Payment Vouchers with an Enjaz Dollar (or "…dollar…") head ask for the dollar amount
   (new nullable `payment_vouchers.usd_amount`); paying the voucher copies it to the Expense, so the
   Dollar Purchased card and USD column on ERP → Expenses count it. Older vouchers: agency admin can add
