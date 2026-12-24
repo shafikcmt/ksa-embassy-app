@@ -193,16 +193,16 @@
             <table class="min-w-full text-sm">
                 <thead class="bg-slate-50 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
                     <tr>
-                        <th class="px-2.5 py-3">Date</th>
-                        <th class="px-2.5 py-3">Full Name</th>
-                        <th class="px-2.5 py-3">Passport</th>
-                        <th class="px-2.5 py-3 text-right">Amount</th>
-                        <th class="px-2.5 py-3 text-right">Extra MOFA</th>
-                        <th class="px-2.5 py-3 text-right">Total</th>
-                        <th class="px-2.5 py-3 text-right">Paid</th>
-                        <th class="px-2.5 py-3 text-right">Due</th>
-                        <th class="px-2.5 py-3">Status</th>
-                        <th class="px-2.5 py-3 text-right">Actions</th>
+                        <th class="px-2 py-3">Date</th>
+                        <th class="px-2 py-3">Full Name</th>
+                        <th class="px-2 py-3">Passport</th>
+                        <th class="px-2 py-3 text-right">Amount</th>
+                        <th class="px-2 py-3 text-right">Extra MOFA</th>
+                        <th class="px-2 py-3 text-right">Total</th>
+                        <th class="px-2 py-3 text-right">Paid</th>
+                        <th class="px-2 py-3 text-right">Due</th>
+                        <th class="px-2 py-3">Status</th>
+                        <th class="px-2 py-3 text-right">Actions</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-100">
@@ -223,19 +223,19 @@
                         @endphp
                         <tr class="hover:bg-slate-50" x-show="q === '' || $el.dataset.s.includes(q.toLowerCase())"
                             data-s="{{ \Illuminate\Support\Str::lower(trim(($d->full_name ?? '').' '.($d->passport_no ?? ''))) }}">
-                            <td class="px-2.5 py-3 whitespace-nowrap">{{ $d->delivery_date->format('d M Y') }}</td>
-                            <td class="px-2.5 py-3 font-medium text-slate-800">{{ $d->full_name }}</td>
-                            <td class="px-2.5 py-3">{{ $d->passport_no }}</td>
-                            <td class="px-2.5 py-3 text-right whitespace-nowrap text-slate-600">৳{{ number_format((float) $d->amount, 2) }}</td>
-                            <td class="px-2.5 py-3 text-right whitespace-nowrap text-slate-600">৳{{ number_format((float) $d->extra_mofa, 2) }}</td>
-                            <td class="px-2.5 py-3 text-right whitespace-nowrap font-semibold text-slate-800">৳{{ number_format((float) $d->total_amount, 2) }}</td>
-                            <td class="px-2.5 py-3 text-right whitespace-nowrap text-emerald-700">৳{{ number_format((float) $d->paid_amount, 2) }}</td>
-                            <td class="px-2.5 py-3 text-right whitespace-nowrap {{ $due > 0 ? 'font-semibold text-rose-600' : 'text-slate-400' }}">৳{{ number_format($due, 2) }}</td>
-                            <td class="px-2.5 py-3"><span class="rounded-full px-2 py-0.5 text-xs font-semibold {{ $statusChip[$d->status] ?? 'bg-slate-100 text-slate-600' }}">{{ $d->statusLabel() }}</span>@if($d->paymentMethodLabel())<div class="mt-1 text-xs text-slate-500">{{ $d->paymentMethodLabel() }}</div>@endif</td>
-                                                        <td class="px-2.5 py-3">
+                            <td class="px-2 py-3 whitespace-nowrap">{{ $d->delivery_date->format('d M Y') }}</td>
+                            <td class="px-2 py-3 font-medium text-slate-800">{{ $d->full_name }}</td>
+                            <td class="px-2 py-3">{{ $d->passport_no }}</td>
+                            <td class="px-2 py-3 text-right whitespace-nowrap text-slate-600">৳{{ number_format((float) $d->amount, 2) }}</td>
+                            <td class="px-2 py-3 text-right whitespace-nowrap text-slate-600">৳{{ number_format((float) $d->extra_mofa, 2) }}</td>
+                            <td class="px-2 py-3 text-right whitespace-nowrap font-semibold text-slate-800">৳{{ number_format((float) $d->total_amount, 2) }}</td>
+                            <td class="px-2 py-3 text-right whitespace-nowrap text-emerald-700">৳{{ number_format((float) $d->paid_amount, 2) }}</td>
+                            <td class="px-2 py-3 text-right whitespace-nowrap {{ $due > 0 ? 'font-semibold text-rose-600' : 'text-slate-400' }}">৳{{ number_format($due, 2) }}</td>
+                            <td class="px-2 py-3"><span class="rounded-full px-2 py-0.5 text-xs font-semibold {{ $statusChip[$d->status] ?? 'bg-slate-100 text-slate-600' }}">{{ $d->statusLabel() }}</span>@if($d->paymentMethodLabel())<div class="mt-1 text-xs text-slate-500">{{ $d->paymentMethodLabel() }}</div>@endif</td>
+                                                        <td class="px-2 py-3">
                                 @php $pill = 'inline-flex items-center gap-1 whitespace-nowrap rounded-lg px-2 py-1 text-xs font-semibold ring-1 ring-inset transition'; @endphp
-                                {{-- Buttons wrap inside a fixed width so every action stays visible (no sideways scroll). --}}
-                                <div class="ml-auto flex flex-wrap items-center justify-end gap-1" style="min-width: 8.5rem; max-width: 10.5rem">
+                                {{-- One row of actions on wide screens (owner's request), two by two below that; same text size. --}}
+                                <div class="ml-auto grid w-max grid-cols-2 items-center gap-1 min-[1500px]:flex min-[1500px]:justify-end">
                                     @if($canReceive && $due > 0)
                                     <button type="button" class="{{ $pill }} bg-emerald-50 text-emerald-700 ring-emerald-200 hover:bg-emerald-100"
                                             x-on:click="openPay(@js(['id' => $d->id, 'name' => $d->full_name, 'due' => number_format($due, 2, '.', '')]))"><i class="bi bi-cash-coin"></i> Receive</button>
@@ -255,7 +255,7 @@
                                                 'total_amount' => number_format((float) $d->total_amount, 2, '.', ''),
                                                 'status' => $d->status,
                                             ]))"><i class="bi bi-pencil"></i> Edit</button>
-                                    <form method="POST" action="{{ route('erp.delivery.destroy', $d) }}" onsubmit="return confirm('Delete this delivery?')">
+                                    <form class="flex" method="POST" action="{{ route('erp.delivery.destroy', $d) }}" onsubmit="return confirm('Delete this delivery?')">
                                         @csrf @method('DELETE')
                                         <button type="submit" class="{{ $pill }} bg-rose-50 text-rose-700 ring-rose-200 hover:bg-rose-100"><i class="bi bi-trash"></i> Delete</button>
                                     </form>
