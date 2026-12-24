@@ -108,7 +108,7 @@
   .card .pic{margin:auto 0 0 30px;border-radius:12px 0 0 0;overflow:hidden;border:1px solid var(--line);border-right:0;border-bottom:0;background:#fff}
   .card .pic img{width:100%;height:100%;object-fit:cover;object-position:right top}
   .c8{grid-column:span 8}.c4{grid-column:span 4}.c6{grid-column:span 6}
-  .c12{grid-column:span 12;flex-direction:row;align-items:center}.c12 .txt{flex:0 0 34%}.c12 .pic{flex:1;min-width:0}
+  .c12{grid-column:span 12;flex-direction:row;align-items:center}.c12 .txt{flex:0 0 34%}.c12 .pic{flex:1;min-width:0}.card.c12 .pic img{height:auto}
   .card.dark{background:var(--navy);color:#fff}.card.dark p{color:#d5e3f5}
   .stack{position:relative;height:400px;margin-top:auto}
   .stack img{position:absolute;width:60%;height:auto;background:#fff;border-radius:4px;box-shadow:0 18px 36px -14px rgba(0,0,0,.55)}
@@ -295,7 +295,7 @@
       </article>
       <article class="card c12">
         <div class="txt"><h3>Manpower</h3><p>Every passenger in one list. Press the file icon, type the two picture codes, and the e-visa and Enjaz pages are saved as one highlighted PDF. Print the employment contract from the same line.</p></div>
-        <div class="pic"><img src="{{ $img('shot-manpower') }}" width="1600" height="1000" loading="lazy" alt="Manpower list with the visa file and contract buttons (sample data)"></div>
+        <div class="pic"><img src="{{ $img('shot-manpower') }}" width="1600" height="1024" loading="lazy" alt="Illustration of the highlighted visa file with its barcode (sample data)"></div>
       </article>
       <article class="card c6">
         <div class="txt"><h3>Agent Khata</h3><p>Every agent's bills, payments and balance. Print a statement or a voucher when they ask.</p></div>
@@ -329,7 +329,7 @@
     <div class="papers">
       @foreach([
         ['doc-application', 'MOFA application', 'Current format, with visa and application barcodes'],
-        ['doc-agreement', 'Employment agreement', 'Salary and terms from the candidate record'],
+        ['doc-agreement', 'Employment contract', 'Arabic and English, with salary from the candidate record'],
         ['doc-embassy', 'Embassy list', 'The submission list with your licence number'],
       ] as [$file, $title, $text])
         <div class="paper">
