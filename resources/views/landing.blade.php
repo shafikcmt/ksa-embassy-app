@@ -106,16 +106,25 @@
   .head h2{font-size:clamp(30px,3.2vw,44px);font-weight:800}
   .head p{margin-top:14px;font-size:17px;color:var(--slate)}
 
-  /* flights between sections */
-  .flight{padding:40px 0 0;pointer-events:none}
-  .flight svg{width:100%;max-width:1200px;height:auto;margin:0 auto;overflow:visible}
-  .flight .way{fill:none;stroke:#8fa9c9;stroke-width:2;stroke-dasharray:7 9}
-  .flight circle{fill:var(--amber)}.flight text{font:600 15px 'Inter',sans-serif;fill:var(--slate)}
-  .flight .jet{fill:var(--navy)}.flight .still{display:none}
-  .flight+.block{padding-top:24px}.flight+.docs-band{margin-top:40px}
+  /* the sky behind the page */
+  .sky{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none}
+  .sky svg{width:100%;height:100%;max-width:none}
+  .sky .way{fill:none;stroke:#5b83b8;stroke-width:1.5;stroke-linecap:round;stroke-dasharray:2 10;opacity:.45}
+  .sky .jet{fill:var(--navy);opacity:.45}
+  .beam{position:absolute;width:560px;height:560px;border-radius:50%;background:radial-gradient(closest-side,rgba(242,169,59,.22),transparent)}
+  .beam.one{left:-220px;top:-80px}
+  .beam.two{right:-240px;bottom:-60px;background:radial-gradient(closest-side,rgba(14,159,110,.2),transparent)}
+  /* where the browser supports it, scrolling carries the two lights across the screen */
+  @supports (animation-timeline:scroll()){
+    .beam.one{animation:sweep-r linear both;animation-timeline:scroll(root)}
+    .beam.two{animation:sweep-l linear both;animation-timeline:scroll(root)}
+  }
+  @keyframes sweep-r{0%{transform:translate(0,0)}25%{transform:translate(75vw,30vh)}50%{transform:translate(10vw,55vh)}75%{transform:translate(70vw,15vh)}100%{transform:translate(20vw,45vh)}}
+  @keyframes sweep-l{0%{transform:translate(0,0)}25%{transform:translate(-70vw,-40vh)}50%{transform:translate(-5vw,-65vh)}75%{transform:translate(-75vw,-20vh)}100%{transform:translate(-25vw,-50vh)}}
+  main,.trust,footer{position:relative;z-index:1}
   .quick{padding:64px 0 0}
   .quick h2{font-size:24px;margin-bottom:16px}
-  .build{margin-top:104px;background:var(--night);color:#fff;padding:96px 0}
+  .build{margin-top:104px;background:rgba(10,35,66,.93);color:#fff;padding:96px 0}
   .build .head p{color:#c9d8ec}
   .offers{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-bottom:36px}
   .offer{border:1px solid rgba(255,255,255,.14);border-radius:18px;padding:26px;transition:transform .2s,border-color .2s}
@@ -146,7 +155,7 @@
   .mini h3{font-size:18px}.mini p{font-size:14px;color:var(--slate);margin-top:6px}
 
   /* documents */
-  .docs-band{background:var(--mist);margin-top:104px;padding:96px 0}
+  .docs-band{background:rgba(238,244,250,.72);margin-top:104px;padding:96px 0}
   .papers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:36px;max-width:980px;margin:0 auto}
   .paper img{width:100%;height:auto;background:#fff;border:1px solid var(--line);box-shadow:0 24px 40px -28px rgba(10,35,66,.55);transition:transform .2s}
   .paper a:hover img,.paper a:focus-visible img{transform:translateY(-6px)}
@@ -167,7 +176,7 @@
 
   /* faq + links */
   .links{display:flex;flex-wrap:wrap;gap:10px}
-  .links a{border:1px solid var(--line);border-radius:999px;padding:9px 16px;font-size:14px;font-weight:500}
+  .links a{background:#fff;border:1px solid var(--line);border-radius:999px;padding:9px 16px;font-size:14px;font-weight:500}
   .links a:hover{border-color:var(--navy);color:var(--navy)}
 
   .closing{position:relative;margin-top:104px;background:var(--navy);color:#fff;text-align:center;padding:80px 0 150px;overflow:hidden}
@@ -208,7 +217,7 @@
     .stop{display:grid;grid-template-columns:52px 1fr;column-gap:14px;text-align:left;padding:0}
     .stop i{grid-row:span 2;margin:0}
     .stop::after{display:none}
-    .flight{padding-top:28px}.flight text{display:none}.quick{padding-top:44px}.build{margin-top:56px;padding:64px 0}
+    .beam{width:360px;height:360px}.quick{padding-top:44px}.build{margin-top:56px;padding:64px 0}
     .block{padding-top:72px}.docs-band{margin-top:72px;padding:64px 0}.closing{margin-top:72px}
     .card .pic{margin-left:20px;height:210px}.card .txt{padding:24px 22px}
     .more{grid-template-columns:1fr}
@@ -218,7 +227,8 @@
   }
   @media(prefers-reduced-motion:reduce){
     html{scroll-behavior:auto}
-    .route .moving,.flight .moving{display:none}.route .still,.flight .still{display:block}
+    .route .moving,.sky .moving{display:none}.route .still{display:block}
+    .beam{animation:none}
     .offer{transition:none}
     .paper img{transition:none}
     .hero-papers img{animation:none!important}
@@ -263,6 +273,8 @@
     </div>
   </div>
 </header>
+
+@include('landing._sky')
 
 <main id="top">
 <section class="hero">
@@ -315,8 +327,6 @@
   </div>
 </section>
 
-@include('landing._flight', ['id' => 'fly-1', 'from' => 'Dhaka', 'to' => 'Jeddah'])
-
 <section class="block" id="features">
   <div class="wrap">
     <div class="head"><h2>Your whole agency desk in one place</h2><p>Type a candidate's details once. The documents, the processing stages and the accounts all use the same record.</p></div>
@@ -359,8 +369,6 @@
   </div>
 </section>
 
-@include('landing._flight', ['id' => 'fly-2', 'from' => 'Dhaka', 'to' => 'Dammam', 'westward' => true, 'dur' => 15])
-
 <section class="docs-band" id="documents">
   <div class="wrap">
     <div class="head"><h2>Today’s papers from one entry</h2><p>Check each one on screen, then print it or download it as a PDF.</p></div>
@@ -379,8 +387,6 @@
     <p class="note">Pictures are samples: names and numbers are made up or covered.</p>
   </div>
 </section>
-
-@include('landing._flight', ['id' => 'fly-3', 'from' => 'Dhaka', 'to' => 'Madinah'])
 
 <section class="block" id="how">
   <div class="wrap start">
@@ -424,8 +430,6 @@
     <a href="{{ $waUrl ?: ($devUrl ?: '#contact') }}" @if($waUrl || $devUrl) target="_blank" rel="noopener" @endif class="btn btn-go btn-hero">Tell us your idea</a>
   </div>
 </section>
-
-@include('landing._flight', ['id' => 'fly-4', 'from' => 'Dhaka', 'to' => 'Riyadh', 'westward' => true])
 
 <section class="block" id="faq">
   <div class="wrap faq">

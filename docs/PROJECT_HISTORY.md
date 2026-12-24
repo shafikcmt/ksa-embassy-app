@@ -135,8 +135,9 @@ or real candidate data.
 
 ## 9. Change log (add one entry per work session, newest first)
 
-- 2026-12-24 — Home page, after the owner compared it with medtesthub.com: flights between sections
-  (`landing/_flight.blade.php`), Important links moved under the hero, a "custom software" section
+- 2026-12-24 — Home page, after the owner compared it with medtesthub.com: a fixed "sky" behind the
+  whole page (`landing/_sky.blade.php`: routes, planes, soft lights; replaced the first try of
+  flight bands between sections), Important links moved under the hero, a "custom software" section
   (owner's own offer; button opens WhatsApp, else the developer site). No blog, stock photos or
   invented numbers were added.
 - 2026-12-24 — Home hero made lighter (owner: too much text, big paired buttons): short lead, one
