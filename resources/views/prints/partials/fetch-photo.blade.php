@@ -1,13 +1,16 @@
 {{-- One click: the extension opens the official visa lookup, the agent types its picture code,
      and the applicant's photo is saved to this application. The extension must be installed. --}}
+@php
+    $lookup = ['passport' => (string) $app->passport_no, 'nationality' => (string) $app->nationality,
+        'visa_type' => (string) $app->visa_type, 'mission' => (string) $app->saudi_mission];
+@endphp
 <dialog id="phDlg" style="border:0;border-radius:14px;padding:20px;width:min(400px,calc(100vw - 32px));font:500 14px/1.5 system-ui,sans-serif;box-shadow:0 24px 60px rgba(15,23,42,.3)">
     <div id="phBody" aria-live="polite"></div>
     <form method="dialog" style="text-align:right;margin-top:12px"><button style="border:0;background:none;color:#64748b;cursor:pointer">Close</button></form>
 </dialog>
 <script>
 (function () {
-    var values = @json(['passport' => (string) $app->passport_no, 'nationality' => (string) $app->nationality,
-        'visa_type' => (string) $app->visa_type, 'mission' => (string) $app->saudi_mission]);
+    var values = @json($lookup);
     var saveUrl = @json($_photoUrl), csrf = @json(csrf_token());
     var download = @json(route('erp.mofa-applications.extension.download'));
     var dlg = document.getElementById('phDlg'), body = document.getElementById('phBody');
