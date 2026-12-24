@@ -73,19 +73,25 @@
   .menu nav a{padding:11px 10px;font-weight:500}
 
   /* hero */
-  .hero{position:relative;background:var(--night);color:#fff;padding:118px 0 160px;overflow:hidden}
+  .hero{position:relative;background:var(--night);color:#fff;padding:112px 0 140px;overflow:hidden}
   .route{position:absolute;left:0;top:0;width:100%;height:112px;pointer-events:none}
   .route text{font:600 15px 'Inter',sans-serif;fill:#b9cbe2}
   .route .still{display:none}
-  .hero-grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:52px;align-items:center;position:relative}
-  .hero h1{font-size:clamp(38px,4.3vw,60px);font-weight:800}
+  .hero-grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:48px;align-items:center;position:relative}
+  .hero h1{font-size:clamp(36px,4.6vw,64px);font-weight:800;line-height:1.08}
   .hero h1 .grad{color:var(--amber)}
-  .hero .lead{margin-top:20px;font-size:18px;color:#c9d8ec;max-width:46ch}
-  .cta-row{display:flex;flex-wrap:wrap;gap:12px;margin-top:32px}
-  .free{margin-top:18px;font-size:15px;color:#c9d8ec}.free b{color:#fff}
+  .hero .lead{margin-top:22px;font-size:18px;color:#c9d8ec;max-width:40ch}
+  .cta-row{display:flex;flex-wrap:wrap;align-items:center;gap:14px 20px;margin-top:32px}
+  .btn-hero{min-height:48px;padding:0 30px;border-radius:999px;font-size:16px}
+  .free{font-size:14px;color:#c9d8ec}
+  .hero-papers{position:relative;width:100%;max-width:500px;margin:0 auto;aspect-ratio:1/.98}
+  .hero-papers img{position:absolute;width:62%;height:auto;background:#fff;border-radius:8px;box-shadow:0 36px 60px -26px rgba(0,0,0,.7)}
+  .hero-papers img:nth-child(1){left:3%;top:2%;transform:rotate(-8deg);animation:fan-l .9s ease-out both}
+  .hero-papers img:nth-child(2){right:3%;top:8%;transform:rotate(5deg);animation:fan-r .9s ease-out both}
+  @keyframes fan-l{from{transform:translateX(24%) rotate(0)}}
+  @keyframes fan-r{from{transform:translateX(-24%) rotate(0)}}
   .screen{border-radius:14px;overflow:hidden;background:#fff;border:1px solid rgba(255,255,255,.16);box-shadow:0 40px 80px -30px rgba(0,0,0,.6)}
   .screen img{width:100%;height:auto}
-  .hero .screen{margin-right:-40px}
 
   /* passenger stages */
   .stages{position:relative;margin-top:-86px}
@@ -173,7 +179,6 @@
   @media(max-width:1080px){
     .nav-links{display:none}.menu{display:block}
     .hero-grid,.start,.two{grid-template-columns:1fr}
-    .hero .screen{margin-right:0}
     .c8,.c4,.c6{grid-column:span 12}.c12{flex-direction:column;align-items:stretch}.c12 .txt{flex:none}
     .more{grid-template-columns:repeat(2,1fr)}
     .papers{grid-template-columns:repeat(2,1fr)}
@@ -198,6 +203,7 @@
     html{scroll-behavior:auto}
     .route .moving{display:none}.route .still{display:block}
     .paper img{transition:none}
+    .hero-papers img{animation:none!important}
   }
 </style>
 @vite(['resources/js/landing.js'])
@@ -256,15 +262,17 @@
       <p class="lead">{{ $site['site_hero_lead'] }}</p>
       <div class="cta-row">
         @auth
-          <a href="{{ $dashUrl }}" class="btn btn-go btn-lg">Go to Dashboard</a>
+          <a href="{{ $dashUrl }}" class="btn btn-go btn-hero">Go to Dashboard</a>
         @else
-          @if($canRegister)<a href="{{ route('register') }}" class="btn btn-go btn-lg" data-track="cta-register">{{ $site['site_cta_text'] }}</a>@endif
-          <a href="{{ route('login') }}" class="btn btn-ghost-dark btn-lg">Login</a>
+          @if($canRegister)<a href="{{ route('register') }}" class="btn btn-go btn-hero" data-track="cta-register">{{ $site['site_cta_text'] }}</a>@endif
+          <span class="free">30 days free with your RL number</span>
         @endauth
       </div>
-      <p class="free"><b>First 30 days free, every feature.</b> Register with your RL number.</p>
     </div>
-    <div class="screen"><img src="{{ $img('shot-passengers') }}" width="1600" height="1000" fetchpriority="high" alt="Passenger List screen: each passenger with medical, MOFA, visa and BMET status (sample data)"></div>
+    <div class="hero-papers">
+      <img src="{{ $img('doc-visa') }}" width="900" height="1273" alt="Visa file with personal details covered (sample)">
+      <img src="{{ $img('doc-application') }}" width="900" height="1273" fetchpriority="high" alt="MOFA application with barcodes (sample data)">
+    </div>
   </div>
 </section>
 

@@ -135,6 +135,9 @@ or real candidate data.
 
 ## 9. Change log (add one entry per work session, newest first)
 
+- 2026-12-24 — Home hero made lighter (owner: too much text, big paired buttons): short lead, one
+  pill button, Login stays in the top bar, two fanned sample papers instead of the ERP screenshot.
+  Migration updates the saved hero lead / button text only where still the old stock wording.
 - 2026-12-24 — Home page document pictures: the old four-document set (the embassy no longer takes
   that format, per the owner) replaced by the current MOFA application, agreement and embassy list,
   rendered from the real PDFs with sample data; stretched images fixed; screen shots retaken.
