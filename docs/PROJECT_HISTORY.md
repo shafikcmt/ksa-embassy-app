@@ -137,7 +137,7 @@ or real candidate data.
 
 - 2026-12-24 — Owner's request: ERP → Delivery lists only `delivered` files (page, totals, print, CSV).
   Pending/ready rows stay in the database; "Add Delivery" with their passport completes that row.
-- 2026-12-24 — Delivery table: actions and names on one line; ERP sidebar narrowed (w-52) and content
+- 2026-12-24 — Delivery table: actions and names on one line; ERP sidebar narrowed (13.5rem) and content
   padding reduced on all ERP pages. Below 1500px the passport shows under the name.
 - 2026-12-24 — Register form in two columns so it fits without scrolling at 100% zoom (desktop).
 - 2026-12-24 — Login and Register pages animated like the home page (`auth/_motion.blade.php`; off with

@@ -94,7 +94,7 @@
         ['route' => 'notes.index',     'active' => false,                                  'icon' => 'bi-journal-text',      'label' => 'Smart Notes'],
     ];
 
-    $erpItem = 'group flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium transition-colors';
+    $erpItem = 'group flex items-center gap-2 whitespace-nowrap rounded-lg px-2.5 py-2 text-sm font-medium transition-colors';
     $erpOn   = 'bg-emerald-50 text-emerald-700';
     $erpOff  = 'text-slate-600 hover:bg-slate-100 hover:text-slate-900';
 @endphp
@@ -117,7 +117,7 @@
 
         {{-- ERP secondary sidebar — BELOW the persistent header (top-16), light theme --}}
         <aside :class="erpNav ? 'translate-x-0' : '-translate-x-full'"
-               class="fixed left-0 top-16 z-40 flex h-[calc(100vh-4rem)] w-52 flex-col border-r border-slate-200 bg-white transition-transform duration-200 lg:translate-x-0">
+               class="fixed left-0 top-16 z-40 flex h-[calc(100vh-4rem)] w-[13.5rem] flex-col border-r border-slate-200 bg-white transition-transform duration-200 lg:translate-x-0">
             <div class="flex items-center gap-2.5 border-b border-slate-100 px-4 py-3.5">
                 <span class="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-gradient-to-br from-emerald-500 via-teal-500 to-cyan-600 text-white">
                     <i class="bi bi-cash-stack text-sm"></i>
@@ -125,7 +125,7 @@
                 <div class="truncate text-sm font-bold text-slate-900">ERP</div>
             </div>
 
-            <nav class="flex-1 overflow-y-auto px-3 py-3">
+            <nav class="flex-1 overflow-y-auto px-2 py-3">
                 @foreach($erpNav as $link)
                     @if(isset($link['heading']))
                         <div class="erp-nav-heading">{{ $link['heading'] }}</div>
@@ -167,8 +167,8 @@
         </aside>
 
         {{-- Content column --}}
-        <div class="lg:pl-52">
-            <main class="erp-main p-4">
+        <div class="lg:pl-[13.5rem]">
+            <main class="erp-main p-3 sm:p-3.5">
                 @if(session('success'))
                     <div x-data="{ show: true }" x-show="show" class="mb-4 flex items-start gap-2.5 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
                         <i class="bi bi-check-circle-fill mt-0.5 text-emerald-500"></i>
