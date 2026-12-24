@@ -211,6 +211,7 @@ Route::middleware(['auth', 'agency-access', 'page-access:erp'])
             Route::get('/check', [MofaApplicationController::class, 'check'])->name('check');
             Route::post('/preview', [MofaApplicationController::class, 'preview'])->name('preview');
             Route::get('/{mofaApplication}/photo', [MofaApplicationController::class, 'photo'])->whereNumber('mofaApplication')->name('photo');
+            Route::post('/{mofaApplication}/photo', [MofaApplicationController::class, 'saveFetchedPhoto'])->whereNumber('mofaApplication')->name('photo.fetch');
             Route::get('/{mofaApplication}', [MofaApplicationController::class, 'show'])->whereNumber('mofaApplication')->name('show');
             Route::middleware(['active-subscription'])->group(function () {
                 Route::get('/add', [MofaApplicationController::class, 'create'])->name('create');

@@ -8,6 +8,7 @@ use App\Models\GeneratedDocument;
 use App\Models\HrProfile;
 use App\Services\BarcodeService;
 use App\Services\HrMofaApplicationService;
+use Illuminate\Http\Request;
 use App\Services\PdfGeneratorService;
 use App\Support\PrintDataMapper;
 
@@ -36,7 +37,20 @@ class DocumentController extends Controller
             '_downloadUrl'  => route('hr.download.mofa-application', array_filter(['hr' => $hr->id, 'page' => $page])),
             '_backUrl'      => route('hr.index'),
             '_editUrl'      => route('hr.edit', $hr),
+            '_photoUrl'     => route('hr.mofa-application.photo', $hr),
         ]);
+    }
+
+    /** The applicant photo (and application date) the extension read from the official visa page. */
+    public function saveMofaPhoto(Request $request, HrProfile $hr, HrMofaApplicationService $mofa)
+    {
+        $this->authorizeHr($hr);
+        abort_unless((bool) $request->user()->agency?->activeSubscription?->isActive(), 403, 'Subscription expired.');
+        $data = $request->validate(['photo' => 'required|string|max:9000000', 'application_date' => 'nullable|date_format:Y/m/d']);
+
+        $mofa->completeFromVisaPages($hr, $data['photo'], $data['application_date'] ?? null, $request->user()->id);
+
+        return response()->json(['ok' => true]);
     }
 
     public function downloadMofaApplication(HrProfile $hr, HrMofaApplicationService $mofa)

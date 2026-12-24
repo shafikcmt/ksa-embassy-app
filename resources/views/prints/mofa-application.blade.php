@@ -35,14 +35,20 @@
     <span style="flex:1"></span>
     <a class="ghost" href="{{ $_backUrl }}">Back</a>
     <a class="ghost" href="{{ $_editUrl }}">Edit</a>
+    @if(! $photoSrc && ! empty($_photoUrl))
+        <button type="button" id="phBtn" style="background:#047857">ছবি আনুন · Fetch photo</button>
+    @endif
     @if($photoSrc || ! empty($_allowNoPhoto))
         <a href="{{ $_downloadUrl }}">Download PDF</a>
         <button type="button" onclick="window.print()">Print</button>
-        @unless($photoSrc)<span style="background:#b45309;border-radius:6px;padding:7px 12px">No photo yet. It is added when you fetch the Visa Enjaz file in Manpower.</span>@endunless
+        @unless($photoSrc)<span style="background:#b45309;border-radius:6px;padding:7px 12px">No photo yet</span>@endunless
     @else
-        <span style="background:#b45309;border-radius:6px;padding:7px 12px;font:600 13px system-ui,sans-serif">Photo pending — fills automatically when you are logged in to Enjaz (PDF/Print unlock after that)</span>
+        <span style="background:#b45309;border-radius:6px;padding:7px 12px;font:600 13px system-ui,sans-serif">Photo pending — PDF/Print unlock after the photo arrives</span>
     @endif
 </div>
+@if(! $photoSrc && ! empty($_photoUrl))
+    @include('prints.partials.fetch-photo')
+@endif
 @endunless
 @foreach($pages as $shapes)
 <svg class="sheet" viewBox="0 0 594.96 841.92" xmlns="http://www.w3.org/2000/svg">

@@ -152,6 +152,7 @@ Route::middleware(['auth', 'agency-access'])->group(function () {
         Route::get('/hr/{hr}/print/full-file', [DocumentController::class, 'previewFullFile'])->name('hr.print.full-file');
         Route::get('/hr/{hr}/print/mofa-application', [DocumentController::class, 'previewMofaApplication'])->name('hr.print.mofa-application');
         Route::get('/hr/{hr}/download/mofa-application', [DocumentController::class, 'downloadMofaApplication'])->name('hr.download.mofa-application');
+        Route::post('/hr/{hr}/mofa-application/photo', [DocumentController::class, 'saveMofaPhoto'])->name('hr.mofa-application.photo');
         Route::get('/hr/{hr}/download/application', [DocumentController::class, 'downloadApplication'])->name('hr.download.application');
         Route::get('/hr/{hr}/download/forwarding-letter', [DocumentController::class, 'downloadForwardingLetter'])->name('hr.download.forwarding-letter');
         Route::get('/hr/{hr}/download/employment-agreement', [DocumentController::class, 'downloadEmploymentAgreement'])->name('hr.download.employment-agreement');

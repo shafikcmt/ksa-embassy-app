@@ -204,7 +204,32 @@ class MofaApplicationController extends Controller
             '_downloadUrl' => $request->fullUrlWithQuery(['download' => 1]),
             '_backUrl'     => route('erp.mofa-applications.index'),
             '_editUrl'     => route('erp.mofa-applications.edit', $mofaApplication),
+            '_photoUrl'    => route('erp.mofa-applications.photo.fetch', $mofaApplication),
         ]);
+    }
+
+    /** Photo read from the official visa page. Fill-only: a saved photo or date stays. */
+    public function saveFetchedPhoto(Request $request, MofaApplication $mofaApplication, MofaPhotoService $photos)
+    {
+        abort_unless($mofaApplication->agency_id === $this->agencyId(), 404);
+        abort_unless((bool) $request->user()->agency?->activeSubscription?->isActive(), 403, 'Subscription expired.');
+        $data = $request->validate(['photo' => 'required|string|max:9000000', 'application_date' => 'nullable|date_format:Y/m/d']);
+
+        if (! $mofaApplication->photo_path) {
+            $path = $photos->store($this->agencyId(), $data['photo']);
+            abort_unless((bool) $path, 422, 'The photo could not be read.');
+            $mofaApplication->photo_path = $path;
+        }
+        if (! $mofaApplication->application_date && ! empty($data['application_date'])) {
+            $mofaApplication->application_date = str_replace('/', '-', $data['application_date']);
+        }
+        if (filled($mofaApplication->application_no) && filled($mofaApplication->visa_no)) {
+            $mofaApplication->status = 'ready';
+        }
+        $mofaApplication->updated_by = $request->user()->id;
+        $mofaApplication->save();
+
+        return response()->json(['ok' => true]);
     }
 
     /**
