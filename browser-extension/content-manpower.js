@@ -41,6 +41,16 @@
    */
   function fillForm(kind, v) {
     let a, b;
+    // The applicant-data form (/VisaPerson/GetApplicantData): passport, nationality, visa type, embassy.
+    if (kind === 'applicant') {
+      const passport = byId('PassportNumber') || byWords(['passport', 'جواز']);
+      if (!passport) return false;
+      choose('Nationality', [String(v.nationality || 'bangladesh').toLowerCase(), 'bangladesh', 'بنجلاديش', 'بنغلاديش', 'بنقلاديش']);
+      choose('VisaType', String(v.visa_type || 'work').toLowerCase() === 'work' ? ['work', 'عمل'] : [String(v.visa_type).toLowerCase()]);
+      choose('Embassy', [String(v.mission || 'dhaka').toLowerCase(), 'dhaka', 'دكا', 'داكا']);
+      setValue(passport, v.passport);
+      return true;
+    }
     if (kind === 'evisa') {
       choose('SearchingType', ['رقم طلب التأشيرة', 'visa application number']);
       a = byId('ApplicationNumber') || byWords(['application number', 'application no', 'applicationno', 'رقم الطلب']);
@@ -78,6 +88,7 @@
 
   const pageText = () => (document.body.innerText || '');
   function isResult(kind, v) {
+    if (kind === 'applicant') return !!applicant().photo || (!captchaInput() && pageText().includes(v.passport));
     if (kind === 'evisa') return !!document.querySelector('.evisa-content, .evisa-container') || (!captchaInput() && pageText().includes(v.passport));
     return pageText().includes(v.visa_no);   // innerText leaves out what is typed in the boxes, so this is the answer
   }
@@ -181,6 +192,10 @@
     return true;
   }
 
+  // What the official page itself says about a refused search.
+  const siteMessage = () => [...document.querySelectorAll('.alert-danger, #dlgMessageContent p, .validation-summary-errors, .field-validation-error')]
+    .filter(visible).map((e) => e.textContent.replace(/\s+/g, ' ').trim()).filter(Boolean).join(' ').slice(0, 200);
+
   const captchaReply = (message) => { const image = captchaImage(); return image ? { step: 'captcha', image, message } : { step: 'pending' }; };
 
   chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
@@ -207,7 +222,10 @@
         if (document.readyState !== 'complete' || [...document.images].some((i) => !i.complete)) { sendResponse({ step: 'pending' }); return; }
         if (isResult(kind, v)) { sendResponse({ step: 'result', length: pageText().length }); return; }
         const image = captchaImage();
-        sendResponse(image && image !== sessionStorage.getItem('vdpCode') ? { step: 'captcha', image, message: 'That code or number was not accepted. Type the new code.' } : { step: 'pending' });
+        const said = siteMessage();
+        sendResponse(image && image !== sessionStorage.getItem('vdpCode') ? { step: 'captcha', image, message: (said ? 'The official site says: ' + said : 'That code or number was not accepted.') + ' Type the new code.' } : { step: 'pending' });
+      } else if (cmd === 'applicant') {
+        sendResponse({ step: 'ok', ...applicant() });
       } else if (cmd === 'highlight') {
         document.querySelectorAll('#vdp-btn, #vdp-toast').forEach((e) => e.remove());
         const found = kind === 'evisa' ? applicant() : {};

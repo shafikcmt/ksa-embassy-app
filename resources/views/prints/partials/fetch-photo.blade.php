@@ -6,7 +6,8 @@
 </dialog>
 <script>
 (function () {
-    var values = @json(['passport' => (string) $app->passport_no, 'application_no' => (string) $app->application_no]);
+    var values = @json(['passport' => (string) $app->passport_no, 'nationality' => (string) $app->nationality,
+        'visa_type' => (string) $app->visa_type, 'mission' => (string) $app->saudi_mission]);
     var saveUrl = @json($_photoUrl), csrf = @json(csrf_token());
     var download = @json(route('erp.mofa-applications.extension.download'));
     var dlg = document.getElementById('phDlg'), body = document.getElementById('phBody');
@@ -33,6 +34,8 @@
     function code(r) {
         return new Promise(function (resolve) {
             say(r.message || 'Type the code in the picture.', r.message ? '#b91c1c' : null);
+            body.insertAdjacentHTML('beforeend', '<p style="color:#64748b;margin:0">Passport <b></b></p>');
+            body.lastElementChild.querySelector('b').textContent = values.passport;
             body.insertAdjacentHTML('beforeend', '<form><img alt="Picture code" style="display:block;margin:8px auto;max-width:100%;min-width:180px"><input name="code" autocomplete="off" required style="width:100%;box-sizing:border-box;padding:10px;border:1px solid #cbd5e1;border-radius:8px"><button style="margin-top:10px;width:100%;padding:10px;border:0;border-radius:8px;background:#1d4ed8;color:#fff;font-weight:600;cursor:pointer">Continue</button></form>');
             var f = body.querySelector('form'); f.querySelector('img').src = r.image; f.code.focus();
             f.onsubmit = function (e) { e.preventDefault(); resolve(f.code.value); };
@@ -41,14 +44,14 @@
 
     async function start() {
         var mine = ++run;
-        if (!version || version.localeCompare('0.3.4', undefined, { numeric: true }) < 0) {
+        if (!version || version.localeCompare('0.3.5', undefined, { numeric: true }) < 0) {
             say(version ? 'Update the VisaDeskPro extension, then reload this page.' : 'Add the VisaDeskPro extension on this computer, then reload this page.');
-            body.insertAdjacentHTML('beforeend', '<p><a href="' + download + '">Download extension</a></p>');
+            body.insertAdjacentHTML('beforeend', '<p><a href="' + download + '">Download extension</a></p>' + (version ? '<ol><li>Extract the ZIP and replace the files in your old extension folder.</li><li>Open <b>chrome://extensions</b> and press the reload arrow on “VisaDeskPro Autofill”.</li></ol>' : ''));
             return;
         }
-        if (!values.passport || !values.application_no) return say('Add the Passport No and MOFA Application No to this record first.', '#b91c1c');
+        if (!values.passport) return say('Add the Passport No to this record first.', '#b91c1c');
         say('Opening the official page…');
-        var r = await ask({ action: 'start', kind: 'evisa', values: values });
+        var r = await ask({ action: 'start', kind: 'applicant', values: values });
         while (mine === run) {
             if (r.step === 'captcha') {
                 var typed = await code(r); if (mine !== run) return;

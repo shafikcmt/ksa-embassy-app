@@ -3,6 +3,7 @@
 const MP_URLS = {
   evisa: 'https://visa.mofa.gov.sa/Home/Index',
   enjaz: 'https://visa.mofa.gov.sa/Enjaz/GetVisaInformation/Visa',
+  applicant: 'https://visa.mofa.gov.sa/VisaPerson/GetApplicantData',   // only the photo and date are read
 };
 const mpSleep = (ms) => new Promise((r) => setTimeout(r, ms));
 // Kept in session storage: Chrome may stop this worker while the agent is typing the code.
@@ -44,9 +45,9 @@ async function mpWait(job, seconds) {
     if (r.step === 'captcha') return r;
     if (r.step === 'result') {
       if (r.length === length) {   // the same twice in a row: the lists under the visa have arrived
-        const made = await mpPrint(job);
+        const made = job.kind === 'applicant' ? await mpAsk(job, 'applicant') : await mpPrint(job);
         await mpClose();
-        return { step: 'done', ...made };
+        return { ...made, step: 'done' };
       }
       length = r.length;
       await mpSleep(2000);

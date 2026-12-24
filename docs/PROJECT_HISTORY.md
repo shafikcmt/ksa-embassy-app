@@ -135,9 +135,11 @@ or real candidate data.
 
 ## 9. Change log (add one entry per work session, newest first)
 
-- 2026-12-24 — MOFA Application preview (HR and ERP) has a "Fetch photo" button: the extension (0.3.4,
-  unchanged) runs the public lookup at visa.mofa.gov.sa, the user types the captcha, and the photo and
-  application date are saved (fill-only). Tested with a stand-in for the extension, not on a real record.
+- 2026-12-24 — MOFA Application preview (HR and ERP) has a "Fetch photo" button. Extension 0.3.5
+  searches `visa.mofa.gov.sa/VisaPerson/GetApplicantData` (passport, nationality, visa type, embassy),
+  the user types the captcha, photo and application date are saved (fill-only). The first version used
+  the e-visa lookup by mistake and always failed. Form filling checked on the live form; a real
+  result page has not been seen yet.
 - 2026-12-24 — Super Admin panel check (owner). Fixed: maintenance switch now closes agency pages (a
   migration resets it to off once, so an old tick cannot lock agencies out); a plan can be switched off;
   "Default plan" is preselected; the pending-payment filter works. Added: agency page shows usage and
