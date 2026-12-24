@@ -135,6 +135,9 @@ or real candidate data.
 
 ## 9. Change log (add one entry per work session, newest first)
 
+- 2026-12-24 — Extension 0.3.6 auto capture (owner): opening an applicant's page on the official site
+  saves photo and details by passport (`/ext-api/mofa-applications/capture`, fill-only, only passports
+  already in HR). The HR list now connects the extension. Not yet seen on a real logged-in page.
 - 2026-12-24 — MOFA Application preview (HR and ERP) has a "Fetch photo" button. Extension 0.3.5
   searches `visa.mofa.gov.sa/VisaPerson/GetApplicantData` (passport, nationality, visa type, embassy),
   the user types the captcha, photo and application date are saved (fill-only). The first version used

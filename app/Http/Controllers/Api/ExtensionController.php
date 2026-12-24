@@ -156,8 +156,53 @@ class ExtensionController extends Controller
             'fields.*' => 'nullable|string|max:300',
             'photo'   => 'nullable|string|max:9000000',
         ]);
-        $in = $data['fields'] ?? [];
+        [$filled, $gotPhoto] = $this->fillEmpty($app, $data['fields'] ?? [], $data['photo'] ?? null, $user->id, $photos);
 
+        return response()->json(['ok' => true, 'photo' => $gotPhoto, 'filled' => $filled]);
+    }
+
+    /**
+     * Sent by itself when the agent opens an applicant's page on the official site. Only a passport
+     * that is already in this agency's records is updated, and only its empty fields and photo.
+     */
+    public function capture(Request $request, HrMofaApplicationService $hrMofa, MofaPhotoService $photos): JsonResponse
+    {
+        $user = $request->user();
+        $sub = $user->agency?->activeSubscription;
+        if (! $sub || ! $sub->isActive()) {
+            return response()->json(['ok' => false, 'message' => 'Subscription expired.'], 403);
+        }
+        $data = $request->validate([
+            'fields'             => 'required|array',
+            'fields.*'           => 'nullable|string|max:300',
+            'fields.passport_no' => ['required', 'string', 'max:30', 'regex:/^[A-Za-z0-9]+$/'],
+            'photo'              => 'nullable|string|max:9000000',
+        ]);
+        $in = $data['fields'];
+        $passport = strtoupper(trim($in['passport_no']));
+
+        $app = $hrMofa->applicationForPassport((int) $user->agency_id, $passport, $user->id);
+        if (! $app) {
+            return response()->json(['ok' => true, 'matched' => false, 'message' => 'No HR record with passport '.$passport.'.']);
+        }
+
+        // A page of another (older) application of the same person: only the photo is the same.
+        $theirs = trim((string) ($in['application_no'] ?? ''));
+        if ($theirs !== '' && filled($app->application_no) && strcasecmp($theirs, $app->application_no) !== 0) {
+            $in = [];
+        }
+        [$filled, $gotPhoto] = $this->fillEmpty($app, $in, $data['photo'] ?? null, $user->id, $photos);
+
+        return response()->json(['ok' => true, 'matched' => true, 'photo' => $gotPhoto, 'filled' => $filled, 'name' => $app->name]);
+    }
+
+    /**
+     * Copies values into EMPTY fields and sets the photo if there is none.
+     *
+     * @return array{0:int,1:bool} number of values saved, and whether the photo was one of them
+     */
+    private function fillEmpty(MofaApplication $app, array $in, ?string $photo, int $userId, MofaPhotoService $photos): array
+    {
         $fill = [];
         foreach (['application_no', 'sponsor_name', 'arabic_name', 'name', 'passport_type', 'place_of_birth', 'nationality',
             'occupation', 'visa_no', 'visa_date', 'sponsor_id'] as $k) {
@@ -178,14 +223,15 @@ class ExtensionController extends Controller
             }
         }
         $gotPhoto = false;
-        if (! $app->photo_path && ! empty($data['photo'])) {
-            if ($path = $photos->store((int) $user->agency_id, $data['photo'], null)) {
+        if (! $app->photo_path && ! empty($photo)) {
+            if ($path = $photos->store((int) $app->agency_id, $photo, null)) {
                 $fill['photo_path'] = $path;
                 $gotPhoto = true;
             }
         }
+        $count = count($fill);
         if ($fill) {
-            $fill['updated_by'] = $user->id;
+            $fill['updated_by'] = $userId;
             $app->fill($fill);
             // Photo and the Enjaz numbers are all there: nothing left to wait for.
             if ($app->photo_path && filled($app->application_no) && filled($app->visa_no)) {
@@ -194,7 +240,7 @@ class ExtensionController extends Controller
             $app->save();
         }
 
-        return response()->json(['ok' => true, 'photo' => $gotPhoto, 'filled' => count($fill)]);
+        return [$count, $gotPhoto];
     }
 
     /** Accepts yyyy-mm-dd, yyyy/mm/dd and dd/mm/yyyy, dd-mm-yyyy (day first, as on the portal). */

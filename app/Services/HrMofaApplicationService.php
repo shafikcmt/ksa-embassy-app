@@ -95,16 +95,9 @@ class HrMofaApplicationService
             return;
         }
 
-        $app = MofaApplication::forAgency($agencyId)->where('passport_no', $passport)->latest('id')->first();
+        $app = $this->applicationForPassport($agencyId, $passport, $userId);
         if (! $app) {
-            if (MofaApplication::onlyTrashed()->where('agency_id', $agencyId)->where('passport_no', $passport)->exists()) {
-                return;
-            }
-            $fields = $this->lookup->find($agencyId, $passport, known: $hr)['fields'];
-            $app = new MofaApplication(array_merge(MofaApplication::DEFAULTS, $fields, [
-                'agency_id' => $agencyId, 'hr_profile_id' => $hr->id, 'passport_no' => $passport,
-                'name' => $fields['name'] ?? $passport, 'source' => 'hr', 'status' => 'draft', 'created_by' => $userId,
-            ]));
+            return;
         }
 
         if ($date && ! $app->application_date) {
@@ -118,6 +111,29 @@ class HrMofaApplicationService
         }
         $app->updated_by = $userId;
         $app->save();
+    }
+
+    /**
+     * The agency's application for a passport. When there is none, one is prepared from the HR record
+     * (not saved yet). Null for an unknown passport, or when the application was deleted.
+     */
+    public function applicationForPassport(int $agencyId, string $passport, ?int $userId): ?MofaApplication
+    {
+        $app = MofaApplication::forAgency($agencyId)->where('passport_no', $passport)->latest('id')->first();
+        if ($app || MofaApplication::onlyTrashed()->where('agency_id', $agencyId)->where('passport_no', $passport)->exists()) {
+            return $app;
+        }
+        $hr = HrProfile::forAgency($agencyId)->with(['passport', 'visa'])
+            ->whereHas('passport', fn ($q) => $q->where('passport_number', $passport))->latest('id')->first();
+        if (! $hr) {
+            return null;
+        }
+        $fields = $this->lookup->find($agencyId, $passport, known: $hr)['fields'];
+
+        return new MofaApplication(array_merge(MofaApplication::DEFAULTS, $fields, [
+            'agency_id' => $agencyId, 'hr_profile_id' => $hr->id, 'passport_no' => $passport,
+            'name' => $fields['name'] ?? $passport, 'source' => 'hr', 'status' => 'draft', 'created_by' => $userId,
+        ]));
     }
 
     /** The PDF of $data (from printData() or the ERP module); $page limits it to one page. */

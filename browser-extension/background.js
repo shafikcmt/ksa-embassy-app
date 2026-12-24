@@ -14,7 +14,7 @@ async function getConn() {
 
 async function api(path, options = {}) {
   const conn = await getConn();
-  if (!conn) return { ok: false, message: 'Not connected. Open VisaDeskPro → MOFA Application and press Connect.' };
+  if (!conn) return { ok: false, message: 'Not connected. Open the HR list in VisaDeskPro once.' };
   try {
     const res = await fetch(conn.base + path, {
       ...options,
@@ -103,6 +103,9 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
         break;
       case 'import':          // from the Enjaz content script
         sendResponse(await api('/mofa-applications', { method: 'POST', body: JSON.stringify(msg.payload || {}) }));
+        break;
+      case 'capture':         // an applicant's page was opened on the official site
+        sendResponse(await api('/mofa-applications/capture', { method: 'POST', body: JSON.stringify(msg.payload || {}) }));
         break;
       case 'sync':
         sendResponse(await sync());

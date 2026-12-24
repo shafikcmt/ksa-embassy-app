@@ -98,7 +98,7 @@
     const imgs = [...document.images].filter((i) => visible(i) && i.naturalWidth > 60 && i.naturalHeight > 60);
     const portrait = imgs.filter((i) => { const r = i.naturalHeight / i.naturalWidth; return r >= 1.05 && r <= 1.7; });
     portrait.sort((a, b) => b.naturalWidth * b.naturalHeight - a.naturalWidth * a.naturalHeight);
-    const img = portrait[0]; if (!img) return null;
+    const img = portrait.find(isPhoto); if (!img) return null;
     try {
       if (img.src.startsWith('data:')) return img.src;
       const res = await fetch(img.src, { credentials: 'include' });
@@ -112,6 +112,18 @@
         c.getContext('2d').drawImage(img, 0, 0); return c.toDataURL('image/jpeg', 0.92);
       } catch (e2) { return null; }
     }
+  }
+
+  /** A photograph is opaque and has many shades; a logo or watermark has a few and see-through parts. */
+  function isPhoto(img) {
+    try {
+      const c = document.createElement('canvas'); c.width = 40; c.height = 50;
+      const g = c.getContext('2d'); g.drawImage(img, 0, 0, 40, 50);
+      const d = g.getImageData(0, 0, 40, 50).data, shades = new Set();
+      let solid = 0;
+      for (let i = 0; i < d.length; i += 4) if (d[i + 3] > 240) { solid++; shades.add((d[i] >> 4) + ',' + (d[i + 1] >> 4) + ',' + (d[i + 2] >> 4)); }
+      return solid > 1800 && shades.size > 30;
+    } catch (e) { return true; }   // a picture from another site cannot be inspected; it is fetched below
   }
 
   async function capture() {
@@ -192,6 +204,32 @@
     if (!done) return { ok: false, message: 'No result appeared yet. If Enjaz shows a CAPTCHA, solve it, then press “Send to VisaDeskPro”.' };
     return capture();
   }
+
+  // ── Auto capture: an applicant's page the agent opens is saved without pressing anything ──
+  // Only the passport's own HR record is updated, and only what is still empty there.
+  let sent = '', busy = false;
+  async function autoCapture() {
+    if (busy) return;
+    const fields = readFields();
+    const passport = String(fields.passport_no || '').replace(/\s+/g, '').toUpperCase();
+    if (!/^[A-Z0-9]{6,15}$/.test(passport)) return;
+    busy = true;
+    try {
+      const photo = await readPhoto();
+      // A search form also has a passport box: ask for a photo, or a whole result (number and name).
+      if (!photo && !(fields.application_no && fields.name)) return;
+      const key = [passport, fields.application_no || '', photo ? photo.length : 0].join('|');
+      if (key === sent) return;
+      sent = key;
+      const res = await chrome.runtime.sendMessage({ type: 'capture', payload: { fields: Object.assign({}, fields, { passport_no: passport }), photo } });
+      if (!res || !res.ok) toast('VisaDeskPro: ' + ((res && res.message) || 'not saved.'), false);
+      else if (!res.matched) toast('VisaDeskPro: ' + res.message, false);
+      else if (res.filled) toast('VisaDeskPro: saved ' + (res.photo ? 'the photo and details' : 'details') + ' for ' + res.name + '.', true);
+    } catch (e) { /* the extension was reloaded: the next page load works again */ }
+    finally { busy = false; }
+  }
+  // Pages that fill in after loading are looked at again.
+  [1500, 4000, 9000].forEach((ms) => setTimeout(autoCapture, ms));
 
   // Tell the extension an Enjaz page is open (it may then fill saved applications that miss their photo).
   try { chrome.runtime.sendMessage({ type: 'enjaz-ready' }); } catch (e) { /* extension reloaded */ }

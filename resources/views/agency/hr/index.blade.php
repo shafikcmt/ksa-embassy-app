@@ -385,6 +385,9 @@
     </div>
 </div>
 
+{{-- Connects the browser extension quietly, so official pages can be captured. --}}
+@include('erp.mofa-applications._bridge')
+
 @push('scripts')
 <script>
     // Subtle fade + slide-in for the stat cards (Motion One, already bundled).
