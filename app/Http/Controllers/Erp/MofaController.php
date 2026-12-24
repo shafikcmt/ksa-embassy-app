@@ -28,7 +28,7 @@ class MofaController extends Controller
     private function query(Request $request)
     {
         $filters = $request->validate(['q' => 'nullable|string|max:100', 'status' => 'nullable|in:active,expired,expiring,processing', 'agent' => 'nullable|string|max:191', 'month' => 'nullable|date_format:Y-m', 'from' => 'nullable|date_format:Y-m-d', 'to' => 'nullable|date_format:Y-m-d'.($request->filled('from') && ! $request->filled('month') ? '|after_or_equal:from' : '')]);
-        // A chosen month wins over From/To. All three filter on the entry date.
+        // A chosen month wins over From/To. All three filter on the MOFA date.
         if ($bounds = \App\Support\MonthRange::bounds($filters['month'] ?? null)) {
             [$filters['from'], $filters['to']] = $bounds;
         }
@@ -45,7 +45,7 @@ class MofaController extends Controller
         if ($agent = trim($filters['agent'] ?? '')) {
             $query->where('reference_name', $agent);
         }
-        \App\Support\EntryDate::apply($query, $filters['from'] ?? null, $filters['to'] ?? null);
+        \App\Support\DateFilter::apply($query, $filters['from'] ?? null, $filters['to'] ?? null, 'mofa_date');
 
         return $query->orderByDesc('id');
     }

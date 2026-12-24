@@ -51,11 +51,11 @@
                 class="mr-auto inline-flex items-center gap-1.5 rounded-lg bg-gradient-to-r from-emerald-600 to-teal-600 px-3.5 py-2 text-sm font-semibold text-white shadow-sm transition hover:shadow-md">
             <i class="bi" x-bind:class="addOpen ? 'bi-dash-lg' : 'bi-plus-lg'"></i> <span x-text="addOpen ? 'Close form' : 'Add Delivery'">Add Delivery</span>
         </button>
-        <a data-ajax-region="export" data-ajax-group="erp-delivery" href="{{ route('erp.delivery.export', array_filter(['agent' => $agentFilter] + \App\Support\EntryDate::range())) }}"
+        <a data-ajax-region="export" data-ajax-group="erp-delivery" href="{{ route('erp.delivery.export', array_filter(['agent' => $agentFilter] + \App\Support\DateFilter::range())) }}"
            class="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 px-3.5 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-50">
             <i class="bi bi-filetype-csv text-emerald-600"></i> Export CSV
         </a>
-        <a data-ajax-region="print" data-ajax-group="erp-delivery" href="{{ route('erp.delivery.print', array_filter(['agent' => $agentFilter] + \App\Support\EntryDate::range())) }}" target="_blank"
+        <a data-ajax-region="print" data-ajax-group="erp-delivery" href="{{ route('erp.delivery.print', array_filter(['agent' => $agentFilter] + \App\Support\DateFilter::range())) }}" target="_blank"
            class="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 px-3.5 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-50">
             <i class="bi bi-printer"></i> Print
         </a>
@@ -156,7 +156,7 @@
     </form>
     </div>
 
-    {{-- Agent and entry-date filters (server-side: list, totals, print and CSV) + live search (client-side, loaded rows only) --}}
+    {{-- Agent and month filters (server-side: list, totals, print and CSV) + live search (client-side, loaded rows only) --}}
     <div class="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center">
     <form data-ajax-filter data-ajax-group="erp-delivery" method="GET" action="{{ route('erp.delivery') }}" class="flex flex-wrap items-center gap-2">
         <label for="agentFilter" class="sr-only">Agent</label>
@@ -167,8 +167,8 @@
                 @foreach($agentOptions as $opt)<option value="{{ $opt['name'] }}" @selected($agentFilter === $opt['name'])>{{ $opt['name'] }}</option>@endforeach
             </select>
         </div>
-        @include('erp.partials._entry-date-filter')
-        @if($agentFilter !== '' || array_filter(\App\Support\EntryDate::range()))
+        @include('erp.partials._month-filter')
+        @if($agentFilter !== '' || array_filter(\App\Support\DateFilter::range()))
             <a data-ajax-link data-ajax-group="erp-delivery" href="{{ route('erp.delivery') }}" class="text-xs font-semibold text-slate-500 hover:text-slate-700" title="Clear filters"><i class="bi bi-x-circle"></i> Clear</a>
         @endif
     <noscript><button type="submit" class="rounded-lg border border-slate-300 px-3 py-2 text-sm">Apply filters</button></noscript>

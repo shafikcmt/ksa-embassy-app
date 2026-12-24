@@ -377,8 +377,8 @@ class MedicalController extends Controller
             $query->where('reference', $filters['agent']);
         }
 
-        // Date range applies to the entry date.
-        \App\Support\EntryDate::apply($query, $filters['from'], $filters['to']);
+        // Date range applies to the medical issue date.
+        \App\Support\DateFilter::apply($query, $filters['from'], $filters['to'], 'medical_issue_date');
 
         return match ($filters['sort']) {
             'issue_desc' => $query->orderByRaw('medical_issue_date IS NULL')->orderByDesc('medical_issue_date')->orderByDesc('id'),

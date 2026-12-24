@@ -368,13 +368,10 @@ class MedicalEntryTest extends TestCase
         $this->actingAs($this->staff)->getJson(route('erp.medical.hr-search', ['q' => 'ZZ999']))->assertOk()->assertExactJson([]);
     }
 
-    public function test_index_filters_by_entry_date_range(): void
+    public function test_index_filters_by_issue_date_range(): void
     {
-        $this->travelTo('2026-08-10 06:00:00');
         $this->makeEntry($this->agency, ['full_name' => 'August Person', 'passport_no' => 'AUG0001', 'medical_issue_date' => '2026-08-10', 'medical_expire_date' => '2026-11-10']);
-        $this->travelTo('2026-09-10 06:00:00');
         $this->makeEntry($this->agency, ['full_name' => 'September Person', 'passport_no' => 'SEP0001', 'medical_issue_date' => '2026-09-10', 'medical_expire_date' => '2026-12-10']);
-        $this->travelBack();
 
         $this->actingAs($this->staff)->get(route('erp.medical', ['from' => '2026-09-01', 'to' => '2026-09-30']))
             ->assertSee('September Person')->assertDontSee('August Person');

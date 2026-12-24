@@ -253,9 +253,7 @@ class MofaEntryTest extends TestCase
 
     public function test_date_range_accepts_either_boundary_and_rejects_reversed_range(): void
     {
-        $this->travelTo('2026-09-25 06:00:00');
         $this->entry();
-        $this->travelBack();
         $this->actingAs($this->admin)->get(route('erp.mofa', ['to' => '2026-09-25']))->assertOk()->assertViewHas('entries', fn ($entries) => $entries->total() === 1);
         $this->get(route('erp.mofa', ['from' => '2026-09-26']))->assertOk()->assertViewHas('entries', fn ($entries) => $entries->total() === 0);
         $this->get(route('erp.mofa', ['from' => '2026-09-26', 'to' => '2026-09-25']))->assertSessionHasErrors('to');

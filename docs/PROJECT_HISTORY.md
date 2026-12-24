@@ -192,11 +192,12 @@ or real candidate data.
   Owner asked to move the Contract button from the HR list to here; route unchanged, salary now
   comes from HR when set. The HR embassy "Employment Agreement" (4-page file) is untouched.
   Open: automatic e-visa/Enjaz fetch by extension needs saved pages from the owner.
-- 2026-12-23 — ERP list date filters (MOFA Entry, BMET, Visa Stamping, Medical, Delivery, Double
-  MOFA): Month / From / To now use the **entry date** (`created_at`, as a Bangladesh day,
-  `App\Support\EntryDate`; no new table column). Owner decision: keep filter bars minimal — the
-  "Date by" (record date) choice was tried and removed the same day; do not add extra filter
-  inputs. Delivery and Double MOFA got a single Month box (they had no date filter before). Money documents (invoice, voucher, expense, due list) unchanged.
+- 2026-12-24 — ERP list date filters use **each document's own date** again (the client did not want
+  the 2026-12-23 entry-date filtering: a month search showed rows of every month). `App\Support\
+  DateFilter`: MOFA → `mofa_date`, Medical → `medical_issue_date`, BMET → `completed_date` (EC date),
+  Visa Stamping → `issued_date` (was `stamp_date`, which the form no longer asks for), Delivery →
+  `delivery_date`, Double MOFA → `mofa_date`. Rows without that date are left out of a filtered list.
+  Keep filter bars minimal (no "Date by" input). Money documents unchanged.
 - 2026-12-23 — MOFA print rebuilt to match the owner's reference exactly: every word, box, rule
   and barcode at measured positions (`MofaPrintText` + `MofaPrintLayout`), drawn as SVG on screen
   and straight onto the PDF (`MofaPrintPdf`). `MofaDeclaration` was folded into `MofaPrintText`.

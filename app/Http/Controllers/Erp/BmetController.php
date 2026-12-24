@@ -37,7 +37,7 @@ class BmetController extends Controller
     private function query(Request $request): Builder
     {
         $filters = $this->filters($request);
-        // A chosen month wins over From/To. All three filter on the entry date.
+        // A chosen month wins over From/To. All three filter on the EC date.
         if ($bounds = \App\Support\MonthRange::bounds($filters['month'] ?? null)) {
             [$filters['from'], $filters['to']] = $bounds;
         }
@@ -52,7 +52,7 @@ class BmetController extends Controller
         if ($filters['agent_id'] ?? null) {
             $query->where('agent_id', $filters['agent_id']);
         }
-        \App\Support\EntryDate::apply($query, $filters['from'] ?? null, $filters['to'] ?? null);
+        \App\Support\DateFilter::apply($query, $filters['from'] ?? null, $filters['to'] ?? null, 'completed_date');
         [$sort, $direction] = explode('_', $filters['sort'] ?? 'date_desc');
         if ($sort === 'status') {
             $query->orderByRaw("CASE WHEN status = 'cleared' AND ec_expiry_date < ? THEN 'expired' ELSE status END {$direction}", [today()->toDateString()]);

@@ -38,7 +38,7 @@ class VisaStampingController extends Controller
         'status'        => 'Status',
     ];
 
-    private const DATE_FIELDS = ['entry' => 'Entry date', 'stamping' => 'Stamping date', 'expiry' => 'Expiry date'];
+    private const DATE_FIELDS = ['issued' => 'Issued date', 'stamping' => 'Stamping date', 'expiry' => 'Expiry date'];
 
     private const CSV_HEADERS = [
         'full_name', 'father_name', 'mother_name', 'passport_number', 'date_of_birth', 'age',
@@ -278,7 +278,7 @@ class VisaStampingController extends Controller
     {
         $status    = (string) $request->query('status', '');
         $sort      = (string) $request->query('sort', 'stamping_date');
-        $dateField = (string) $request->query('date_field', 'entry');
+        $dateField = (string) $request->query('date_field', 'issued');
         $agentId   = (int) $request->query('agent_id', 0);
         $date = function (string $key) use ($request): string {
             $v = (string) $request->query($key, '');
@@ -294,7 +294,7 @@ class VisaStampingController extends Controller
             'q'          => trim((string) $request->query('q', '')),
             'status'     => array_key_exists($status, Stamping::STATUSES) ? $status : '',
             'agent_id'   => $agentId > 0 ? $agentId : null,
-            'date_field' => array_key_exists($dateField, self::DATE_FIELDS) ? $dateField : 'entry',
+            'date_field' => array_key_exists($dateField, self::DATE_FIELDS) ? $dateField : 'issued',
             'from'       => $bounds ? $bounds[0] : $date('from'),
             'to'         => $bounds ? $bounds[1] : $date('to'),
             'sort'       => array_key_exists($sort, self::SORTS) ? $sort : 'stamping_date',
@@ -328,17 +328,8 @@ class VisaStampingController extends Controller
             $query->where('agent_id', $f['agent_id']);
         }
 
-        if ($f['date_field'] === 'entry') {
-            \App\Support\EntryDate::apply($query, $f['from'], $f['to']);
-        } else {
-            $dateCol = $f['date_field'] === 'expiry' ? 'expiry_date' : 'stamp_date';
-            if ($f['from'] !== '') {
-                $query->whereDate($dateCol, '>=', $f['from']);
-            }
-            if ($f['to'] !== '') {
-                $query->whereDate($dateCol, '<=', $f['to']);
-            }
-        }
+        $dateCol = ['stamping' => 'stamp_date', 'expiry' => 'expiry_date'][$f['date_field']] ?? 'issued_date';
+        \App\Support\DateFilter::apply($query, $f['from'], $f['to'], $dateCol);
 
         $dir = $f['dir'];
         match ($f['sort']) {
