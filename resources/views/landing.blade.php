@@ -106,6 +106,26 @@
   .head h2{font-size:clamp(30px,3.2vw,44px);font-weight:800}
   .head p{margin-top:14px;font-size:17px;color:var(--slate)}
 
+  /* flights between sections */
+  .flight{padding:40px 0 0;pointer-events:none}
+  .flight svg{width:100%;max-width:1200px;height:auto;margin:0 auto;overflow:visible}
+  .flight .way{fill:none;stroke:#8fa9c9;stroke-width:2;stroke-dasharray:7 9}
+  .flight circle{fill:var(--amber)}.flight text{font:600 15px 'Inter',sans-serif;fill:var(--slate)}
+  .flight .jet{fill:var(--navy)}.flight .still{display:none}
+  .flight+.block{padding-top:24px}.flight+.docs-band{margin-top:40px}
+  .quick{padding:64px 0 0}
+  .quick h2{font-size:24px;margin-bottom:16px}
+  .build{margin-top:104px;background:var(--night);color:#fff;padding:96px 0}
+  .build .head p{color:#c9d8ec}
+  .offers{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-bottom:36px}
+  .offer{border:1px solid rgba(255,255,255,.14);border-radius:18px;padding:26px;transition:transform .2s,border-color .2s}
+  .offer:hover{transform:translateY(-4px);border-color:var(--amber)}
+  .offer i{display:block;color:var(--amber);margin-bottom:16px}
+  .offer h3{font-size:20px}.offer p{margin-top:6px;font-size:15px;color:#c9d8ec}
+  .faq{max-width:868px}.faq h2{font-size:30px;margin-bottom:20px}
+  .faq summary{cursor:pointer;font-weight:600}
+    .faq details{border-top:1px solid var(--line);padding:16px 0}.faq details p{margin-top:8px;color:var(--slate)}
+
   /* feature cards */
   .bento{display:grid;grid-template-columns:repeat(12,1fr);gap:20px}
   .card{border-radius:18px;background:var(--mist);overflow:hidden;display:flex;flex-direction:column}
@@ -146,11 +166,6 @@
   .price .btn{width:100%}
 
   /* faq + links */
-  .two{display:grid;grid-template-columns:1.2fr 1fr;gap:64px}
-  .two h2{font-size:30px;margin-bottom:20px}
-  .two details{border-top:1px solid var(--line);padding:16px 0}
-  .two summary{cursor:pointer;font-weight:600}
-  .two details p{margin-top:8px;color:var(--slate)}
   .links{display:flex;flex-wrap:wrap;gap:10px}
   .links a{border:1px solid var(--line);border-radius:999px;padding:9px 16px;font-size:14px;font-weight:500}
   .links a:hover{border-color:var(--navy);color:var(--navy)}
@@ -178,9 +193,10 @@
 
   @media(max-width:1080px){
     .nav-links{display:none}.menu{display:block}
-    .hero-grid,.start,.two{grid-template-columns:1fr}
+    .hero-grid,.start{grid-template-columns:1fr}
     .c8,.c4,.c6{grid-column:span 12}.c12{flex-direction:column;align-items:stretch}.c12 .txt{flex:none}
     .more{grid-template-columns:repeat(2,1fr)}
+    .offers{grid-template-columns:1fr}
     .papers{grid-template-columns:repeat(2,1fr)}
     .foot{grid-template-columns:1fr 1fr}
   }
@@ -192,6 +208,7 @@
     .stop{display:grid;grid-template-columns:52px 1fr;column-gap:14px;text-align:left;padding:0}
     .stop i{grid-row:span 2;margin:0}
     .stop::after{display:none}
+    .flight{padding-top:28px}.flight text{display:none}.quick{padding-top:44px}.build{margin-top:56px;padding:64px 0}
     .block{padding-top:72px}.docs-band{margin-top:72px;padding:64px 0}.closing{margin-top:72px}
     .card .pic{margin-left:20px;height:210px}.card .txt{padding:24px 22px}
     .more{grid-template-columns:1fr}
@@ -201,7 +218,8 @@
   }
   @media(prefers-reduced-motion:reduce){
     html{scroll-behavior:auto}
-    .route .moving{display:none}.route .still{display:block}
+    .route .moving,.flight .moving{display:none}.route .still,.flight .still{display:block}
+    .offer{transition:none}
     .paper img{transition:none}
     .hero-papers img{animation:none!important}
   }
@@ -227,7 +245,7 @@
   // ?v= changes whenever a picture is replaced, so browsers never keep showing the old one.
   $img = fn (string $name) => asset('images/landing/'.$name.'.webp').'?v='.@filemtime(public_path('images/landing/'.$name.'.webp'));
   $plane = 'M21 16v-2l-8-5V3.5a1.500 1.500 0 0 0-3 0V9l-8 5v2l8-2.500V19l-2 1.500V22l3.500-1 3.500 1v-1.500L13 19v-5.500z';
-  $menu = ['#features' => 'Features', '#documents' => 'Documents', '#how' => 'How to start', '#links' => 'Important links', '#contact' => 'Contact'];
+  $menu = ['#features' => 'Features', '#documents' => 'Documents', '#how' => 'How to start', '#software' => 'Custom software', '#links' => 'Important links', '#contact' => 'Contact'];
 @endphp
 
 <header class="nav">
@@ -290,6 +308,15 @@
   </div>
 </div>
 
+<section class="quick" id="links">
+  <div class="wrap">
+    <h2>Important links</h2>
+    <div class="links">@foreach(config('important_links', []) as $l)<a href="{{ $l['url'] }}" target="_blank" rel="noopener noreferrer">{{ $l['label'] }}</a>@endforeach</div>
+  </div>
+</section>
+
+@include('landing._flight', ['id' => 'fly-1', 'from' => 'Dhaka', 'to' => 'Jeddah'])
+
 <section class="block" id="features">
   <div class="wrap">
     <div class="head"><h2>Your whole agency desk in one place</h2><p>Type a candidate's details once. The documents, the processing stages and the accounts all use the same record.</p></div>
@@ -332,6 +359,8 @@
   </div>
 </section>
 
+@include('landing._flight', ['id' => 'fly-2', 'from' => 'Dhaka', 'to' => 'Dammam', 'westward' => true, 'dur' => 15])
+
 <section class="docs-band" id="documents">
   <div class="wrap">
     <div class="head"><h2>Today’s papers from one entry</h2><p>Check each one on screen, then print it or download it as a PDF.</p></div>
@@ -350,6 +379,8 @@
     <p class="note">Pictures are samples: names and numbers are made up or covered.</p>
   </div>
 </section>
+
+@include('landing._flight', ['id' => 'fly-3', 'from' => 'Dhaka', 'to' => 'Madinah'])
 
 <section class="block" id="how">
   <div class="wrap start">
@@ -378,8 +409,26 @@
   </div>
 </section>
 
-<section class="block" id="links">
-  <div class="wrap two">
+<section class="build" id="software">
+  <div class="wrap">
+    <div class="head"><h2>Have an idea? We build the software for it</h2><p>We design and develop custom software around the way your business works.</p></div>
+    <div class="offers">
+      @foreach([
+        ['Custom software', 'Planned and built from your idea', 'M16 18l6-6-6-6M8 6l-6 6 6 6'],
+        ['Web applications', 'Run it in a browser, on a computer or phone', 'M3 4h18v12H3zM8 20h8M12 16v4'],
+        ['Business management', 'Records, accounts and reports in one place', 'M4 20V10M10 20V4M16 20v-7M2 20h20'],
+      ] as [$title, $text, $d])
+        <div class="offer"><i>{!! $icon($d) !!}</i><h3>{{ $title }}</h3><p>{{ $text }}</p></div>
+      @endforeach
+    </div>
+    <a href="{{ $waUrl ?: ($devUrl ?: '#contact') }}" @if($waUrl || $devUrl) target="_blank" rel="noopener" @endif class="btn btn-go btn-hero">Tell us your idea</a>
+  </div>
+</section>
+
+@include('landing._flight', ['id' => 'fly-4', 'from' => 'Dhaka', 'to' => 'Riyadh', 'westward' => true])
+
+<section class="block" id="faq">
+  <div class="wrap faq">
     <div>
       <h2>Common questions</h2>
       <details><summary>Is it really free for the first month?</summary><p>Yes. A new agency gets every feature for 30 days without paying.</p></details>
@@ -387,10 +436,6 @@
       <details><summary>Can another agency see my passengers?</summary><p>No. Every agency sees only its own records.</p></details>
       <details><summary>My RL number shows as already registered.</summary><p>Sign in if you made the account earlier. If you did not, contact us and we will check.</p></details>
       <details><summary>Do I have to install anything?</summary><p>No. It runs in your browser on a computer or phone.</p></details>
-    </div>
-    <div>
-      <h2>Important links</h2>
-      <div class="links">@foreach(config('important_links', []) as $l)<a href="{{ $l['url'] }}" target="_blank" rel="noopener noreferrer">{{ $l['label'] }}</a>@endforeach</div>
     </div>
   </div>
 </section>

@@ -135,6 +135,10 @@ or real candidate data.
 
 ## 9. Change log (add one entry per work session, newest first)
 
+- 2026-12-24 — Home page, after the owner compared it with medtesthub.com: flights between sections
+  (`landing/_flight.blade.php`), Important links moved under the hero, a "custom software" section
+  (owner's own offer; button opens WhatsApp, else the developer site). No blog, stock photos or
+  invented numbers were added.
 - 2026-12-24 — Home hero made lighter (owner: too much text, big paired buttons): short lead, one
   pill button, Login stays in the top bar, two fanned sample papers instead of the ERP screenshot.
   Migration updates the saved hero lead / button text only where still the old stock wording.
