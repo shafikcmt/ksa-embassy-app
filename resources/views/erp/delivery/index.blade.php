@@ -187,22 +187,25 @@
     </div>
 
 <div data-ajax-region="results" data-ajax-group="erp-delivery">
-    {{-- List --}}
-    <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white">
+    {{-- List: 15 per page in the browser, so the live search still covers every row. --}}
+    <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white"
+         x-data="{ page: 1, count: 0, per: 15, get pages() { return Math.max(1, Math.ceil(this.count / this.per)) } }"
+         x-init="$watch('q', () => page = 1)"
+         x-effect="const rows = [...$el.querySelectorAll('tr[data-s]')]; const hit = rows.filter(r => q === '' || r.dataset.s.includes(q.toLowerCase())); count = hit.length; const from = (page - 1) * per; rows.forEach(r => r.style.display = 'none'); hit.slice(from, from + per).forEach(r => r.style.display = '')">
         <div class="overflow-x-auto">
             <table class="min-w-full text-sm">
                 <thead class="bg-slate-50 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
                     <tr>
-                        <th class="px-2 py-3">Date</th>
-                        <th class="px-2 py-3">Full Name</th>
-                        <th class="px-2 py-3 hidden min-[1500px]:table-cell">Passport</th>
-                        <th class="px-2 py-3 text-right">Amount</th>
-                        <th class="px-2 py-3 text-right">Extra MOFA</th>
-                        <th class="px-2 py-3 text-right">Total</th>
-                        <th class="px-2 py-3 text-right">Paid</th>
-                        <th class="px-2 py-3 text-right">Due</th>
-                        <th class="px-2 py-3">Status</th>
-                        <th class="px-2 py-3 text-right">Actions</th>
+                        <th class="px-1.5 py-3 min-[1500px]:px-2">Date</th>
+                        <th class="px-1.5 py-3 min-[1500px]:px-2">Full Name</th>
+                        <th class="px-1.5 py-3 min-[1500px]:px-2 hidden min-[1500px]:table-cell">Passport</th>
+                        <th class="px-1.5 py-3 min-[1500px]:px-2 text-right">Amount</th>
+                        <th class="px-1.5 py-3 min-[1500px]:px-2 text-right">Extra MOFA</th>
+                        <th class="px-1.5 py-3 min-[1500px]:px-2 text-right">Total</th>
+                        <th class="px-1.5 py-3 min-[1500px]:px-2 text-right">Paid</th>
+                        <th class="px-1.5 py-3 min-[1500px]:px-2 text-right">Due</th>
+                        <th class="px-1.5 py-3 min-[1500px]:px-2">Status</th>
+                        <th class="px-1.5 py-3 min-[1500px]:px-2 text-right">Actions</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-100">
@@ -221,28 +224,28 @@
                                 'is_reversal' => $r->type === 'reversal',
                             ])->values();
                         @endphp
-                        <tr class="hover:bg-slate-50" x-show="q === '' || $el.dataset.s.includes(q.toLowerCase())"
+                        <tr class="hover:bg-slate-50"
                             data-s="{{ \Illuminate\Support\Str::lower(trim(($d->full_name ?? '').' '.($d->passport_no ?? ''))) }}">
-                            <td class="px-2 py-3 whitespace-nowrap">{{ $d->delivery_date->format('d M Y') }}</td>
-                            <td class="px-2 py-3 whitespace-nowrap font-medium text-slate-800">{{ $d->full_name }}<div class="font-normal text-slate-500 min-[1500px]:hidden">{{ $d->passport_no }}</div></td>
-                            <td class="hidden px-2 py-3 min-[1500px]:table-cell">{{ $d->passport_no }}</td>
-                            <td class="px-2 py-3 text-right whitespace-nowrap text-slate-600">৳{{ number_format((float) $d->amount, 2) }}</td>
-                            <td class="px-2 py-3 text-right whitespace-nowrap text-slate-600">৳{{ number_format((float) $d->extra_mofa, 2) }}</td>
-                            <td class="px-2 py-3 text-right whitespace-nowrap font-semibold text-slate-800">৳{{ number_format((float) $d->total_amount, 2) }}</td>
-                            <td class="px-2 py-3 text-right whitespace-nowrap text-emerald-700">৳{{ number_format((float) $d->paid_amount, 2) }}</td>
-                            <td class="px-2 py-3 text-right whitespace-nowrap {{ $due > 0 ? 'font-semibold text-rose-600' : 'text-slate-400' }}">৳{{ number_format($due, 2) }}</td>
-                            <td class="px-2 py-3"><span class="rounded-full px-2 py-0.5 text-xs font-semibold {{ $statusChip[$d->status] ?? 'bg-slate-100 text-slate-600' }}">{{ $d->statusLabel() }}</span>@if($d->paymentMethodLabel())<div class="mt-1 text-xs text-slate-500">{{ $d->paymentMethodLabel() }}</div>@endif</td>
-                                                        <td class="px-2 py-3">
-                                @php $pill = 'inline-flex items-center gap-1 whitespace-nowrap rounded-lg px-2 py-1 text-xs font-semibold ring-1 ring-inset transition'; @endphp
-                                {{-- One row of actions on wide screens (owner's request), two by two below that; same text size. --}}
-                                <div class="ml-auto grid w-max grid-cols-2 items-center gap-1 min-[1500px]:flex min-[1500px]:justify-end">
+                            <td class="px-1.5 py-3 min-[1500px]:px-2 whitespace-nowrap">{{ $d->delivery_date->format('d M Y') }}</td>
+                            <td class="px-1.5 py-3 min-[1500px]:px-2 whitespace-nowrap font-medium text-slate-800">{{ $d->full_name }}<div class="font-normal text-slate-500 min-[1500px]:hidden">{{ $d->passport_no }}</div></td>
+                            <td class="hidden px-1.5 py-3 min-[1500px]:px-2 min-[1500px]:table-cell">{{ $d->passport_no }}</td>
+                            <td class="px-1.5 py-3 min-[1500px]:px-2 text-right whitespace-nowrap text-slate-600">৳{{ number_format((float) $d->amount, 2) }}</td>
+                            <td class="px-1.5 py-3 min-[1500px]:px-2 text-right whitespace-nowrap text-slate-600">৳{{ number_format((float) $d->extra_mofa, 2) }}</td>
+                            <td class="px-1.5 py-3 min-[1500px]:px-2 text-right whitespace-nowrap font-semibold text-slate-800">৳{{ number_format((float) $d->total_amount, 2) }}</td>
+                            <td class="px-1.5 py-3 min-[1500px]:px-2 text-right whitespace-nowrap text-emerald-700">৳{{ number_format((float) $d->paid_amount, 2) }}</td>
+                            <td class="px-1.5 py-3 min-[1500px]:px-2 text-right whitespace-nowrap {{ $due > 0 ? 'font-semibold text-rose-600' : 'text-slate-400' }}">৳{{ number_format($due, 2) }}</td>
+                            <td class="px-1.5 py-3 min-[1500px]:px-2"><span class="rounded-full px-2 py-0.5 text-xs font-semibold {{ $statusChip[$d->status] ?? 'bg-slate-100 text-slate-600' }}">{{ $d->statusLabel() }}</span>@if($d->paymentMethodLabel())<div class="mt-1 text-xs text-slate-500">{{ $d->paymentMethodLabel() }}</div>@endif</td>
+                                                        <td class="px-1.5 py-3 min-[1500px]:px-2">
+                                @php $pill = 'grid h-8 w-8 shrink-0 place-items-center rounded-lg text-sm ring-1 ring-inset transition'; @endphp
+                                {{-- Icon buttons on one row (owner's request); the name is in the tooltip. --}}
+                                <div class="flex flex-nowrap items-center justify-end gap-1">
                                     @if($canReceive && $due > 0)
-                                    <button type="button" class="{{ $pill }} bg-emerald-50 text-emerald-700 ring-emerald-200 hover:bg-emerald-100"
-                                            x-on:click="openPay(@js(['id' => $d->id, 'name' => $d->full_name, 'due' => number_format($due, 2, '.', '')]))"><i class="bi bi-cash-coin"></i> Receive</button>
+                                    <button title="Receive" aria-label="Receive" type="button" class="{{ $pill }} bg-emerald-50 text-emerald-700 ring-emerald-200 hover:bg-emerald-100"
+                                            x-on:click="openPay(@js(['id' => $d->id, 'name' => $d->full_name, 'due' => number_format($due, 2, '.', '')]))"><i class="bi bi-cash-coin" aria-hidden="true"></i></button>
                                     @endif
-                                    <button type="button" class="{{ $pill }} bg-slate-50 text-slate-600 ring-slate-200 hover:bg-slate-100"
-                                            x-on:click="openReceipts(@js($d->full_name), @js($receiptRows))"><i class="bi bi-clock-history"></i> History</button>
-                                    <button type="button" class="{{ $pill }} bg-amber-50 text-amber-700 ring-amber-200 hover:bg-amber-100"
+                                    <button title="History" aria-label="History" type="button" class="{{ $pill }} bg-slate-50 text-slate-600 ring-slate-200 hover:bg-slate-100"
+                                            x-on:click="openReceipts(@js($d->full_name), @js($receiptRows))"><i class="bi bi-clock-history" aria-hidden="true"></i></button>
+                                    <button title="Edit" aria-label="Edit" type="button" class="{{ $pill }} bg-amber-50 text-amber-700 ring-amber-200 hover:bg-amber-100"
                                             x-on:click="openEdit(@js([
                                                 'id' => $d->id,
                                                 'delivery_date' => $d->delivery_date->format('Y-m-d'),
@@ -254,10 +257,10 @@
                                                 'extra_mofa' => number_format((float) $d->extra_mofa, 2, '.', ''),
                                                 'total_amount' => number_format((float) $d->total_amount, 2, '.', ''),
                                                 'status' => $d->status,
-                                            ]))"><i class="bi bi-pencil"></i> Edit</button>
+                                            ]))"><i class="bi bi-pencil" aria-hidden="true"></i></button>
                                     <form class="flex" method="POST" action="{{ route('erp.delivery.destroy', $d) }}" onsubmit="return confirm('Delete this delivery?')">
                                         @csrf @method('DELETE')
-                                        <button type="submit" class="{{ $pill }} bg-rose-50 text-rose-700 ring-rose-200 hover:bg-rose-100"><i class="bi bi-trash"></i> Delete</button>
+                                        <button title="Delete" aria-label="Delete" type="submit" class="{{ $pill }} bg-rose-50 text-rose-700 ring-rose-200 hover:bg-rose-100"><i class="bi bi-trash" aria-hidden="true"></i></button>
                                     </form>
                                 </div>
                             </td>
@@ -265,11 +268,19 @@
                     @empty
                         <tr><td colspan="10" class="px-4 py-12 text-center text-slate-400"><i class="bi bi-inbox mb-2 block text-2xl"></i>No deliveries yet.</td></tr>
                     @endforelse
-                    <tr x-show="q !== '' && ![...$root.querySelectorAll('tr[data-s]')].some(r => r.dataset.s.includes(q.toLowerCase()))" x-cloak>
+                    <tr x-show="q !== '' && count === 0" x-cloak>
                         <td colspan="10" class="px-4 py-12 text-center text-slate-400"><i class="bi bi-search mb-2 block text-2xl"></i>No records match “<span x-text="q"></span>”.</td>
                     </tr>
                 </tbody>
             </table>
+        </div>
+        <div x-show="pages > 1" x-cloak class="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 px-4 py-3 text-sm text-slate-600">
+            <span x-text="`${(page - 1) * per + 1}–${Math.min(page * per, count)} of ${count}`"></span>
+            <div class="flex items-center gap-2">
+                <button type="button" x-on:click="page--" x-bind:disabled="page <= 1" class="rounded-lg border border-slate-300 px-3 py-1.5 font-semibold hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"><i class="bi bi-chevron-left"></i> Previous</button>
+                <span x-text="`Page ${page} of ${pages}`"></span>
+                <button type="button" x-on:click="page++" x-bind:disabled="page >= pages" class="rounded-lg border border-slate-300 px-3 py-1.5 font-semibold hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40">Next <i class="bi bi-chevron-right"></i></button>
+            </div>
         </div>
     </div>
 
