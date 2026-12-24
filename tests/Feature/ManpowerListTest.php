@@ -42,6 +42,14 @@ class ManpowerListTest extends TestCase
             ->assertDontSee(route('hr.contract', $other), false);
         $this->get(route('hr.index'))->assertOk()->assertDontSee(route('hr.contract', $hr), false);
 
+        // The extension ZIP has manifest.json at its root, pointed at this site.
+        $zip = new \ZipArchive();
+        $zip->open($this->get(route('erp.mofa-applications.extension.download'))->assertOk()->baseResponse->getFile()->getPathname());
+        $manifest = (string) $zip->getFromName('manifest.json');
+        $this->assertStringContainsString('http://localhost/*', $manifest);
+        $this->assertStringNotContainsString('__APP_MATCH__', $manifest);
+        $zip->close();
+
         // Visa Enjaz file: joined, kept private, only for the own agency. Edit popup saves to HR.
         \Illuminate\Support\Facades\Storage::fake('local');
         $pdf = function () {

@@ -268,7 +268,8 @@ class MofaApplicationController extends Controller
             if ($rel === 'manifest.json') {
                 $body = str_replace('__APP_MATCH__', $origin.'/*', $body);
             }
-            $zip->addFromString('visadeskpro-extension/'.$rel, $body);
+            // At the root: Windows “Extract All” already makes a folder named after the ZIP.
+            $zip->addFromString($rel, $body);
         }
         $zip->close();
 

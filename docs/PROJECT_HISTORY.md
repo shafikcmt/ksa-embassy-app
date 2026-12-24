@@ -131,6 +131,8 @@ or real candidate data.
 
 ## 9. Change log (add one entry per work session, newest first)
 
+- 2026-12-24 — Extension ZIP now has its files at the root: the extra inner folder made Windows
+  "Extract All" users pick a folder without `manifest.json` ("Failed to load extension").
 - 2026-12-24 — Signed-in UI polish (owner: attractive, friendly, simple animation that never gets
   in the way of office work): one shared layer `public/css/ui.css` + `public/js/ui.js` (partial
   `partials/ui-polish`, `body.ui`) on the agency, ERP and super-admin layouts. Screen only, so

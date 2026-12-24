@@ -67,7 +67,7 @@
             + '<p><a class="mp-btn" href="' + download + '"><i class="bi bi-download"></i> Download extension</a></p>'
             + '<ol>' + (version
                 ? '<li>Right-click the downloaded ZIP, choose <b>Extract All</b>, and replace the files in your old extension folder.</li><li>Type <b>chrome://extensions</b> in the address bar and press Enter.</li><li>Press the round <b>reload</b> arrow on “VisaDeskPro Autofill”.</li>'
-                : '<li>Right-click the downloaded ZIP and choose <b>Extract All</b>. Keep that folder; do not delete it.</li><li>Type <b>chrome://extensions</b> in the address bar and press Enter.</li><li>Turn on <b>Developer mode</b> (top right).</li><li>Press <b>Load unpacked</b> and choose the <b>visadeskpro-extension</b> folder.</li>')
+                : '<li>Right-click the downloaded ZIP and choose <b>Extract All</b>. Keep that folder; do not delete it.</li><li>Type <b>chrome://extensions</b> in the address bar and press Enter.</li><li>Turn on <b>Developer mode</b> (top right).</li><li>Press <b>Load unpacked</b> and choose the <b>visadeskpro-extension</b> folder (the one with <b>manifest.json</b> inside).</li>')
             + '</ol><div class="mp-row"><button type="button" class="mp-btn alt" data-reload>I have done it</button></div>' + fallback);
     }
 
