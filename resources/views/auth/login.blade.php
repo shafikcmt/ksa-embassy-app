@@ -20,7 +20,7 @@
 
     {{-- Brand panel (same as Register) --}}
     <aside class="relative hidden overflow-hidden bg-gradient-to-br from-[#06233f] via-[#0e3a66] to-[#0b6b66] p-12 text-white lg:flex lg:flex-col lg:justify-between">
-        <a href="/" class="flex items-center gap-3 text-xl font-extrabold tracking-tight">
+        <a href="/" class="relative z-10 flex items-center gap-3 text-xl font-extrabold tracking-tight">
             <span class="grid h-10 w-10 place-items-center rounded-xl bg-white/15 ring-1 ring-white/25">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>
             </span>

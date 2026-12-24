@@ -135,6 +135,7 @@ or real candidate data.
 
 ## 9. Change log (add one entry per work session, newest first)
 
+- 2026-12-24 — Register form in two columns so it fits without scrolling at 100% zoom (desktop).
 - 2026-12-24 — Login and Register pages animated like the home page (`auth/_motion.blade.php`; off with
   reduced motion). Also fixed the oversized logo and tick icons on their blue panel.
 - 2026-12-24 — Payment Vouchers with an Enjaz Dollar (or "…dollar…") head ask for the dollar amount
