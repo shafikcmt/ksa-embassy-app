@@ -1,4 +1,6 @@
-@extends('layouts.super-admin')
+@extends('layouts.super-admin-app')
+@include('super-admin._forms')
+@section('page-title', 'Edit plan')
 @section('title', 'Edit Plan')
 
 @section('content')

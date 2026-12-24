@@ -24,6 +24,8 @@ class PlanController extends Controller
     {
         $validated = $this->validatePlan($request);
         $validated['slug'] = Str::slug($validated['name']);
+        // An unticked box sends nothing, so read the switch explicitly.
+        $validated['is_active'] = $request->boolean('is_active');
         Plan::create($validated);
         return redirect()->route('super-admin.plans.index')
             ->with('success', 'Plan created successfully.');
@@ -37,6 +39,7 @@ class PlanController extends Controller
     public function update(Request $request, Plan $plan)
     {
         $validated = $this->validatePlan($request);
+        $validated['is_active'] = $request->boolean('is_active');
         $plan->update($validated);
         return redirect()->route('super-admin.plans.index')
             ->with('success', 'Plan updated successfully.');

@@ -19,19 +19,16 @@
     $th = 'px-5 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500';
 @endphp
 
-{{-- ── Welcome banner (Bangla + English, Dhaka date) ── --}}
-<div class="mb-6 overflow-hidden rounded-3xl bg-gradient-to-br from-brand-600 via-indigo-600 to-violet-700 p-6 text-white shadow-lift sm:p-8">
-    <div class="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
-        <div>
-            <p class="text-sm font-medium text-white/80">{{ $greet['en'] }} · {{ Bd::banglaDate() }}</p>
-            <h1 class="mt-1 text-3xl font-extrabold tracking-tight">{{ $greet['bn'] }}, {{ $adminName }} 👋</h1>
-            <p class="mt-1 text-base text-white/85">VisaDeskPro সিস্টেম ওভারভিউ · System overview · {{ Bd::dhaka()->format('h:i A') }} (ঢাকা)</p>
-        </div>
-        <div class="flex flex-wrap gap-2.5">
-            <a href="{{ route('super-admin.agencies.create') }}" class="inline-flex items-center gap-2 rounded-xl bg-white px-4 py-2.5 text-sm font-bold text-brand-700 shadow-sm transition hover:bg-brand-50"><i class="bi bi-plus-circle"></i> নতুন এজেন্সি · Add Agency</a>
-            <a href="{{ route('super-admin.subscriptions.index') }}" class="inline-flex items-center gap-2 rounded-xl bg-white/15 px-4 py-2.5 text-sm font-semibold text-white ring-1 ring-white/30 transition hover:bg-white/25"><i class="bi bi-credit-card"></i> সাবস্ক্রিপশন</a>
-            <a href="{{ route('super-admin.settings.index') }}" class="inline-flex items-center gap-2 rounded-xl bg-white/15 px-4 py-2.5 text-sm font-semibold text-white ring-1 ring-white/30 transition hover:bg-white/25"><i class="bi bi-gear"></i> পেমেন্ট সেটিংস</a>
-        </div>
+{{-- ── Welcome ── --}}
+<div class="mb-5 flex flex-col gap-4 rounded-2xl bg-gradient-to-r from-brand-600 via-indigo-600 to-violet-700 px-6 py-5 text-white shadow-soft lg:flex-row lg:items-center lg:justify-between">
+    <div>
+        <h1 class="text-2xl font-extrabold tracking-tight">{{ $greet['bn'] }}, {{ $adminName }} 👋</h1>
+        <p class="mt-0.5 text-sm text-white/80">{{ Bd::banglaDate() }} · {{ Bd::dhaka()->format('h:i A') }}</p>
+    </div>
+    <div class="flex flex-wrap gap-2">
+        <a href="{{ route('super-admin.agencies.create') }}" class="inline-flex items-center gap-2 rounded-lg bg-white px-4 py-2 text-sm font-bold text-brand-700 transition hover:bg-brand-50"><i class="bi bi-plus-circle"></i> Add agency</a>
+        <a href="{{ route('super-admin.payments.index') }}" class="inline-flex items-center gap-2 rounded-lg bg-white/15 px-4 py-2 text-sm font-semibold text-white ring-1 ring-white/30 transition hover:bg-white/25"><i class="bi bi-cash-stack"></i> Payments</a>
+        <a href="{{ route('super-admin.settings.index') }}" class="inline-flex items-center gap-2 rounded-lg bg-white/15 px-4 py-2 text-sm font-semibold text-white ring-1 ring-white/30 transition hover:bg-white/25"><i class="bi bi-gear"></i> Settings</a>
     </div>
 </div>
 
@@ -52,29 +49,25 @@
     <x-ui.stat icon="bi-patch-exclamation" tone="red" accentLeft label="Licenses due ≤ 30 days" bn="লাইসেন্স নবায়ন বাকি" :value="$licenseDueCount" sub="renewal follow-up" subTone="red" />
 </div>
 
-{{-- ── Primary stats ── --}}
-<div class="mb-4 grid grid-cols-2 gap-4 xl:grid-cols-4">
-    <x-ui.stat :href="route('super-admin.agencies.index')" icon="bi-buildings" tone="brand"
-        label="Total Agencies" bn="মোট এজেন্সি" :value="$stats['total_agencies']" :sub="$stats['active_agencies'].' active'" subTone="green" />
-    <x-ui.stat :href="route('super-admin.subscriptions.index')" icon="bi-credit-card" tone="green"
-        label="Active Subscriptions" bn="সক্রিয় সাবস্ক্রিপশন" :value="$stats['active_subscriptions']" :sub="$stats['expired_subscriptions'].' expired'" subTone="red" />
-    <x-ui.stat icon="bi-slash-circle" tone="red"
-        label="Suspended" bn="স্থগিত" :value="$stats['suspended_agencies']" sub="agencies" />
-    <x-ui.stat :href="route('super-admin.agents.index')" icon="bi-people" tone="amber"
-        label="Total Users" bn="মোট ব্যবহারকারী" :value="$stats['total_users']" sub="agency staff" />
-</div>
-
-{{-- ── Data stats ── --}}
-<div class="mb-6 grid grid-cols-2 gap-4 md:grid-cols-4">
-    <x-ui.stat :href="route('super-admin.agents.index')" icon="bi-person-badge" tone="brand"
-        label="Total Agents" bn="মোট এজেন্ট" :value="$stats['total_agents']" sub="all agencies" />
-    <x-ui.stat :href="route('super-admin.hr.index')" icon="bi-person-vcard" tone="green"
-        label="HR Profiles" bn="এইচআর প্রোফাইল" :value="$stats['total_hr']" sub="all agencies" />
-    <x-ui.stat :href="route('super-admin.embassy-lists.index')" icon="bi-list-ol" tone="amber"
-        label="Embassy Lists" bn="দূতাবাস তালিকা" :value="$stats['total_embassy_lists']" sub="active" />
-    <x-ui.stat icon="bi-file-earmark-pdf" tone="violet"
-        label="PDFs Generated" bn="তৈরি পিডিএফ" :value="$stats['total_documents']" :sub="$stats['docs_this_month'].' this month'" />
-</div>
+{{-- ── Counts, one compact strip ── --}}
+<x-ui.card class="mb-6 grid grid-cols-2 gap-px overflow-hidden !bg-slate-100 sm:grid-cols-4 xl:grid-cols-8">
+    @foreach([
+        ['Agencies', $stats['total_agencies'], $stats['suspended_agencies'].' suspended', route('super-admin.agencies.index')],
+        ['Active plans', $stats['active_subscriptions'], $stats['expired_subscriptions'].' expired', route('super-admin.subscriptions.index')],
+        ['No running plan', \App\Models\Agency::whereDoesntHave('subscriptions', fn ($q) => $q->whereIn('status', ['active', 'trial'])->whereDate('end_date', '>=', today()))->count(), 'follow up', route('super-admin.agencies.index', ['plan' => 'none'])],
+        ['Users', $stats['total_users'], 'agency staff', route('super-admin.agencies.index')],
+        ['Agents', $stats['total_agents'], 'all agencies', route('super-admin.agents.index')],
+        ['HR profiles', $stats['total_hr'], 'all agencies', route('super-admin.hr.index')],
+        ['Embassy lists', $stats['total_embassy_lists'], 'active', route('super-admin.embassy-lists.index')],
+        ['PDFs', $stats['total_documents'], $stats['docs_this_month'].' this month', null],
+    ] as [$label, $value, $hint, $url])
+        <{{ $url ? 'a' : 'div' }} @if($url) href="{{ $url }}" @endif class="block bg-white px-4 py-3 {{ $url ? 'transition hover:bg-brand-50' : '' }}">
+            <div class="text-2xl font-extrabold text-slate-900">{{ number_format($value) }}</div>
+            <div class="text-sm font-semibold text-slate-700">{{ $label }}</div>
+            <div class="text-xs text-slate-500">{{ $hint }}</div>
+        </{{ $url ? 'a' : 'div' }}>
+    @endforeach
+</x-ui.card>
 
 {{-- ── Needs attention: pending payments + licenses to renew ── --}}
 <div class="mb-6 grid grid-cols-1 gap-5 xl:grid-cols-2">

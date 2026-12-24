@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Models\Setting;
 use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -25,6 +26,11 @@ class EnsureAgencyAccess
         // would break on a null agency_id. Send them to their own dashboard.
         if ($user->isSuperAdmin()) {
             return redirect()->route('super-admin.dashboard');
+        }
+
+        // Super Admin → Settings → Maintenance mode: agencies see the maintenance page.
+        if (Setting::get('maintenance_mode', null, '0') === '1') {
+            return response()->view('errors.503', [], 503);
         }
 
         // Agency admin/staff must be assigned to an agency to use this area.

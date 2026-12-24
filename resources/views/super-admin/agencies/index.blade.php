@@ -13,7 +13,7 @@
 {{-- Filters --}}
 <x-ui.card class="mb-5">
     <form data-ajax-filter data-ajax-group="super-admin-agencies" method="GET" class="grid grid-cols-1 gap-3 p-4 sm:grid-cols-2 lg:grid-cols-12">
-        <div class="lg:col-span-6">
+        <div class="lg:col-span-4">
             <div class="flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-3 transition-colors focus-within:border-brand-400 focus-within:ring-1 focus-within:ring-brand-400">
                 <i class="bi bi-search text-sm text-slate-400"></i>
                 <input type="text" name="search" value="{{ request('search') }}" placeholder="Search by agency, owner, RL no, email, or phone…"
@@ -25,9 +25,14 @@
             <option value="active" @selected(request('status') === 'active')>Active</option>
             <option value="suspended" @selected(request('status') === 'suspended')>Suspended</option>
         </select>
-        <div class="flex gap-2 lg:col-span-3">
+        <select name="plan" aria-label="Plan" class="h-10 rounded-lg border-slate-300 text-sm transition-colors focus:border-brand-400 focus:ring-brand-400 lg:col-span-3">
+            <option value="">All plans</option>
+            <option value="ending" @selected(request('plan') === 'ending')>Ending in 7 days</option>
+            <option value="none" @selected(request('plan') === 'none')>No running plan</option>
+        </select>
+        <div class="flex gap-2 lg:col-span-2">
             <noscript><x-ui.button type="submit" class="flex-1 cursor-pointer"><i class="bi bi-funnel"></i> Filter</x-ui.button></noscript>
-            @if(request()->hasAny(['search','status']))
+            @if(request()->hasAny(['search','status','plan']))
                 <x-ui.button data-ajax-link data-ajax-group="super-admin-agencies" :href="route('super-admin.agencies.index')" variant="secondary" size="icon" title="Clear filters" class="cursor-pointer"><i class="bi bi-arrow-counterclockwise"></i></x-ui.button>
             @endif
         </div>
@@ -57,7 +62,12 @@
                         <td class="px-4 py-3 text-slate-400">{{ $loop->iteration + ($agencies->currentPage() - 1) * $agencies->perPage() }}</td>
                         <td class="px-4 py-3">
                             <a href="{{ route('super-admin.agencies.show', $agency) }}" class="font-semibold text-slate-800 transition-colors hover:text-brand-600">{{ $agency->name }}</a>
-                            <div class="text-xs text-slate-400">{{ $agency->activeSubscription ? ($agency->activeSubscription->plan->name ?? '—') : 'No subscription' }}</div>
+                            @php $sub = $agency->activeSubscription; $left = $sub ? (int) today()->diffInDays($sub->end_date, false) : null; @endphp
+                            @if($sub && $left >= 0)
+                                <div class="text-xs {{ $left <= 7 ? 'font-semibold text-amber-600' : 'text-slate-500' }}">{{ $sub->plan->name ?? '—' }} · {{ $left }} days left</div>
+                            @else
+                                <div class="text-xs font-semibold text-rose-600">{{ $sub ? 'Plan ended' : 'No plan' }}</div>
+                            @endif
                         </td>
                         <td class="px-4 py-3 text-slate-600">{{ $agency->owner_name ?? '—' }}</td>
                         <td class="px-4 py-3 text-slate-600">{{ $agency->rl_number ?? '—' }}</td>

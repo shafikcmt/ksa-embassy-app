@@ -135,6 +135,12 @@ or real candidate data.
 
 ## 9. Change log (add one entry per work session, newest first)
 
+- 2026-12-24 — Super Admin panel check (owner). Fixed: maintenance switch now closes agency pages (a
+  migration resets it to off once, so an old tick cannot lock agencies out); a plan can be switched off;
+  "Default plan" is preselected; the pending-payment filter works. Added: agency page shows usage and
+  reported payments, agency list filters by plan state, payments have status tabs, menu shows waiting
+  payments. All forms moved to `layouts/super-admin-app` (styles in `super-admin/_forms.blade.php`);
+  the old `layouts/super-admin` is unused. Still not used anywhere: the "System Name" setting.
 - 2026-12-24 — Home page, after the owner compared it with medtesthub.com: a fixed "sky" behind the
   whole page (`landing/_sky.blade.php`: routes, planes, soft lights; replaced the first try of
   flight bands between sections), Important links moved under the hero, a "custom software" section

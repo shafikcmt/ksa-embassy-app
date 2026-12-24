@@ -18,7 +18,7 @@
             <option value="">— Select Plan —</option>
             @foreach($plans as $plan)
                 <option value="{{ $plan->id }}" data-currency="{{ $plan->currency ?: 'BDT' }}" data-symbol="{{ trim(\App\Support\Money::symbol($plan->currency)) }}"
-                    @selected(old('plan_id', $subscription->plan_id ?? '') == $plan->id)>
+                    @selected(old('plan_id', $subscription->plan_id ?? $defaultPlanId ?? '') == $plan->id)>
                     {{ $plan->name }} — {{ $plan->priceLabel('') }}
                 </option>
             @endforeach

@@ -1,12 +1,19 @@
-@extends('layouts.super-admin')
-@section('title', 'Global Settings')
-@section('page-title', 'Global Settings')
+@extends('layouts.super-admin-app')
+@include('super-admin._forms')
+@section('title', 'Settings')
+@section('page-title', 'Settings')
 
 @section('content')
 <div class="row justify-content-center">
-    <div class="col-lg-7">
+    <div class="col-lg-9">
 
-        <div class="card">
+        <nav class="sticky top-16 z-20 -mx-1 mb-4 flex gap-2 overflow-x-auto bg-slate-50 px-1 py-2">
+            @foreach(['system' => 'System', 'website' => 'Website', 'payment' => 'Payment details', 'hr-fields' => 'HR form fields'] as $anchor => $label)
+                <a href="#{{ $anchor }}" class="whitespace-nowrap rounded-full border border-slate-300 bg-white px-4 py-1.5 text-sm font-semibold text-slate-600 hover:border-brand-400 hover:text-brand-700">{{ $label }}</a>
+            @endforeach
+        </nav>
+
+        <div class="card" id="system">
             <div class="card-header py-2">
                 <i class="bi bi-gear me-1"></i> Global System Settings
             </div>
@@ -75,7 +82,7 @@
         </div>
 
         {{-- Public website: WhatsApp, contact, social, Facebook Pixel, hero text, trust numbers --}}
-        <div class="card mt-4">
+        <div class="card mt-4" id="website">
             <div class="card-header py-2">
                 <i class="bi bi-megaphone me-1"></i> Website &amp; Marketing (Home, Login, Register)
             </div>
@@ -233,7 +240,7 @@
         </div>
 
         {{-- License renewal / payment details (shown read-only to agencies) --}}
-        <div class="card mt-4">
+        <div class="card mt-4" id="payment">
             <div class="card-header py-2">
                 <i class="bi bi-credit-card me-1"></i> License Renewal / Payment Details
             </div>
@@ -294,7 +301,7 @@
         </div>
 
         {{-- Global default HR form field controls --}}
-        <div class="card mt-4">
+        <div class="card mt-4" id="hr-fields">
             <div class="card-header py-2 d-flex align-items-center justify-content-between">
                 <span><i class="bi bi-ui-checks me-1"></i> HR Form Field Defaults</span>
                 <span class="badge bg-light text-secondary border">Active / Inactive</span>

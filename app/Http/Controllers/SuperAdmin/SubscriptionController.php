@@ -18,6 +18,9 @@ class SubscriptionController extends Controller
         if ($request->filled('status')) {
             $query->where('status', $request->status);
         }
+        if ($request->filled('payment_status')) {
+            $query->where('payment_status', $request->payment_status);
+        }
         if ($request->filled('agency_id')) {
             $query->where('agency_id', $request->agency_id);
         }
@@ -31,7 +34,8 @@ class SubscriptionController extends Controller
     {
         $agencies = Agency::orderBy('name')->get(['id', 'name']);
         $plans = Plan::active()->get();
-        return view('super-admin.subscriptions.create', compact('agencies', 'plans'));
+        $defaultPlanId = \App\Models\Setting::get('default_plan_id', null, '');
+        return view('super-admin.subscriptions.create', compact('agencies', 'plans', 'defaultPlanId'));
     }
 
     public function store(Request $request)

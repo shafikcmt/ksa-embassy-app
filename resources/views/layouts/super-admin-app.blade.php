@@ -49,7 +49,9 @@
         ],
     ];
 
-    $navItem = 'group relative mx-0.5 my-0.5 flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors';
+    $waitingPayments = \App\Models\SubscriptionPayment::where('status', 'pending')->count();
+
+    $navItem = 'group relative mx-0.5 my-0.5 flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors';
     $navOn   = 'bg-white/10 text-white';
     $navOff  = 'text-slate-300 hover:bg-white/5 hover:text-white';
 @endphp
@@ -84,18 +86,13 @@
                         @if($link['active'])<span class="absolute left-0 top-1/2 h-5 w-1 -translate-y-1/2 rounded-r-full bg-brand-400"></span>@endif
                         <i class="bi {{ $link['icon'] }} w-5 text-center text-base {{ $link['active'] ? 'text-brand-300' : 'text-slate-400 group-hover:text-slate-200' }}"></i>
                         <span>{{ $link['label'] }}</span>
+                        @if($link['route'] === 'super-admin.payments.index' && $waitingPayments)
+                            <span class="ml-auto rounded-full bg-amber-400 px-2 text-xs font-bold text-slate-900">{{ $waitingPayments }}</span>
+                        @endif
                     </a>
                 @endforeach
             @endforeach
 
-            <div class="my-3 border-t border-white/10"></div>
-            <form method="POST" action="{{ route('logout') }}">
-                @csrf
-                <button type="submit" class="group mx-0.5 my-0.5 flex w-full cursor-pointer items-center gap-3 rounded-lg px-3 py-2.5 text-left text-sm font-medium text-slate-300 transition-colors hover:bg-white/5 hover:text-white">
-                    <i class="bi bi-box-arrow-right w-5 text-center text-base text-slate-400 group-hover:text-slate-200"></i>
-                    <span>Logout</span>
-                </button>
-            </form>
         </nav>
 
         {{-- User footer --}}

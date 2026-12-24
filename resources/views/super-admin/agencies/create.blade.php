@@ -1,4 +1,6 @@
-@extends('layouts.super-admin')
+@extends('layouts.super-admin-app')
+@include('super-admin._forms')
+@section('page-title', 'Add agency')
 @section('title', 'Create Agency')
 
 @section('content')
@@ -137,7 +139,7 @@
                 <select name="plan_id" class="form-select mb-1">
                     <option value="">— No subscription yet —</option>
                     @foreach($plans as $plan)
-                        <option value="{{ $plan->id }}" @selected(old('plan_id') == $plan->id)>
+                        <option value="{{ $plan->id }}" @selected(old('plan_id', \App\Models\Setting::get('default_plan_id', null, '')) == $plan->id)>
                             {{ $plan->name }} ({{ $plan->priceLabel('/mo') }})
                         </option>
                     @endforeach

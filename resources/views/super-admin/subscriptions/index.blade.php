@@ -13,21 +13,27 @@
 {{-- Filters --}}
 <x-ui.card class="mb-5">
     <form data-ajax-filter data-ajax-group="super-admin-subscriptions" method="GET" class="grid grid-cols-1 gap-3 p-4 sm:grid-cols-2 lg:grid-cols-12">
-        <select name="agency_id" class="h-10 rounded-lg border-slate-300 text-sm transition-colors focus:border-brand-400 focus:ring-brand-400 lg:col-span-5">
+        <select name="agency_id" class="h-10 rounded-lg border-slate-300 text-sm transition-colors focus:border-brand-400 focus:ring-brand-400 lg:col-span-4">
             <option value="">All Agencies</option>
             @foreach($agencies as $ag)
                 <option value="{{ $ag->id }}" @selected(request('agency_id') == $ag->id)>{{ $ag->name }}</option>
             @endforeach
         </select>
-        <select name="status" class="h-10 rounded-lg border-slate-300 text-sm transition-colors focus:border-brand-400 focus:ring-brand-400 lg:col-span-4">
+        <select name="status" class="h-10 rounded-lg border-slate-300 text-sm transition-colors focus:border-brand-400 focus:ring-brand-400 lg:col-span-3">
             <option value="">All Status</option>
             @foreach(['trial','active','expired','suspended'] as $s)
                 <option value="{{ $s }}" @selected(request('status') === $s)>{{ ucfirst($s) }}</option>
             @endforeach
         </select>
-        <div class="flex gap-2 lg:col-span-3">
+        <select name="payment_status" aria-label="Payment status" class="h-10 rounded-lg border-slate-300 text-sm transition-colors focus:border-brand-400 focus:ring-brand-400 lg:col-span-3">
+            <option value="">All payments</option>
+            @foreach(['pending','paid','failed','waived'] as $s)
+                <option value="{{ $s }}" @selected(request('payment_status') === $s)>{{ ucfirst($s) }}</option>
+            @endforeach
+        </select>
+        <div class="flex gap-2 lg:col-span-2">
             <noscript><x-ui.button type="submit" class="flex-1 cursor-pointer"><i class="bi bi-funnel"></i> Filter</x-ui.button></noscript>
-            @if(request()->hasAny(['status','agency_id']))
+            @if(request()->hasAny(['status','agency_id','payment_status']))
                 <x-ui.button data-ajax-link data-ajax-group="super-admin-subscriptions" :href="route('super-admin.subscriptions.index')" variant="secondary" size="icon" title="Clear filters" class="cursor-pointer"><i class="bi bi-arrow-counterclockwise"></i></x-ui.button>
             @endif
         </div>

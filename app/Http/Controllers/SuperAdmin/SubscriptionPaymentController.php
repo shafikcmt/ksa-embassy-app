@@ -10,12 +10,17 @@ use Illuminate\Http\Request;
 
 class SubscriptionPaymentController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
+        $status = in_array($request->query('status'), ['pending', 'approved', 'rejected'], true) ? $request->query('status') : null;
+
         return view('super-admin.payments.index', [
+            'status' => $status,
+            'counts' => SubscriptionPayment::selectRaw('status, COUNT(*) as total')->groupBy('status')->pluck('total', 'status'),
             // Waiting payments first.
             'payments' => SubscriptionPayment::with(['agency', 'plan'])
-                ->orderByRaw("status = 'pending' DESC")->latest('id')->paginate(30),
+                ->when($status, fn ($q) => $q->where('status', $status))
+                ->orderByRaw("status = 'pending' DESC")->latest('id')->paginate(30)->withQueryString(),
         ]);
     }
 

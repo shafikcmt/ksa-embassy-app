@@ -15,7 +15,11 @@
         <x-ui.card class="flex flex-col {{ !$plan->is_active ? 'opacity-75' : '' }}">
             <div class="flex items-center justify-between border-b border-slate-100 px-4 py-3">
                 <span class="font-bold text-slate-800">{{ $plan->name }}</span>
-                <x-ui.status-badge :status="$plan->is_active ? 'active' : 'inactive'" />
+                @if($plan->slug === \App\Services\AgencyRegistrationService::FREE_PLAN_SLUG)
+                    <x-ui.badge tone="brand">Given at sign-up</x-ui.badge>
+                @else
+                    <x-ui.status-badge :status="$plan->is_active ? 'active' : 'inactive'" />
+                @endif
             </div>
             <div class="flex-1 p-4">
                 <div class="mb-1 text-2xl font-extrabold text-brand-600">

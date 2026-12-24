@@ -37,6 +37,15 @@ class AgencyController extends Controller
             $query->where('status', $request->status);
         }
 
+        // Plan state: "none" = no running plan, "ending" = running plan ends within 7 days.
+        $running = fn ($q) => $q->whereIn('status', ['active', 'trial'])->whereDate('end_date', '>=', today());
+        if ($request->query('plan') === 'none') {
+            $query->whereDoesntHave('subscriptions', $running);
+        } elseif ($request->query('plan') === 'ending') {
+            $query->whereHas('subscriptions', $running)
+                ->whereDoesntHave('subscriptions', fn ($q) => $running($q)->whereDate('end_date', '>', today()->addDays(7)));
+        }
+
         $agencies = $query->latest()->paginate(15)->withQueryString();
 
         return view('super-admin.agencies.index', compact('agencies'));
@@ -121,7 +130,9 @@ class AgencyController extends Controller
     public function show(Agency $agency)
     {
         $agency->load(['users.roles', 'subscriptions.plan']);
-        return view('super-admin.agencies.show', compact('agency'));
+        $agency->loadCount(['users', 'hrProfiles', 'agents', 'embassyLists']);
+        $payments = \App\Models\SubscriptionPayment::with('plan')->where('agency_id', $agency->id)->latest('id')->limit(10)->get();
+        return view('super-admin.agencies.show', compact('agency', 'payments'));
     }
 
     public function edit(Agency $agency)
