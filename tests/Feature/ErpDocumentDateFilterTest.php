@@ -29,7 +29,7 @@ class ErpDocumentDateFilterTest extends TestCase
         // All typed in today; only the documents' dates differ.
         foreach (['OCTDOC01' => '2026-10-31', 'NOVDOC01' => '2026-11-01', 'NOVDOC30' => '2026-11-30', 'DECDOC01' => '2026-12-01', 'NODATE00' => null] as $passport => $date) {
             MofaEntry::create(['agency_id' => $agency->id, 'full_name' => $passport, 'passport_no' => $passport, 'mofa_date' => $date]);
-            VisaStamping::create(['agency_id' => $agency->id, 'full_name' => $passport, 'passport_no' => $passport, 'issued_date' => $date, 'stamping_date' => today()]);
+            VisaStamping::create(['agency_id' => $agency->id, 'full_name' => $passport, 'passport_number' => $passport, 'issued_date' => $date, 'stamping_date' => today()]);
         }
 
         foreach (['erp.mofa', 'erp.visa-stamping.index'] as $list) {
