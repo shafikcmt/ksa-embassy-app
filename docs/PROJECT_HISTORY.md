@@ -80,6 +80,10 @@ medtesthub.com home page may be used as inspiration, not copied.
 **Added 2026-12-23 (owner):** keep sign-up open and instant for now so customers come in.
 Later: a support-ticket system, then stricter approval. Automatic bKash verification waits for a
 merchant account.
+- **MOFA Application (2026-12-24):** keep the whole ERP → MOFA Application tab for now, although the
+  HR record prints the same form. The owner has NOT confirmed removing it. Plan for later, only when
+  the owner says one side is not needed: keep a single Edit (this application's edit) and drop the
+  other; ask which button goes before changing it.
 
 ## 4. Open items (as of 2026-12-22)
 
