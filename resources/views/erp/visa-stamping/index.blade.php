@@ -95,17 +95,7 @@
         </div>
         <div class="xl:col-span-3">
             <label for="vf_month" class="{{ $lbl }}">Month</label>
-            <input id="vf_month" type="month" name="month" value="{{ $filters['month'] }}" title="Show one whole month (overrides the dates)" class="{{ $ctl }} px-3">
-        </div>
-        <div class="xl:col-span-12">
-            <span class="{{ $lbl }}" id="vf_range_lbl">Or a date range</span>
-            <div class="grid max-w-2xl grid-cols-[minmax(8.5rem,1fr)_1.2fr_1.2fr] gap-2" role="group" aria-labelledby="vf_range_lbl">
-                <select name="date_field" aria-label="Date field" class="{{ $ctl }} px-2">
-                    @foreach($dateFields as $key => $label)<option value="{{ $key }}" @selected($filters['date_field'] === $key)>{{ $label }}</option>@endforeach
-                </select>
-                <input type="date" name="from" value="{{ $filters['month'] === '' ? $filters['from'] : '' }}" aria-label="From date" class="{{ $ctl }} px-2">
-                <input type="date" name="to" value="{{ $filters['month'] === '' ? $filters['to'] : '' }}" aria-label="To date" class="{{ $ctl }} px-2">
-            </div>
+            <input id="vf_month" type="month" name="month" value="{{ $filters['month'] }}" title="Show one whole month" class="{{ $ctl }} px-3">
         </div>
     </div>
 

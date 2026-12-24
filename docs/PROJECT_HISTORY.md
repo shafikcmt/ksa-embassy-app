@@ -198,6 +198,8 @@ or real candidate data.
   Visa Stamping → `issued_date` (was `stamp_date`, which the form no longer asks for), Delivery →
   `delivery_date`, Double MOFA → `mofa_date`. Rows without that date are left out of a filtered list.
   Keep filter bars minimal (no "Date by" input). Money documents unchanged.
+  Same day, owner asked: the Visa Stamping "Or a date range" block (date type + From / To) is
+  removed; Month is its only date filter.
 - 2026-12-23 — MOFA print rebuilt to match the owner's reference exactly: every word, box, rule
   and barcode at measured positions (`MofaPrintText` + `MofaPrintLayout`), drawn as SVG on screen
   and straight onto the PDF (`MofaPrintPdf`). `MofaDeclaration` was folded into `MofaPrintText`.
