@@ -96,6 +96,21 @@ merchant account.
 | 5 | Visa-No lookup can fill another worker's personal data | Happens when Passport is empty and the ERP has one person on that visa. Offered to disable person fields for visa lookups; no decision recorded |
 | 6 | `ProfileTest` | 5 failures reported by earlier sessions as pre-existing |
 | 7 | Missing modules | Proposal in `docs/MODULE_PLAN.md`; waiting for the owner to choose |
+| 8 | ERP auto update through the extension | **Planned, on hold** (owner, 2026-12-31: "keep it in the plan, not now"). Do not start until the owner asks. Plan below |
+
+**Plan: ERP auto update through the extension (on hold)**
+
+- Today: MOFA Entry already copies name, passport and visa no to Stamping / BMET / Delivery (`MofaSyncService`). Issued visa no,
+  issue / expiry date and status are typed by hand. The Visa Enjaz fetch only keeps the PDF, photo and application date.
+- Step 1, Stamping: the same Visa Enjaz fetch also fills the Stamping row (issued visa no, dates, status Stamped).
+- Step 2: an "Update from portal" button that goes through passengers with stamping pending; the agent types each captcha.
+- Step 3: MOFA Entry from the Enjaz page, Medical from Wafid, BMET from its own site. None of these pages has been checked yet.
+- Delivery is not on any site: a one-click button only.
+- Rules: passport must match; fill empty fields only, show a differing value instead of overwriting; status only moves forward;
+  mark automatic updates "Auto"; captcha / OTP are never bypassed.
+- Needed from the owner first: an issued e-visa PDF, the Enjaz application list after login, and the BMET clearance page (names and
+  numbers covered). If the Enjaz list shows the status, many passengers may update without a captcha (not verified).
+- Needs a new extension version, so every computer updates it once.
 
 No confirmation is recorded that the post-deploy checks of earlier sessions were done.
 
@@ -135,6 +150,7 @@ or real candidate data.
 
 ## 9. Change log (add one entry per work session, newest first)
 
+- 2026-12-31 — Planned only, no code: ERP auto update through the extension. On hold by the owner; plan is under the open items.
 - 2026-12-31 — Extension install guide + tutorials (owner). One shared guide (`partials/extension-guide`, steps in
   `partials/extension-steps`, Bangla) replaces the separate pop-ups on Manpower and the MOFA print, and is also on the
   HR list and ERP → MOFA Application (strip only while the extension is missing or old; can be hidden 7 days). It waits
