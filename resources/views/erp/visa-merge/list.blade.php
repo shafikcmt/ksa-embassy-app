@@ -1,6 +1,7 @@
 @extends('layouts.agency-app')
 @section('title', 'Manpower')
 @section('content')
+@include('partials.extension-guide')
 @include('erp.mofa-applications._styles')
 <div class="ma">
     <div class="ma-top">

@@ -45,6 +45,7 @@
             ['route' => 'super-admin.payments.index', 'active' => request()->routeIs('super-admin.payments.*'), 'icon' => 'bi-cash-stack', 'label' => 'Payments'],
         ],
         'System' => [
+            ['route' => 'super-admin.tutorials.index', 'active' => request()->routeIs('super-admin.tutorials.*'), 'icon' => 'bi-play-btn', 'label' => 'Tutorials'],
             ['route' => 'super-admin.settings.index', 'active' => request()->routeIs('super-admin.settings.*'), 'icon' => 'bi-gear', 'label' => 'Settings'],
         ],
     ];

@@ -1,0 +1,1 @@
+<a class="vp-link" href="{{ $video->video_url }}" target="_blank" rel="noopener noreferrer" data-title="{{ $video->title }}" @if($video->embedUrl()) data-video="{{ $video->embedUrl() }}" @endif><span aria-hidden="true">▶</span> {{ $text ?? $video->title }}</a>

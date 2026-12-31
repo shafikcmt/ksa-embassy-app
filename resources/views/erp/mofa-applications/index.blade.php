@@ -1,6 +1,7 @@
 @extends('layouts.erp-app')
 @section('title', 'MOFA Application')
 @section('content')
+@include('partials.extension-guide')
 @include('erp.mofa-applications._styles')
 <div class="ma">
     <div class="ma-top">

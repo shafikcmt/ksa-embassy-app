@@ -30,6 +30,9 @@ Route::prefix('super-admin')
         // Plans
         Route::resource('plans', PlanController::class)->except(['show']);
 
+        // Video tutorials shown to agencies
+        Route::resource('tutorials', \App\Http\Controllers\SuperAdmin\TutorialController::class)->except(['show']);
+
         // Subscriptions
         Route::resource('subscriptions', SubscriptionController::class)->except(['show']);
         Route::patch('subscriptions/{subscription}/approve', [SubscriptionController::class, 'approvePayment'])

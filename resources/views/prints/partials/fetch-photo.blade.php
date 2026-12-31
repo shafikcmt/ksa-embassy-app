@@ -4,6 +4,7 @@
     $lookup = ['passport' => (string) $app->passport_no, 'nationality' => (string) $app->nationality,
         'visa_type' => (string) $app->visa_type, 'mission' => (string) $app->saudi_mission];
 @endphp
+@include('partials.extension-guide', ['banner' => false])
 <dialog id="phDlg" style="border:0;border-radius:14px;padding:20px;width:min(400px,calc(100vw - 32px));font:500 14px/1.5 system-ui,sans-serif;box-shadow:0 24px 60px rgba(15,23,42,.3)">
     <div id="phBody" aria-live="polite"></div>
     <form method="dialog" style="text-align:right;margin-top:12px"><button style="border:0;background:none;color:#64748b;cursor:pointer">Close</button></form>
@@ -12,17 +13,14 @@
 (function () {
     var values = @json($lookup);
     var saveUrl = @json($_photoUrl), csrf = @json(csrf_token());
-    var download = @json(route('erp.mofa-applications.extension.download'));
     var dlg = document.getElementById('phDlg'), body = document.getElementById('phBody');
-    var version = null, waiting = {}, run = 0;
+    var waiting = {}, run = 0;
 
     function post(msg) { msg.vdp = 'page'; window.postMessage(msg, location.origin); }
     window.addEventListener('message', function (e) {
         if (e.source !== window || !e.data || e.data.vdp !== 'ext') return;
-        if (e.data.type === 'pong') version = e.data.version || '0';
         if (e.data.type === 'result' && waiting[e.data.id]) { waiting[e.data.id](e.data); delete waiting[e.data.id]; }
     });
-    post({ type: 'ping' }); setTimeout(function () { if (!version) post({ type: 'ping' }); }, 700);
 
     function ask(msg) {
         return new Promise(function (resolve) {
@@ -46,12 +44,8 @@
     }
 
     async function start() {
+        if (!await VDPExtension.ready()) return VDPExtension.open();
         var mine = ++run;
-        if (!version || version.localeCompare('0.3.5', undefined, { numeric: true }) < 0) {
-            say(version ? 'Update the VisaDeskPro extension, then reload this page.' : 'Add the VisaDeskPro extension on this computer, then reload this page.');
-            body.insertAdjacentHTML('beforeend', '<p><a href="' + download + '">Download extension</a></p>' + (version ? '<ol><li>Extract the ZIP and replace the files in your old extension folder.</li><li>Open <b>chrome://extensions</b> and press the reload arrow on “VisaDeskPro Autofill”.</li></ol>' : ''));
-            return;
-        }
         if (!values.passport) return say('Add the Passport No to this record first.', '#b91c1c');
         say('Opening the official page…');
         var r = await ask({ action: 'start', kind: 'applicant', values: values });

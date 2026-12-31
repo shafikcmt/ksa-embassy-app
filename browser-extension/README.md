@@ -8,9 +8,9 @@ to VisaDeskPro → ERP → **MOFA Application**, including the candidate photo.
 * It talks only to your VisaDeskPro site (token issued by the **Connect** button) and the Enjaz tab.
 
 ## Install (no Chrome Web Store needed)
-1. In VisaDeskPro open **ERP → MOFA Application → Download extension (ZIP)** and extract it.
+1. In VisaDeskPro open **Help & Tutorials → Browser extension install**, download the ZIP and extract it.
 2. Chrome/Edge: `chrome://extensions` → turn on **Developer mode** → **Load unpacked** → pick the extracted folder.
-3. Back in VisaDeskPro press **Connect** once.
+3. Back in VisaDeskPro reload the page; it connects by itself.
 
 > Always use the ZIP from the app: it writes your site's address into `manifest.json`
 > (`__APP_MATCH__`). Loading this raw folder will not work.

@@ -48,7 +48,6 @@ class MofaApplicationController extends Controller
 
         return view('erp.mofa-applications.index', [
             'apps' => $apps, 'q' => $q, 'status' => $status, 'counts' => $counts,
-            'storeUrl' => \App\Support\SiteSettings::url('site_extension_url'),
         ]);
     }
 

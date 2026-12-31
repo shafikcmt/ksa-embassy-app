@@ -37,19 +37,16 @@
 (function () {
     var lookups = @json($lookups);
     var csrf = @json(csrf_token());
-    var download = @json(route('erp.mofa-applications.extension.download'));
     var upload = @json(route('erp.visa-merge', ['upload' => 1]));
     var saveUrl = @json(url('erp/visa-merge'));
     var dlg = document.getElementById('mpDlg'), body = document.getElementById('mpBody'), edit = document.getElementById('mpEdit');
-    var version = null, waiting = {}, run = 0, notIssued = false, applicant = {};
+    var waiting = {}, run = 0, notIssued = false, applicant = {};
 
     function post(msg) { msg.vdp = 'page'; window.postMessage(msg, location.origin); }
     window.addEventListener('message', function (e) {
         if (e.source !== window || !e.data || e.data.vdp !== 'ext') return;
-        if (e.data.type === 'pong') version = e.data.version || '0';
         if (e.data.type === 'result' && waiting[e.data.id]) { waiting[e.data.id](e.data); delete waiting[e.data.id]; }
     });
-    post({ type: 'ping' }); setTimeout(function () { if (!version) post({ type: 'ping' }); }, 700);
 
     function ask(msg) {
         return new Promise(function (resolve) {
@@ -57,19 +54,9 @@
             waiting[msg.id] = resolve; post(msg);
         });
     }
-    var ready = function () { return version && version.localeCompare('0.3.4', undefined, { numeric: true }) >= 0; };
     var fallback = '<p class="mp-muted" style="margin-top:14px">Have the two PDFs already? <a href="' + upload + '">Upload them instead</a>.</p>';
 
     function show(html) { body.innerHTML = html; if (!dlg.open) dlg.showModal(); }
-
-    function install() {
-        show('<p><strong>' + (version ? 'Update the VisaDeskPro extension' : 'Add the VisaDeskPro extension') + '</strong><br>One time on this computer. After that the file is made from this list.</p>'
-            + '<p><a class="mp-btn" href="' + download + '"><i class="bi bi-download"></i> Download extension</a></p>'
-            + '<ol>' + (version
-                ? '<li>Right-click the downloaded ZIP, choose <b>Extract All</b>, and replace the files in your old extension folder.</li><li>Type <b>chrome://extensions</b> in the address bar and press Enter.</li><li>Press the round <b>reload</b> arrow on “VisaDeskPro Autofill”.</li>'
-                : '<li>Right-click the downloaded ZIP and choose <b>Extract All</b>. Keep that folder; do not delete it.</li><li>Type <b>chrome://extensions</b> in the address bar and press Enter.</li><li>Turn on <b>Developer mode</b> (top right).</li><li>Press <b>Load unpacked</b> and choose the <b>visadeskpro-extension</b> folder (the one with <b>manifest.json</b> inside).</li>')
-            + '</ol><div class="mp-row"><button type="button" class="mp-btn alt" data-reload>I have done it</button></div>' + fallback);
-    }
 
     function busy(step, text) {
         show('<p><strong>Step ' + step + ' of 2 — ' + (step === 1 ? 'e-visa' : 'visa information') + '</strong></p><p>' + text + '</p>');
@@ -114,8 +101,8 @@
     }
 
     async function start(id) {
+        if (!await VDPExtension.ready()) return VDPExtension.open(fallback);
         var v = lookups[id], mine = ++run;
-        if (!ready()) return install();
         var missing = Object.entries({ passport: 'Passport No', application_no: 'Application (MOFA) No', visa_no: 'Visa No', sponsor_id: 'Sponsor ID' })
             .filter(function (p) { return !v[p[0]]; }).map(function (p) { return p[1]; });
         if (missing.length) return show('<p>Add <b>' + missing.join(', ') + '</b> to this passenger’s HR record first.</p><div class="mp-row"><a class="mp-btn" href="' + @json(url('hr')) + '/' + id + '/edit">Open HR record</a></div>' + fallback);

@@ -1,6 +1,7 @@
 @extends('layouts.erp-app')
 @section('title', $app->exists ? 'Edit MOFA Application' : 'New MOFA Application')
 @section('content')
+@include('partials.extension-guide')
 @include('erp.mofa-applications._styles')
 @php
     $v = fn ($k, $d = '') => old($k, $app->{$k} ?? ($prefill[$k] ?? $d));
@@ -143,7 +144,7 @@
         fromRecords().then(function (found) { if (found) notes.push('your records'); }).catch(function () {})
             .then(fromEnjaz)
             .then(function (res) {
-                if (res.skipped) { notes.push('(Photo needs Enjaz: install/connect the extension from the list page and log in to Enjaz)'); return; }
+                if (res.skipped) { notes.push('(Photo needs Enjaz: install the extension (Help & Tutorials) and log in to Enjaz)'); return; }
                 if (!res.ok) { notes.push('(Enjaz: ' + (res.message || 'no data') + ')'); return; }
                 applyFields({ fields: res.fields, sources: Object.keys(res.fields || {}).reduce(function (a, k) { a[k] = 'Enjaz'; return a; }, {}) });
                 if (res.photo) setPhotoData(res.photo);

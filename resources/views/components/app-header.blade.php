@@ -93,6 +93,7 @@
 
             {{-- Right utilities — kept minimal: notifications + account only --}}
             <div class="flex shrink-0 items-center gap-2 sm:gap-3">
+                <a href="{{ route('help.index') }}" title="Help &amp; Tutorials" aria-label="Help and tutorials" class="grid h-9 w-9 place-items-center rounded-lg bg-slate-100 text-slate-600 hover:bg-slate-200"><i class="bi bi-question-circle text-lg"></i></a>
                 {{-- Notification bell --}}
                 <div x-data="{
                         open: false,
@@ -184,6 +185,8 @@
                         <x-ui.dropdown-item :href="route('license.index')" icon="bi-patch-check"
                             @class(['bg-indigo-50 font-semibold' => request()->routeIs('license.*')])>License</x-ui.dropdown-item>
                     @endif
+                    <x-ui.dropdown-item :href="route('help.index')" icon="bi-question-circle"
+                        @class(['bg-indigo-50 font-semibold' => request()->routeIs('help.*')])>Help &amp; Tutorials</x-ui.dropdown-item>
                     {{-- 4 · change password (all users) --}}
                     <x-ui.dropdown-item :href="route('password.edit')" icon="bi-key"
                         @class(['bg-indigo-50 font-semibold' => request()->routeIs('password.edit')])>Change Password</x-ui.dropdown-item>

@@ -17,6 +17,9 @@ Route::middleware(['auth', 'agency-access'])->group(function () {
 
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
+    // Help & Tutorials — any signed-in agency user
+    Route::get('/help', [\App\Http\Controllers\Agency\HelpController::class, 'index'])->name('help.index');
+
     // Change Password — self-service page for any signed-in user; posts to the
     // existing Breeze password.update (PUT /password) endpoint.
     Route::get('/password/change', [\App\Http\Controllers\ProfileController::class, 'editPassword'])->name('password.edit');

@@ -91,7 +91,7 @@ merchant account.
 |---|---|---|
 | 1 | Real Enjaz portal selectors (search form, photo) | **Never verified.** Needs a sample Enjaz page (HTML + screenshot, names/numbers blurred) from the owner |
 | 2 | Live preview under the MOFA Application form | Not checked in a browser; check after deploy |
-| 3 | Extension v0.2.0 | Agents must reinstall from the app's ZIP download. `f483799` removed the ZIP button from the list page while `browser-extension/README.md` still mentions it — confirm how agents get the ZIP |
+| 3 | Extension v0.2.0 | Done 2026-12-31: the ZIP and the steps are in the shared install guide and on `/help` |
 | 4 | Extension auto-run | Offered: run only when the Enjaz tab is inactive, or only on button press. No decision recorded |
 | 5 | Visa-No lookup can fill another worker's personal data | Happens when Passport is empty and the ERP has one person on that visa. Offered to disable person fields for visa lookups; no decision recorded |
 | 6 | `ProfileTest` | 5 failures reported by earlier sessions as pre-existing |
@@ -135,6 +135,13 @@ or real candidate data.
 
 ## 9. Change log (add one entry per work session, newest first)
 
+- 2026-12-31 — Extension install guide + tutorials (owner). One shared guide (`partials/extension-guide`, steps in
+  `partials/extension-steps`, Bangla) replaces the separate pop-ups on Manpower and the MOFA print, and is also on the
+  HR list and ERP → MOFA Application (strip only while the extension is missing or old; can be hidden 7 days). It waits
+  4 s for the extension before saying "not installed" and needs one version (0.3.5) for all features, so one install per
+  browser is enough. Do not add another install pop-up. New `tutorials` table: Super Admin → Tutorials adds video links
+  and chooses where they show (`Tutorial::PLACEMENTS`; the extension guide is one of them). Agencies see all of them on
+  `/help` (question mark in the top bar, account menu). The 30-day free month is unchanged and covers all of this (tested).
 - 2026-12-31 — ERP → Passenger List tabs now show finished steps only (owner): All, Medical / MOFA / Stamping /
   BMET completed, MOFA pending, Delivered. Problem, Ready, Waiting, expiring, unfit, PCC and mismatch tabs removed;
   the Status column still shows Problem / Waiting / Ready per row.

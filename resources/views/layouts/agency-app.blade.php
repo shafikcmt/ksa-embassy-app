@@ -49,6 +49,7 @@
             </div>
         @endif
 
+        @include('partials.page-tutorials')
         @yield('content')
     </main>
 
