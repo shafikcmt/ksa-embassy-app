@@ -135,6 +135,9 @@ or real candidate data.
 
 ## 9. Change log (add one entry per work session, newest first)
 
+- 2026-12-31 — ERP → Passenger List tabs now show finished steps only (owner): All, Medical / MOFA / Stamping /
+  BMET completed, MOFA pending, Delivered. Problem, Ready, Waiting, expiring, unfit, PCC and mismatch tabs removed;
+  the Status column still shows Problem / Waiting / Ready per row.
 - 2026-12-31 — MOFA Application printout (HR and ERP, screen and PDF): the Sponsor Name label and box stay,
   the value is always blank (owner). The name is still saved and shown in the forms; do not print it again.
 - 2026-12-24 — Owner's request: ERP → Delivery lists only `delivered` files (page, totals, print, CSV).

@@ -3,9 +3,12 @@
 namespace Tests\Feature;
 
 use App\Models\Agency;
+use App\Models\BmetEntry;
+use App\Models\Delivery;
 use App\Models\Medical;
 use App\Models\MofaEntry;
 use App\Models\Plan;
+use App\Models\Stamping;
 use App\Models\Subscription;
 use App\Models\User;
 use App\Services\PassengerBoardService;
@@ -75,10 +78,9 @@ class PassengerBoardTest extends TestCase
 
         $this->assertSame(['AA1111111', 'BB2222222'], $rows->keys()->sort()->values()->all());
         $this->assertSame('waiting', $rows['AA1111111']['stage']);
-        $this->assertContains('medical_expiring', $rows['AA1111111']['flags']);
-        $this->assertNotContains('mofa_pending', $rows['AA1111111']['flags']);
+        $this->assertSame(['medical_done', 'mofa_done'], $rows['AA1111111']['flags']);
         $this->assertSame('problem', $rows['BB2222222']['stage']);
-        $this->assertContains('mofa_pending', $rows['BB2222222']['flags']);
+        $this->assertSame(['mofa_pending'], $rows['BB2222222']['flags']);
     }
 
     public function test_page_filters_and_hides_other_agencies(): void
@@ -89,8 +91,21 @@ class PassengerBoardTest extends TestCase
 
         $this->actingAs($this->admin)->get(route('erp.passengers'))
             ->assertOk()->assertSee('AA1111111')->assertSee('BB2222222')->assertDontSee('CC3333333');
-        $this->get(route('erp.passengers', ['filter' => 'unfit']))
-            ->assertOk()->assertSee('BB2222222')->assertDontSee('AA1111111')->assertDontSee('CC3333333');
+        $this->get(route('erp.passengers', ['filter' => 'medical_done']))
+            ->assertOk()->assertSee('AA1111111')->assertDontSee('BB2222222')->assertDontSee('CC3333333')
+            ->assertSee('Stamping completed')->assertDontSee('Profession mismatch');
         $this->get(route('erp.passengers', ['q' => 'aa111', 'print' => 1]))->assertOk()->assertDontSee('BB2222222');
+    }
+
+    public function test_completed_steps_are_flagged(): void
+    {
+        $base = ['agency_id' => $this->agency->id, 'full_name' => 'Done', 'passport_no' => 'DD4444444'];
+        Stamping::create($base + ['stamp_date' => today(), 'status' => 'stamped']);
+        BmetEntry::create($base + ['passport_number' => 'DD4444444', 'status' => 'cleared', 'ec_date' => today()->subDays(120)]);
+        Delivery::create($base + ['delivery_date' => today(), 'status' => 'delivered']);
+
+        $row = app(PassengerBoardService::class)->rows($this->agency->id)->firstWhere('passport', 'DD4444444');
+
+        $this->assertSame(['stamped', 'bmet_done', 'delivered'], $row['flags']);
     }
 }

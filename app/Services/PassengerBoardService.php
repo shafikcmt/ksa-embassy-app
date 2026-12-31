@@ -22,18 +22,15 @@ class PassengerBoardService
     /** Days before expiry at which a medical / visa is flagged. */
     public const SOON_DAYS = 30;
 
+    /** The tabs above the list: how many passengers finished each step (owner, 2026-12-31). */
     public const FILTERS = [
-        'all'              => 'All',
-        'problem'          => 'Problem',
-        'waiting'          => 'Waiting',
-        'ready'            => 'Ready',
-        'delivered'        => 'Delivered',
-        'mofa_pending'     => 'MOFA pending',
-        'medical_due'      => 'Medical update due',
-        'medical_expiring' => 'Medical expiring',
-        'pcc_pending'      => 'Police clearance pending',
-        'unfit'            => 'Unfit',
-        'mismatch'         => 'Profession mismatch',
+        'all'          => 'All',
+        'medical_done' => 'Medical completed',
+        'mofa_done'    => 'MOFA completed',
+        'mofa_pending' => 'MOFA pending',
+        'stamped'      => 'Stamping completed',
+        'bmet_done'    => 'BMET completed',
+        'delivered'    => 'Delivered',
     ];
 
     /** @return Collection<int, array> newest activity first */
@@ -111,8 +108,6 @@ class PassengerBoardService
         $unfit = $medical?->medical_status === 'unfit';
         $medicalDue = ! $delivered && ! $cleared && $medical
             && ($medical->medical_status === 'expired' || ($medicalDays !== null && $medicalDays < 0 && ! $unfit));
-        $medicalSoon = ! $delivered && ! $cleared && ! $unfit && $medicalDays !== null
-            && $medicalDays >= 0 && $medicalDays <= self::SOON_DAYS;
 
         $problems = [];
         if (! $delivered) {
@@ -146,14 +141,13 @@ class PassengerBoardService
             'pcc_expired'  => (bool) $pccNo && $pccExpired,
             'jobs'         => $mismatch ? [$hrJob, $mofaJob] : null,
             'flags'        => array_keys(array_filter([
-                $stage             => true,
-                'mofa_pending'     => ! $delivered && ! $mofaNo,
-                'medical_due'      => $medicalDue,
-                'medical_expiring' => $medicalSoon,
-                // Police clearance is only recorded on the HR profile.
-                'pcc_pending'      => ! $delivered && $hr && (! $pccNo || $pccExpired),
-                'unfit'            => $unfit,
-                'mismatch'         => $mismatch,
+                'medical_done' => $medical?->medical_status === 'fit',
+                'mofa_done'    => (bool) $mofaNo,
+                'mofa_pending' => ! $delivered && ! $mofaNo,
+                'stamped'      => $stamped,
+                // The saved status: a clearance that has since run out was still completed.
+                'bmet_done'    => $bmet?->status === 'cleared',
+                'delivered'    => $delivered,
             ])),
         ];
     }
