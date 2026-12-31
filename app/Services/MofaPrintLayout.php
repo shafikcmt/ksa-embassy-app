@@ -67,7 +67,7 @@ class MofaPrintLayout
         $date = fn ($d) => (string) $d?->format('d/m/Y');
         $grid = [
             [$app->saudi_mission, $app->visa_type],
-            [$app->entries, $app->sponsor_name ?: '.'],
+            [$app->entries, ''],     // Sponsor Name stays blank on the printout (owner, 2026-12-31)
             [$app->arabic_name],
             [$app->name],
             [$app->passport_no, $app->passport_type],

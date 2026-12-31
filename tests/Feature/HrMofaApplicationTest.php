@@ -47,4 +47,18 @@ class HrMofaApplicationTest extends TestCase
         $this->assertSame(3, preg_match_all('#/Type\s*/Page\b#', $pdf));
         $this->assertSame(1, preg_match_all('#/Type\s*/Page\b#', $service->download($data, 'x', 1)->getContent()));
     }
+
+    public function test_the_printout_keeps_the_sponsor_label_but_never_the_name(): void
+    {
+        $app = new MofaApplication(['name' => 'SAMPLE THREE', 'sponsor_name' => 'SAMPLE SPONSOR']);
+        $page = app(\App\Services\MofaPrintLayout::class)->pages($app, null, null, false)[1];
+        $texts = array_column($page, 'text');
+
+        $this->assertContains('SAMPLE THREE', $texts);
+        $this->assertContains('Sponsor', $texts);
+        $this->assertNotContains('SAMPLE SPONSOR', $texts);
+        // The value slot of the Sponsor Name box is empty (it used to print a dot without a name).
+        $slot = array_filter($page, fn ($s) => $s['type'] === 'text' && $s['x'] === 388.73 && abs($s['y'] - 171.0) < 0.01);
+        $this->assertSame([''], array_column($slot, 'text'));
+    }
 }

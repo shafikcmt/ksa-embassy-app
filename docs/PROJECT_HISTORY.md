@@ -135,6 +135,8 @@ or real candidate data.
 
 ## 9. Change log (add one entry per work session, newest first)
 
+- 2026-12-31 — MOFA Application printout (HR and ERP, screen and PDF): the Sponsor Name label and box stay,
+  the value is always blank (owner). The name is still saved and shown in the forms; do not print it again.
 - 2026-12-24 — Owner's request: ERP → Delivery lists only `delivered` files (page, totals, print, CSV).
   Pending/ready rows stay in the database; "Add Delivery" with their passport completes that row.
 - 2026-12-24 — Delivery: icon-only action buttons (name in tooltip), 15 rows per page (browser-side, so
